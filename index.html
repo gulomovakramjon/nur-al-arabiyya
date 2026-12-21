@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Араб алифбоси ва «Айн» (ع) — Интерактив қўлланма</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F8F5;
+      --card: #FFFFFF;
+      --soft: #EEF4F0;
+      --text: #1A2821;
+      --muted: #55695E;
+      --green: #0F623B;
+      --green-dark: #0A492B;
+      --green-light: #E6F4EC;
+      --gold: #A97B1E;
+      --gold-light: #FDF6E4;
+      --border: #DCE6DF;
+      --red: #B82929;
+      --red-light: #FDEEEE;
+      --arabic: 'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', 'Geeza Pro', serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 16px;
+      padding-bottom: 96px;
+    }
+
+    .arabic {
+      font-family: var(--arabic);
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    /* Calm, zero-clutter top bar */
+    .top-bar {
+      background: linear-gradient(135deg, var(--green-dark), var(--green));
+      color: #FFFFFF;
+      padding: 18px 16px 16px;
+      text-align: center;
+      border-bottom: 3px solid #D9B15F;
+    }
+    .top-bar h1 {
+      font-size: 1.28rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .top-bar p {
+      font-size: 0.9rem;
+      opacity: 0.92;
+      margin-top: 3px;
+    }
+
+    /* Content shell */
+    .shell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(15, 65, 40, 0.05);
+    }
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 6px;
+    }
+    .card-sub {
+      font-size: 0.93rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* Primary big accessible buttons */
+    .big-btn {
+      width: 100%;
+      background: var(--green);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 18px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.12s ease, background 0.18s ease;
+      text-decoration: none;
+    }
+    .big-btn:active { transform: scale(0.98); }
+    .big-btn.soft {
+      background: var(--green-light);
+      color: var(--green);
+      border: 1.5px solid var(--green);
+    }
+    .big-btn.gold {
+      background: var(--gold-light);
+      color: var(--gold);
+      border: 1.5px solid #D9B15F;
+    }
+
+    /* Sound pulse state */
+    .playing {
+      border-color: #D9B15F !important;
+      background: var(--gold-light) !important;
+      box-shadow: 0 0 0 4px rgba(217, 177, 95, 0.35) !important;
+    }
+
+    /* ==================== VIEW 1: ALPHABET ==================== */
+    .rtl-hint {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      background: var(--soft);
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+
+    .alpha-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      direction: rtl;
+    }
+    .alpha-tile {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 4px 10px;
+      text-align: center;
+      cursor: pointer;
+      direction: ltr;
+      transition: all 0.15s ease;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .alpha-tile:active { transform: scale(0.95); }
+    .alpha-tile.selected {
+      border: 2.5px solid var(--green);
+      background: var(--green-light);
+    }
+    .alpha-tile.is-ayn {
+      border: 2px solid #D9B15F;
+      background: var(--gold-light);
+    }
+    .alpha-tile .ar {
+      font-size: 2.55rem;
+      color: var(--green);
+      line-height: 1.18;
+    }
+    .alpha-tile .nm {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    /* Bottom sheet for letter details */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 32, 23, 0.52);
+      z-index: 90;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      background: var(--card);
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 26px 26px 0 0;
+      padding: 18px 18px 26px;
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(32px); opacity: 0.5; } to { transform: translateY(0); opacity: 1; } }
+
+    .sheet-handle {
+      width: 44px;
+      height: 5px;
+      border-radius: 99px;
+      background: #CBD6CE;
+      margin: 0 auto 14px;
+    }
+    .sheet-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .sheet-close {
+      background: var(--soft);
+      border: none;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .hero-letter-box {
+      background: var(--green-light);
+      border: 2px solid var(--green);
+      border-radius: 20px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .hero-letter-ar {
+      font-size: 4.8rem;
+      color: var(--green);
+      line-height: 1.15;
+    }
+    .audio-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .info-block {
+      background: var(--soft);
+      border-radius: 15px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+    .info-block strong {
+      display: block;
+      color: var(--green);
+      font-size: 0.88rem;
+      margin-bottom: 3px;
+    }
+    .shapes-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0 14px;
+      direction: rtl;
+    }
+    .shape-box {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 4px;
+      text-align: center;
+      direction: ltr;
+    }
+    .shape-box .sl { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .shape-box .sg { font-size: 2rem; color: var(--green); }
+    .nav-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    /* ==================== VIEW 2: 'AYN LESSON ==================== */
+    .step-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--soft);
+      padding: 13px 14px;
+      border-radius: 15px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #FFF;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .compare-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .compare-card.ayn-main {
+      border-color: var(--green);
+      background: var(--green-light);
+    }
+    .compare-ar { font-size: 3.1rem; color: var(--green); line-height: 1.2; }
+    .compare-name { font-weight: 700; font-size: 0.95rem; margin-top: 2px; }
+    .compare-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    .word-list { display: grid; gap: 10px; }
+    .word-row {
+      background: var(--soft);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .word-row:active { transform: scale(0.99); }
+    .word-ar { font-size: 2.1rem; color: var(--green); flex-shrink: 0; }
+
+    .video-item {
+      background: var(--soft);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .video-item h4 { font-size: 0.98rem; margin-bottom: 4px; color: var(--text); }
+    .video-item p { font-size: 0.87rem; color: var(--muted); margin-bottom: 10px; }
+
+    /* ==================== VIEW 3: CREATIVE PRACTICE ==================== */
+    .mode-picker {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .mode-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .mode-btn.active {
+      border-color: var(--green);
+      background: var(--green-light);
+    }
+    .mode-btn strong { display: block; font-size: 1rem; color: var(--green); }
+    .mode-btn span { font-size: 0.85rem; color: var(--muted); }
+
+    .practice-stage { display: none; }
+    .practice-stage.active { display: block; }
+
+    .stars-bar {
+      text-align: center;
+      font-size: 1.35rem;
+      letter-spacing: 4px;
+      margin-bottom: 12px;
+      min-height: 30px;
+    }
+
+    .audio-circle-btn {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), #16804D);
+      color: #FFFFFF;
+      border: 4px solid #D9B15F;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 8px auto 18px;
+      box-shadow: 0 10px 24px rgba(15, 98, 59, 0.25);
+    }
+    .audio-circle-btn:active { transform: scale(0.95); }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .choice-card {
+      background: var(--card);
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .choice-card .c-ar { font-size: 3.3rem; color: var(--green); line-height: 1.15; display: block; }
+    .choice-card .c-nm { font-size: 0.88rem; color: var(--muted); font-weight: 600; margin-top: 4px; display: block; }
+    .choice-card.ok { border-color: #15803D; background: #DCFCE7; }
+    .choice-card.bad { border-color: var(--red); background: var(--red-light); }
+
+    .msg-box {
+      border-radius: 15px;
+      padding: 13px 15px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin: 12px 0;
+      display: none;
+      text-align: center;
+    }
+    .msg-box.ok { display: block; background: var(--green-light); color: var(--green-dark); }
+    .msg-box.bad { display: block; background: var(--red-light); color: var(--red); }
+
+    /* Spotter word letter tiles */
+    .spotter-tiles {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      direction: rtl;
+      margin: 16px 0;
+    }
+    .spot-tile {
+      min-width: 68px;
+      height: 76px;
+      background: var(--card);
+      border: 2.5px solid var(--border);
+      border-radius: 16px;
+      font-size: 2.6rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+    }
+    .spot-tile.ok { border-color: #15803D; background: #DCFCE7; color: #14532D; }
+    .spot-tile.bad { border-color: var(--red); background: var(--red-light); color: var(--red); }
+
+    .level-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .lvl-btn {
+      background: var(--soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .lvl-btn.active { background: var(--green); color: #FFF; border-color: var(--green); }
+
+    /* Fixed Bottom Navigation (Only 3 big clear tabs!) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: #FFFFFF;
+      border-top: 1.5px solid var(--border);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 20px rgba(15, 50, 30, 0.08);
+    }
+    .bottom-nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .bnav-btn {
+      background: transparent;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .bnav-btn .ico { font-size: 1.35rem; line-height: 1.2; }
+    .bnav-btn.active {
+      background: var(--green-light);
+      color: var(--green);
+    }
+
+    /* Gentle toast for audio status */
+    .audio-toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1A2821;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 120;
+      display: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      max-width: 92vw;
+      text-align: center;
+    }
+    .audio-toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <div class="audio-toast" id="audioToast"></div>
+
+  <header class="top-bar">
+    <h1>Араб алифбоси ва «Айн» (ع)</h1>
+    <p>Ҳурматли фойдаланувчи — ҳарфни босинг ва тингланг</p>
+  </header>
+
+  <main class="shell">
+
+    <!-- ==================== 1. ALL 28 LETTERS ==================== -->
+    <section id="view-alpha" class="view active">
+      <div class="rtl-hint">
+        Ҳарфни босинг — овози чиқади ва пастда қандай айтилиши очилади
+      </div>
+      <div class="alpha-grid" id="alphaGrid"></div>
+    </section>
+
+    <!-- ==================== 2. 'AYN LESSON + VIDEOS ==================== -->
+    <section id="view-ayn" class="view">
+      <div class="card">
+        <div class="card-title">«Айн» (ع) ҳарфини осон айтиш усули</div>
+        <div class="card-sub">Бу ҳарф бурундан эмас, томоқнинг ўртасидан соф овоз билан чиқади.</div>
+
+        <button class="big-btn" style="margin-bottom:14px;" onclick="playLetterAudio(18, 'name', this)">
+          🔊 «Айн» (ع) талаффузини эшитиш
+        </button>
+
+        <div class="step-item">
+          <span class="step-num">1</span>
+          <div><strong>Томоқ ўртасини топинг:</strong> Қўлингизни бўйин ўртасига қўйиб ютиниб кўринг — ўша нуқта «ўрта ҳалқум».</div>
+        </div>
+        <div class="step-item">
+          <span class="step-num">2</span>
+          <div><strong>Аввал юмшоқ «Ҳа» (ح) айтинг:</strong> Қўлингизни иссиқ нафас билан иситгандай «ҳҳҳа» денг.</div>
+        </div>
+        <div class="step-item">
+          <span class="step-num">3</span>
+          <div><strong>Ўша жойга овоз қўшинг:</strong> Томоқни қийнамасдан, ўша нуқтани бироз қисиб овоз чиқарсангиз — соф <strong>«Айн» (ع)</strong> чиқади!</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Қўшни товушлар билан фарқи</div>
+        <div class="card-sub">Ҳар бирини навбатма-навбат босиб, фарқини қулоқ билан эшитиб кўринг:</div>
+        <div class="compare-grid">
+          <div class="compare-card ayn-main" onclick="playLetterAudio(18, 'name', this)">
+            <div class="compare-ar arabic">ع</div>
+            <div class="compare-name">Айн</div>
+            <div class="compare-sub">Ўрта томоқ, овозли</div>
+          </div>
+          <div class="compare-card" onclick="playLetterAudio(1, 'name', this)">
+            <div class="compare-ar arabic">أ</div>
+            <div class="compare-name">Алиф / Ҳамза</div>
+            <div class="compare-sub">Оддий, тиниқ «а»</div>
+          </div>
+          <div class="compare-card" onclick="playLetterAudio(6, 'name', this)">
+            <div class="compare-ar arabic">ح</div>
+            <div class="compare-name">Ҳа</div>
+            <div class="compare-sub">Ўрта томоқ, фақат нафас</div>
+          </div>
+          <div class="compare-card" onclick="playLetterAudio(19, 'name', this)">
+            <div class="compare-ar arabic">غ</div>
+            <div class="compare-name">Ғайн</div>
+            <div class="compare-sub">Юқори томоқ, «ғ» каби</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Фотиҳа сурасидаги «Айн»ли сўзлар</div>
+        <div class="card-sub">Қори ўқишини эшитиш учун сўз устига босинг:</div>
+        <div class="word-list" id="quranWordsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Устоз видео дарслари</div>
+        <div class="card-sub">Шайх Алижон қори дарсларини кўриш учун тугмани босинг:</div>
+        <div id="videoList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. CREATIVE PRACTICE SETS ==================== -->
+    <section id="view-practice" class="view">
+      <div class="mode-picker">
+        <button class="mode-btn active" onclick="openPractice('p-family', this)">
+          <div>
+            <strong>1. Эгизак ҳарфлар ўйини</strong>
+            <span>Ўхшаш ҳарфларни нуқтаси ва овозидан ажратиш</span>
+          </div>
+          <span style="font-size:1.4rem;">🌿</span>
+        </button>
+        <button class="mode-btn" onclick="openPractice('p-listen', this)">
+          <div>
+            <strong>2. Қулоқ билан топинг</strong>
+            <span>Товушни эшитиб, 3 тадан тўғри ҳарфни танлаш</span>
+          </div>
+          <span style="font-size:1.4rem;">🎧</span>
+        </button>
+        <button class="mode-btn" onclick="openPractice('p-spotter', this)">
+          <div>
+            <strong>3. Қуръон сўзидан ҳарф топинг</strong>
+            <span>Фотиҳа сўзлари ичида «Айн» ва бошқа ҳарфларни таниш</span>
+          </div>
+          <span style="font-size:1.4rem;">📖</span>
+        </button>
+      </div>
+
+      <!-- Practice 1: Sister Families -->
+      <div id="p-family" class="practice-stage active">
+        <div class="card" style="text-align:center;">
+          <div class="stars-bar" id="famStars">☆ ☆ ☆ ☆ ☆</div>
+          <div class="card-title" id="famTitle">«Айн» оиласи</div>
+          <div class="card-sub">Овозни тингланг ва эгизак ҳарфлардан тўғрисини босинг:</div>
+
+          <button class="audio-circle-btn" id="famPlayBtn" onclick="playFamPrompt()">
+            <span style="font-size:2rem;">🔊</span>
+            <span>Эшитиш</span>
+          </button>
+
+          <div class="choice-grid" id="famChoices"></div>
+          <div class="msg-box" id="famMsg"></div>
+          <button class="big-btn soft" id="famNextBtn" style="display:none;" onclick="nextFamilyRound()">
+            Кейинги машқ →
+          </button>
+        </div>
+      </div>
+
+      <!-- Practice 2: Step-by-Step Listening -->
+      <div id="p-listen" class="practice-stage">
+        <div class="card" style="text-align:center;">
+          <div class="level-row">
+            <button class="lvl-btn active" id="lvlThroat" onclick="setListenLevel('throat')">Томоқ (6)</button>
+            <button class="lvl-btn" id="lvlFirst" onclick="setListenLevel('first')">Илк 14 та</button>
+            <button class="lvl-btn" id="lvlAll" onclick="setListenLevel('all')">Барча 28 та</button>
+          </div>
+          <div class="stars-bar" id="lisStars">☆ ☆ ☆ ☆ ☆</div>
+          <div class="card-sub">Тугмани босиб тингланг ва қайси ҳарф айтилганини топинг:</div>
+
+          <button class="audio-circle-btn" id="lisPlayBtn" onclick="playListenPrompt()">
+            <span style="font-size:2rem;">🔊</span>
+            <span>Эшитиш</span>
+          </button>
+
+          <div class="choice-grid" id="lisChoices"></div>
+          <div class="msg-box" id="lisMsg"></div>
+          <button class="big-btn soft" id="lisNextBtn" style="display:none;" onclick="nextListenRound()">
+            Кейинги ҳарф →
+          </button>
+        </div>
+      </div>
+
+      <!-- Practice 3: Quran Word Letter Spotter -->
+      <div id="p-spotter" class="practice-stage">
+        <div class="card" style="text-align:center;">
+          <div class="card-title" id="spotWordTitle"></div>
+          <div class="card-sub" id="spotAsk"></div>
+
+          <button class="big-btn" style="margin-bottom:14px;" onclick="playSpotWord()">
+            🔊 Қори ўқишини эшитиш
+          </button>
+
+          <div class="arabic" id="spotFullWord" style="font-size:3rem; color:var(--green); margin-bottom:4px;"></div>
+          <div style="font-size:0.86rem; color:var(--muted); margin-bottom:8px;">Сўз бўлакларидан тўғри ҳарф устига босинг:</div>
+
+          <div class="spotter-tiles" id="spotTiles"></div>
+          <div class="msg-box" id="spotMsg"></div>
+          <button class="big-btn soft" id="spotNextBtn" style="display:none;" onclick="nextSpotRound()">
+            Кейинги сўз →
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Clean Bottom Sheet for Letter Pronunciation & Makhraj -->
+  <div class="sheet-backdrop" id="letterSheet" onclick="closeSheetOnBg(event)">
+    <div class="sheet" id="sheetContent"></div>
+  </div>
+
+  <!-- Simple 3-Button Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Бўлимлар">
+    <div class="bottom-nav-inner">
+      <button class="bnav-btn active" data-view="view-alpha" onclick="switchView('view-alpha')">
+        <span class="ico">📖</span>
+        <span>Алифбо</span>
+      </button>
+      <button class="bnav-btn" data-view="view-ayn" onclick="switchView('view-ayn')">
+        <span class="ico arabic" style="font-size:1.55rem; line-height:1;">ع</span>
+        <span>«Айн» дарси</span>
+      </button>
+      <button class="bnav-btn" data-view="view-practice" onclick="switchView('view-practice')">
+        <span class="ico">✨</span>
+        <span>Машқлар</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const LETTERS = [{"id": 1, "ar": "ا", "slug": "alif", "name": "Алиф", "speak": "أَلِف", "forms": ["ا", "ا", "ـا", "ـا"], "makhraj": "Алиф олдинги товушни чўзади. Устида ёки остида белги (أَ، إِ) бўлса, томоқнинг энг пастки қисмидан оддий ва тиниқ «а» каби айтилади.", "cue": "Тик таёқча шаклида, нуқтаси йўқ. Кейинги ҳарфга уланмайди.", "tip": "«Айн» (ع) билан адаштирманг: Алиф оддий ва енгил, Айн эса томоқ ўртасидан чуқурроқ чиқади."}, {"id": 2, "ar": "ب", "slug": "ba", "name": "Ба", "speak": "بَاء", "forms": ["ب", "بـ", "ـبـ", "ـب"], "makhraj": "Икки лабни юмшоқ ёпиб очиш билан ўзбекча «б» каби айтилади.", "cue": "Қайиқчанинг ПАСТИДА 1 та нуқтаси бор.", "tip": "Сўз охирида ҳам «п» га ўхшатиб юбормасдан, юмшоқ «б» денг."}, {"id": 3, "ar": "ت", "slug": "ta", "name": "Та", "speak": "تَاء", "forms": ["ت", "تـ", "ـتـ", "ـت"], "makhraj": "Тил учи юқори олд тишларнинг илдизига тегиб, ўзбекча ингичка «т» каби айтилади.", "cue": "Қайиқчанинг ТЕПАСИДА 2 та нуқтаси бор (икки кўз каби).", "tip": "Қалин «То» (ط) дан фарқли равишда юмшоқ ва ингичка чиқади."}, {"id": 4, "ar": "ث", "slug": "tha", "name": "Са", "speak": "ثَاء", "forms": ["ث", "ثـ", "ـثـ", "ـث"], "makhraj": "Тилнинг учи юқори олд тишларнинг учига енгил тегиб, бироз олдинга чиқади ва юмшоқ «с» ҳавоси ўтади.", "cue": "Қайиқчанинг ТЕПАСИДА 3 та нуқтаси бор.", "tip": "Оддий «с» каби вишиллатманг — тил учини тишлар орасига енгил қўйинг."}, {"id": 5, "ar": "ج", "slug": "jiim", "name": "Жим", "speak": "جِيم", "forms": ["ج", "جـ", "ـجـ", "ـج"], "makhraj": "Тил ўртаси юқори танглайга тегиб, ўзбекча «жон» сўзидаги аниқ «ж» каби чиқади.", "cue": "Қорнининг ичида 1 та нуқтаси бор.", "tip": "Юмшоқ сирғалувчи эмас, аниқ ва тиниқ «ж» айтилади."}, {"id": 6, "ar": "ح", "slug": "hha", "name": "Ҳа", "speak": "حَاء", "forms": ["ح", "حـ", "ـحـ", "ـح"], "makhraj": "Томоқнинг ўртасидан (худди «Айн» чиқадиган жойдан!) овозсиз, тоза иссиқ нафас чиқади — гўё совуқда қўлингизни иситгандай.", "cue": "«Жим»га ўхшайди, лекин ҲЕЧ ҚАНДАЙ нуқтаси йўқ.", "tip": "«Х» каби қирманг! «ح» — «Айн» (ع) нинг энг яқин қўшниси."}, {"id": 7, "ar": "خ", "slug": "kha", "name": "Хо", "speak": "خَاء", "forms": ["خ", "خـ", "ـخـ", "ـخ"], "makhraj": "Томоқнинг юқори қисмидан ўзбекча «хат», «халқ» сўзларидаги «х» каби йўғонроқ чиқади.", "cue": "Тепасида 1 та нуқтаси бор (бошидаги холи).", "tip": "Юмшоқ «Ҳа» (ح) билан адаштирманг — буниси енгил қирилиб чиқади."}, {"id": 8, "ar": "د", "slug": "daal", "name": "Дал", "speak": "دَال", "forms": ["د", "د", "ـد", "ـد"], "makhraj": "Тил учи юқори олд тишларнинг илдизига тегиб, ўзбекча «д» каби аниқ айтилади.", "cue": "Эгилган бурчакка ўхшайди, нуқтаси йўқ. Кейинги ҳарфга уланмайди.", "tip": "Сўз охирида «т» га айланиб кетмасин («Аҳад» деб юмшоқ айтинг)."}, {"id": 9, "ar": "ذ", "slug": "thaal", "name": "Зал", "speak": "ذَال", "forms": ["ذ", "ذ", "ـذ", "ـذ"], "makhraj": "Тил учи юқори олд тишлар учига енгил тегиб, юмшоқ овозли «з» чиқади.", "cue": "«Дал» (د) билан бир хил, фақат тепасида 1 та нуқтаси бор.", "tip": "Оддий «з» (ز) каби тиш ортидан эмас, тил учи билан юмшоқ айтилади."}, {"id": 10, "ar": "ر", "slug": "ra", "name": "Ро", "speak": "رَاء", "forms": ["ر", "ر", "ـر", "ـر"], "makhraj": "Тил учи юқори милкка бир марта енгил тегиб, ўзбекча «р» каби чиқади.", "cue": "Силлиқ ярим ойга ўхшайди, нуқтаси йўқ. Кейинги ҳарфга уланмайди.", "tip": "Тилни «ррр» деб кўп титратиб юборманг — бир марта енгил тегсин."}, {"id": 11, "ar": "ز", "slug": "zay", "name": "Зай", "speak": "زَاي", "forms": ["ز", "ز", "ـز", "ـز"], "makhraj": "Тил учи пастки олд тишлар ортида туриб, ўзбекча «замон» сўзидаги «з» каби чиқади.", "cue": "«Ро» (ر) шаклида, тепасида 1 та нуқтаси бор.", "tip": "Тил учини тишлар орасига чиқармасдан, тиниқ «з» денг."}, {"id": 12, "ar": "س", "slug": "siin", "name": "Син", "speak": "سِين", "forms": ["س", "سـ", "ـسـ", "ـس"], "makhraj": "Тил учи пастки олд тишлар ортида туриб, ўзбекча «салом» сўзидаги соф «с» каби айтилади.", "cue": "Учта тишчаси бор, нуқтаси йўқ.", "tip": "Ингичка ва енгил айтилади (қалин «Сод» ص дан фарқли)."}, {"id": 13, "ar": "ش", "slug": "shiin", "name": "Шин", "speak": "شِين", "forms": ["ش", "شـ", "ـشـ", "ـش"], "makhraj": "Тил ўртаси юқори танглайга яқинлашиб, ўзбекча «ширин» сўзидаги юмшоқ «ш» каби чиқади.", "cue": "«Син» (س) нинг устида 3 та нуқтаси бор.", "tip": "Оғиз ичида юмшоқ ҳаво ёйилиб чиқади."}, {"id": 14, "ar": "ص", "slug": "saad", "name": "Сод", "speak": "صَاد", "forms": ["ص", "صـ", "ـصـ", "ـص"], "makhraj": "Тилнинг орқа қисми юқори танглайга кўтарилиб, йўғон ва залворли «с» («со»га мойил) чиқади.", "cue": "Силлиқ ҳалқача ва косача шаклида, нуқтаси йўқ.", "tip": "Йўғон чиқариш учун лабингизни чўччайтирманг — тил орқасини кўтаринг."}, {"id": 15, "ar": "ض", "slug": "daad", "name": "Зод", "speak": "ضَاد", "forms": ["ض", "ضـ", "ـضـ", "ـض"], "makhraj": "Тилнинг ён қирраси юқори озиқ тишларга тегиб, йўғон ва оғир «д» га яқин товуш чиқади.", "cue": "«Сод» (ص) шаклида, тепасида 1 та нуқтаси бор.", "tip": "Тил учи тишлар орасига чиқмайди — тилнинг ёни билан айтилади."}, {"id": 16, "ar": "ط", "slug": "taa", "name": "То (қалин)", "speak": "طَاء", "forms": ["ط", "طـ", "ـطـ", "ـط"], "makhraj": "Тил учи юқори тиш илдизида, тил орқаси эса тепага кўтарилиб, жуда йўғон ва аниқ «т» чиқади.", "cue": "Ҳалқача устида тик таёқчаси (байроқчаси) бор, нуқтаси йўқ.", "tip": "Ингичка «Та» (ت) каби ҳаво пуфламасдан, залворли айтинг."}, {"id": 17, "ar": "ظ", "slug": "thaa", "name": "Зо (қалин)", "speak": "ظَاء", "forms": ["ظ", "ظـ", "ـظـ", "ـظ"], "makhraj": "Тил учи юқори олд тишлар учига тегиб, тил орқаси кўтарилади ва йўғон «з» чиқади.", "cue": "«То» (ط) шаклида, тепасида 1 та нуқтаси бор.", "tip": "Юмшоқ «Зал» (ذ) нинг йўғон ва қалин шакли."}, {"id": 18, "ar": "ع", "slug": "ayn", "name": "Айн", "speak": "عَيْن", "forms": ["ع", "عـ", "ـعـ", "ـع"], "makhraj": "Томоқнинг ўртасидан (ўрта ҳалқумдан) чуқур, соф ва тиниқ овоз билан чиқади. Бурундан эмас! Аввал юмшоқ «Ҳа» (ح) айтинг, сўнг ўша жойга овоз қўшинг.", "cue": "Тескари «3» га ўхшайди, нуқтаси йўқ. Сўз ўртасида (ـعـ) кичик учбурчакка ўхшайди.", "tip": "Оддий «а» (أ) қилиб юборманг, бурунга юборманг ва «ғ» (غ) каби қирманг."}, {"id": 19, "ar": "غ", "slug": "ghayn", "name": "Ғайн", "speak": "غَيْن", "forms": ["غ", "غـ", "ـغـ", "ـغ"], "makhraj": "Томоқнинг юқори қисмидан ўзбекча «ғам», «боғ» сўзларидаги «ғ» каби йўғон чиқади.", "cue": "«Айн» (ع) шаклида, фақат тепасида 1 та нуқтаси бор.", "tip": "«Ғайн» юқорироқдан енгил қирилиб чиқади, «Айн» (ع) эса пастроқдан соф чиқади."}, {"id": 20, "ar": "ف", "slug": "fa", "name": "Фа", "speak": "فَاء", "forms": ["ف", "فـ", "ـفـ", "ـف"], "makhraj": "Юқори олд тишлар пастки лабнинг ички қисмига енгил тегиб, ўзбекча «ф» каби чиқади.", "cue": "Кичик думалоқ бошчаси ва тепасида 1 та нуқтаси бор.", "tip": "Ўзбекча «файз», «фикр» сўзларидаги «ф» билан бир хил."}, {"id": 21, "ar": "ق", "slug": "qaf", "name": "Қоф", "speak": "قَاف", "forms": ["ق", "قـ", "ـقـ", "ـق"], "makhraj": "Тилнинг энг орқа қисми юмшоқ танглайга тегиб, ўзбекча «Қуръон», «қалб» сўзларидаги йўғон «қ» каби чиқади.", "cue": "Чуқур косачаси ва тепасида 2 та нуқтаси бор.", "tip": "Ингичка «Каф» (ك) билан адаштирманг — йўғон ва чуқур айтилади."}, {"id": 22, "ar": "ك", "slug": "kaf", "name": "Каф", "speak": "كَاف", "forms": ["ك", "كـ", "ـكـ", "ـك"], "makhraj": "Тил орқаси танглайга тегиб, ўзбекча «китоб», «кўнгил» сўзларидаги ингичка «к» каби чиқади.", "cue": "Алоҳида шаклда ичида кичик белгиси бор, бошида (كـ) эгик чизиққа айланади.", "tip": "Енгил ва ингичка «к» товуши."}, {"id": 23, "ar": "ل", "slug": "lam", "name": "Лам", "speak": "لَام", "forms": ["ل", "لـ", "ـلـ", "ـل"], "makhraj": "Тил учи юқори милкка тегиб, ўзбекча «илм», «лаб» сўзларидаги «л» каби чиқади.", "cue": "Соябон дастасига ўхшайди, нуқтаси йўқ.", "tip": "«Алиф»дан фарқи: «Лам» кейинги ҳарфга УЛАНАДИ (لـ), Алиф уланмайди."}, {"id": 24, "ar": "م", "slug": "miim", "name": "Мим", "speak": "مِيم", "forms": ["م", "مـ", "ـمـ", "ـم"], "makhraj": "Икки лаб юмшоқ ёпилиб, ўзбекча «мактаб», «меҳр» сўзларидаги «м» каби чиқади.", "cue": "Кичик думалоқ бошчаси ва пастга тушган думчаси бор.", "tip": "Жуда осон ва таниш товуш."}, {"id": 25, "ar": "ن", "slug": "nuun", "name": "Нун", "speak": "نُون", "forms": ["ن", "نـ", "ـنـ", "ـن"], "makhraj": "Тил учи юқори милкка тегиб, ўзбекча «нур», «нон» сўзларидаги «н» каби чиқади.", "cue": "Косача ичида (тепасида) 1 та нуқтаси бор.", "tip": "Сўз бошида (نـ) «Ба» (بـ) билан адаштирманг: Нун нуқтаси ТЕПАДА!"}, {"id": 26, "ar": "ه", "slug": "ha", "name": "Ҳа (енгил)", "speak": "هَاء", "forms": ["ه", "هـ", "ـهـ", "ـه"], "makhraj": "Томоқнинг энг пастки қисмидан (кўкракка яқин жойдан) ўзбекча «ҳаво», «меҳр» сўзларидаги енгил «ҳ» каби чиқади.", "cue": "Сўз ўртасида (ـهـ) кичик капалак ёки 8 рақамига ўхшайди.", "tip": "Ўрта томоқдан чиқадиган «Ҳа» (ح) дан анча енгил ва эркин айтилади."}, {"id": 27, "ar": "و", "slug": "waw", "name": "Вав", "speak": "وَاو", "forms": ["و", "و", "ـو", "ـو"], "makhraj": "Икки лаб «у» дегандай думалоқ олдинга чўзилиб, юмшоқ «ў/в» товуши чиқади (юқори тиш лабга ТЕГМАЙДИ).", "cue": "Кичик «9» рақамига ёки вергулга ўхшайди. Кейинги ҳарфга уланмайди.", "tip": "Тишингизни пастки лабга теккизманг — икки лабни думалоқ қилинг."}, {"id": 28, "ar": "ي", "slug": "ya", "name": "Я", "speak": "يَاء", "forms": ["ي", "يـ", "ـيـ", "ـي"], "makhraj": "Тил ўртаси кўтарилиб, ўзбекча «йўл», «ой» сўзларидаги юмшоқ «й» каби чиқади.", "cue": "Ўрдакча шаклида, ПАСТИДА 2 та нуқтаси бор.", "tip": "Сўз бошида (يـ) «Та» (تـ) билан адаштирманг: «Я» нуқталари ПАСТДА!"}];
+    const QURAN_AYN_WORDS = [{"ar": "الْعَالَمِينَ", "wbw": "001_002_004.mp3", "read": "Ал-ъааламийн", "meaning": "Оламларнинг (Фотиҳа, 2-оят)", "tip": "«Айн» чўзилиб чиқади — томоқ ўртасидан эркин айтинг."}, {"ar": "نَعْبُدُ", "wbw": "001_005_002.mp3", "read": "Наъбуду", "meaning": "Ибодат қиламиз (Фотиҳа, 5-оят)", "tip": "Ўртада сукунли «عْ» бор — «на-буду» эмас, «наъ-буду» деб айтинг."}, {"ar": "نَسْتَعِينُ", "wbw": "001_005_004.mp3", "read": "Настаъийн", "meaning": "Ёрдам сўраймиз (Фотиҳа, 5-оят)", "tip": "«عِي» товушини бурунга юбормасдан, томоқ ўртасидан чиқаринг."}, {"ar": "أَنْعَمْتَ", "wbw": "001_007_003.mp3", "read": "Анъамта", "meaning": "Неъмат берган (Фотиҳа, 7-оят)", "tip": "«Н» дан кейин «Айн» аниқ ва тиниқ эшитилиши керак."}, {"ar": "عَلَيْهِمْ", "wbw": "001_007_004.mp3", "read": "Ъалайҳим", "meaning": "Уларга (Фотиҳа, 7-оят)", "tip": "Сўз бошидаги «Айн» (عَ) — чуқур ва чиройли бошланг."}, {"ar": "غَيْرِ", "wbw": "001_007_005.mp3", "read": "Ғойри", "meaning": "Эмас (Фотиҳа, 7-оят — «Ғайн» билан таққосланг!)", "tip": "«عَلَيْهِمْ» билан кетма-кет босиб, «ع» ва «غ» фарқини тингланг."}];
+    const FAMILIES = [{"title": "«Айн» оиласи", "ids": [18, 19], "hint": "«Айн» (ع) — нуқтасиз, ўрта томоқдан; «Ғайн» (غ) — тепасида 1 нуқта, ўзбекча «ғ» каби."}, {"title": "«Ҳа» оиласи", "ids": [5, 6, 7], "hint": "«Жим» (ج) — ичида 1 нуқта; «Ҳа» (ح) — нуқтасиз (иссиқ нафас); «Хо» (خ) — тепасида 1 нуқта."}, {"title": "Томоқ қўшнилари", "ids": [18, 6, 1], "hint": "«Айн» (ع) — ўрта томоқдан овозли; «Ҳа» (ح) — фақат нафас; «Алиф» (ا) — оддий тиниқ."}, {"title": "Қайиқча оиласи", "ids": [2, 3, 4], "hint": "«Ба» (ب) — пастда 1 нуқта; «Та» (ت) — тепада 2 нуқта; «Са» (ث) — тепада 3 нуқта."}, {"title": "Эгизак бурчаклар", "ids": [8, 9], "hint": "«Дал» (د) — нуқтасиз; «Зал» (ذ) — тепасида 1 нуқта (тил учи билан)."}, {"title": "Ярим ойлар", "ids": [10, 11], "hint": "«Ро» (ر) — нуқтасиз; «Зай» (ز) — тепасида 1 нуқта."}, {"title": "Тишчали оила", "ids": [12, 13], "hint": "«Син» (س) — нуқтасиз; «Шин» (ش) — тепасида 3 нуқта."}, {"title": "Қалин ҳалқачалар", "ids": [14, 15], "hint": "«Сод» (ص) — нуқтасиз; «Зод» (ض) — тепасида 1 нуқта."}, {"title": "Байроқчали оила", "ids": [16, 17], "hint": "«То» (ط) — нуқтасиз; «Зо» (ظ) — тепасида 1 нуқта."}, {"title": "Думалоқ бошчалар", "ids": [20, 21], "hint": "«Фа» (ف) — тепасида 1 нуқта; «Қоф» (ق) — тепасида 2 нуқта."}];
+    const SPOTTER_PUZZLES = [{"word": "نَعْبُدُ", "wbw": "001_005_002.mp3", "read": "Наъбуду (Ибодат қиламиз)", "ask": "Ушбу сўз ичида «Айн» (ع) ҳарфи қаерда турибди? Устига босинг!", "targetIdx": 1, "letters": ["نَ", "ـعْـ", "ـبُـ", "ـدُ"], "reward": "Баракалла! Сўз ўртасида «Айн» (ـعـ) мана шундай ёпиқ учбурчакка ўхшаб ёзилади."}, {"word": "الْعَالَمِينَ", "wbw": "001_002_004.mp3", "read": "Ал-ъааламийн (Оламларнинг)", "ask": "«Ал-ъааламийн» сўзидан «Айн» (ع) ҳарфини топиб босинг!", "targetIdx": 2, "letters": ["ا", "لْ", "عَ", "ا", "لَ", "مِ", "ي", "نَ"], "reward": "Жуда тўғри! Бу ерда «Айн» сўз ўртасида бошланиш шаклида (عـ) турибди."}, {"word": "عَلَيْهِمْ", "wbw": "001_007_004.mp3", "read": "Ъалайҳим (Уларга)", "ask": "«Ъалайҳим» сўзида «Айн» (ع) ҳарфи қаерда?", "targetIdx": 0, "letters": ["عَـ", "ـلَـ", "ـيْـ", "ـهِـ", "ـمْ"], "reward": "Офарин! Сўзнинг энг бошида (ўнг томондан биринчи) — «عَـ»!"}, {"word": "أَنْعَمْتَ", "wbw": "001_007_003.mp3", "read": "Анъамта (Неъмат берган)", "ask": "«Анъамта» сўзидан «Айн» (ع) ҳарфини топинг!", "targetIdx": 2, "letters": ["أَ", "نْـ", "ـعَـ", "ـمْـ", "ـتَ"], "reward": "Жуда гўзал! «Нун» (نْ) дан кейин «Айн» (ـعَـ) аниқ эшитилиб ўқилади."}, {"word": "الْحَمْدُ", "wbw": "001_002_001.mp3", "read": "Ал-ҳамду (Барча мақтов)", "ask": "Бу сўзда юмшоқ «Ҳа» (ح) ҳарфи қаерда турибди?", "targetIdx": 2, "letters": ["ا", "لْ", "حَـ", "ـمْـ", "ـدُ"], "reward": "Баракалла! Нуқтасиз «ح» — худди «Айн» каби томоқ ўртасидан чиқади."}, {"word": "غَيْرِ", "wbw": "001_007_005.mp3", "read": "Ғойри (Эмас)", "ask": "«Ғойри» сўзидан тепасида 1 нуқтали «Ғайн» (غ) ни топинг!", "targetIdx": 0, "letters": ["غَـ", "ـيْـ", "ـرِ"], "reward": "Тўғри топдингиз! «Ғайн» шакли «Айн» билан бир хил, лекин тепасида нуқтаси бор."}];
+    const VIDEOS = [{"id": "he4ARple3Ik", "title": "Шайх Алижон қори: «Айн» (ع) ҳарфи дарси", "desc": "«Айн» ҳарфини тўғри чиқариш бўйича энг тушунарли ва ишончли устоз дарси."}, {"id": "59PgxUGSVK0", "title": "Шайх Алижон қори: «ع» ҳарфи учун махсус машқлар", "desc": "«Айн» чиқиши қийин бўлганда нима қилиш кераклиги ҳақида амалий маслаҳатлар."}, {"id": "qYhxWdp6xnY", "title": "Шайх Алижон қори: Барча 28 та ҳарф талаффузи", "desc": "Араб алифбосининг барча ҳарфларини устоз ортидан такрорлаш учун."}];
+
+    let currentLetterId = 18;
+    let toastTimer = null;
+
+    // ==================== RELIABLE MULTI-TIER AUDIO ENGINE ====================
+    const audioPlayer = new Audio();
+    audioPlayer.preload = 'none';
+    audioPlayer.setAttribute('referrerpolicy', 'no-referrer');
+
+    function showToast(msg) {
+      const t = document.getElementById('audioToast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function markPlaying(el) {
+      document.querySelectorAll('.playing').forEach(x => x.classList.remove('playing'));
+      if (el) {
+        el.classList.add('playing');
+        setTimeout(() => el.classList.remove('playing'), 1200);
+      }
+    }
+
+    function speakFallbackTTS(arabicText) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Овозни эшитиш учун интернетни ёқинг');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const voices = window.speechSynthesis.getVoices();
+        const ar = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+        if (!ar) {
+          showToast('Овозни эшитиш учун интернетни ёқинг');
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(arabicText);
+        u.voice = ar;
+        u.lang = ar.lang;
+        u.rate = 0.85;
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        showToast('Овозни эшитиш учун интернетни ёқинг');
+      }
+    }
+
+    function playUrlChain(urls, fallbackArabic, el) {
+      markPlaying(el);
+      let idx = 0;
+
+      function tryNext() {
+        if (idx >= urls.length) {
+          speakFallbackTTS(fallbackArabic);
+          return;
+        }
+        const url = urls[idx++];
+        audioPlayer.onended = null;
+        audioPlayer.onerror = () => {
+          tryNext();
+        };
+        try {
+          audioPlayer.pause();
+          audioPlayer.currentTime = 0;
+        } catch (e) {}
+        audioPlayer.src = url;
+        const p = audioPlayer.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            tryNext();
+          });
+        }
+      }
+
+      tryNext();
+    }
+
+    function playLetterAudio(letterId, kind, el) {
+      const l = LETTERS.find(x => x.id === letterId);
+      if (!l) return;
+      const isolatedUrl = `https://arabicreadingcourse.com/audio/isolated-letters/${l.slug}.mp3`;
+      const soundUrl = `https://arabicreadingcourse.com/audio/${l.slug}.mp3`;
+      const gttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=${encodeURIComponent(l.speak)}`;
+      const chain = kind === 'sound'
+        ? [soundUrl, isolatedUrl, gttsUrl]
+        : [isolatedUrl, soundUrl, gttsUrl];
+      playUrlChain(chain, l.speak, el);
+    }
+
+    function playQuranWord(wbwFile, arabicWord, el) {
+      const quranUrl = `https://audio.qurancdn.com/wbw/${wbwFile}`;
+      const gttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=${encodeURIComponent(arabicWord)}`;
+      playUrlChain([quranUrl, gttsUrl], arabicWord, el);
+    }
+
+    function chime(good) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const c = new AC(), o = c.createOscillator(), g = c.createGain();
+        o.connect(g); g.connect(c.destination);
+        o.type = 'sine';
+        o.frequency.setValueAtTime(good ? 523 : 280, c.currentTime);
+        o.frequency.setValueAtTime(good ? 659 : 220, c.currentTime + 0.11);
+        g.gain.setValueAtTime(0.1, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.25);
+        o.start(); o.stop(c.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      document.querySelector(`[data-view="${viewId}"]`).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openPractice(stageId, btn) {
+      document.querySelectorAll('.practice-stage').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(stageId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // ==================== 1. ALPHABET GRID & BOTTOM SHEET ====================
+    function renderAlphabet() {
+      document.getElementById('alphaGrid').innerHTML = LETTERS.map(l => `
+        <button class="alpha-tile ${l.id === 18 ? 'is-ayn' : ''} ${l.id === currentLetterId ? 'selected' : ''}" onclick="openLetter(${l.id}, this)">
+          <span class="ar arabic">${l.ar}</span>
+          <span class="nm">${l.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function openLetter(id, tileEl) {
+      currentLetterId = id;
+      playLetterAudio(id, 'name', tileEl);
+      renderAlphabet();
+      renderSheet(id);
+      document.getElementById('letterSheet').classList.add('open');
+    }
+
+    function closeSheet() {
+      document.getElementById('letterSheet').classList.remove('open');
+    }
+
+    function closeSheetOnBg(e) {
+      if (e.target.id === 'letterSheet') closeSheet();
+    }
+
+    function renderSheet(id) {
+      const l = LETTERS.find(x => x.id === id);
+      if (!l) return;
+      const prev = id > 1 ? id - 1 : 28;
+      const next = id < 28 ? id + 1 : 1;
+
+      document.getElementById('sheetContent').innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-top">
+          <strong style="font-size:1.18rem; color:var(--green);">${l.id}. ${l.name}</strong>
+          <button class="sheet-close" onclick="closeSheet()">Ёпиш ✕</button>
+        </div>
+
+        <div class="hero-letter-box" onclick="playLetterAudio(${l.id}, 'name', this)">
+          <div class="hero-letter-ar arabic">${l.ar}</div>
+          <div style="font-size:0.9rem; font-weight:700; color:var(--green);">🔊 Қайта эшитиш учун босинг</div>
+        </div>
+
+        <div class="audio-row">
+          <button class="big-btn" style="padding:13px 10px; font-size:0.95rem;" onclick="playLetterAudio(${l.id}, 'name', this)">
+            🔊 Номи
+          </button>
+          <button class="big-btn soft" style="padding:13px 10px; font-size:0.95rem;" onclick="playLetterAudio(${l.id}, 'sound', this)">
+            🔊 Товуши
+          </button>
+        </div>
+
+        <div class="info-block">
+          <strong>Қандай айтилади (Махражи):</strong>
+          ${l.makhraj}
+        </div>
+        <div class="info-block">
+          <strong>Эслаб қолиш учун:</strong>
+          ${l.cue}
+        </div>
+        <div class="info-block">
+          <strong>Фойдали маслаҳат:</strong>
+          ${l.tip}
+        </div>
+
+        <div style="font-size:0.86rem; font-weight:700; color:var(--muted); margin-top:10px;">Сўздаги 4 хил кўриниши:</div>
+        <div class="shapes-row">
+          <div class="shape-box"><div class="sl">Алоҳида</div><div class="sg arabic">${l.forms[0]}</div></div>
+          <div class="shape-box"><div class="sl">Бошида</div><div class="sg arabic">${l.forms[1]}</div></div>
+          <div class="shape-box"><div class="sl">Ўртасида</div><div class="sg arabic">${l.forms[2]}</div></div>
+          <div class="shape-box"><div class="sl">Охирида</div><div class="sg arabic">${l.forms[3]}</div></div>
+        </div>
+
+        <div class="nav-pair">
+          <button class="big-btn soft" style="padding:12px;" onclick="openLetter(${prev})">← Олдинги</button>
+          <button class="big-btn soft" style="padding:12px;" onclick="openLetter(${next})">Кейинги →</button>
+        </div>
+      `;
+    }
+
+    // ==================== 2. 'AYN VIEW ====================
+    function renderAynView() {
+      document.getElementById('quranWordsList').innerHTML = QURAN_AYN_WORDS.map(w => `
+        <div class="word-row" onclick="playQuranWord('${w.wbw}', '${w.ar}', this)">
+          <div>
+            <div style="font-weight:700; color:var(--text);">${w.read}</div>
+            <div style="font-size:0.84rem; color:var(--green); font-weight:600;">${w.meaning}</div>
+            <div style="font-size:0.82rem; color:var(--muted); margin-top:2px;">${w.tip}</div>
+          </div>
+          <div class="word-ar arabic">${w.ar}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('videoList').innerHTML = VIDEOS.map(v => `
+        <div class="video-item">
+          <h4>${v.title}</h4>
+          <p>${v.desc}</p>
+          <a class="big-btn soft" style="padding:11px 14px; font-size:0.93rem;" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener noreferrer">
+            ▶ Видеони очиш
+          </a>
+        </div>
+      `).join('');
+    }
+
+    // ==================== 3. CREATIVE PRACTICE SETS ====================
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function formatStars(count) {
+      const filled = Math.min(5, count % 5 === 0 && count > 0 ? 5 : count % 5);
+      return '★ '.repeat(filled) + '☆ '.repeat(5 - filled);
+    }
+
+    // --- Practice 1: Sister Families ---
+    let famIndex = 0, famTarget = null, famDone = false, famCorrectCount = 0;
+
+    function loadFamilyRound() {
+      famDone = false;
+      const fam = FAMILIES[famIndex % FAMILIES.length];
+      const members = fam.ids.map(id => LETTERS.find(l => l.id === id));
+      famTarget = members[Math.floor(Math.random() * members.length)];
+
+      document.getElementById('famTitle').textContent = fam.title;
+      document.getElementById('famStars').textContent = formatStars(famCorrectCount);
+      document.getElementById('famMsg').className = 'msg-box';
+      document.getElementById('famNextBtn').style.display = 'none';
+
+      document.getElementById('famChoices').innerHTML = members.map(m => `
+        <button class="choice-card" data-id="${m.id}" onclick="checkFamily(${m.id}, this)">
+          <span class="c-ar arabic">${m.ar}</span>
+          <span class="c-nm">${m.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function playFamPrompt() {
+      if (famTarget) playLetterAudio(famTarget.id, 'name', document.getElementById('famPlayBtn'));
+    }
+
+    function checkFamily(chosenId, btn) {
+      if (famDone) return;
+      famDone = true;
+      const fam = FAMILIES[famIndex % FAMILIES.length];
+      const msg = document.getElementById('famMsg');
+
+      if (chosenId === famTarget.id) {
+        btn.classList.add('ok');
+        famCorrectCount++;
+        document.getElementById('famStars').textContent = formatStars(famCorrectCount);
+        msg.className = 'msg-box ok';
+        msg.textContent = `Баракалла! Бу «${famTarget.name}» (${famTarget.ar}). ${fam.hint}`;
+        chime(true);
+      } else {
+        btn.classList.add('bad');
+        const right = document.querySelector(`#famChoices [data-id="${famTarget.id}"]`);
+        if (right) right.classList.add('ok');
+        msg.className = 'msg-box bad';
+        msg.textContent = `Тўғри жавоб «${famTarget.name}» (${famTarget.ar}) эди. ${fam.hint}`;
+        chime(false);
+      }
+      document.getElementById('famNextBtn').style.display = 'inline-flex';
+    }
+
+    function nextFamilyRound() {
+      famIndex++;
+      loadFamilyRound();
+      playFamPrompt();
+    }
+
+    // --- Practice 2: Step-by-Step Listening (3 big choices) ---
+    let lisLevel = 'throat', lisTarget = null, lisDone = false, lisCorrectCount = 0;
+
+    function setListenLevel(lvl) {
+      lisLevel = lvl;
+      document.getElementById('lvlThroat').classList.toggle('active', lvl === 'throat');
+      document.getElementById('lvlFirst').classList.toggle('active', lvl === 'first');
+      document.getElementById('lvlAll').classList.toggle('active', lvl === 'all');
+      loadListenRound();
+    }
+
+    function getListenPool() {
+      if (lisLevel === 'throat') return [18, 6, 19, 7, 1, 26].map(id => LETTERS.find(l => l.id === id));
+      if (lisLevel === 'first') return LETTERS.slice(0, 14);
+      return LETTERS;
+    }
+
+    function loadListenRound() {
+      lisDone = false;
+      const pool = shuffle(getListenPool());
+      lisTarget = pool[0];
+      const choices = shuffle([lisTarget, pool[1], pool[2]]);
+
+      document.getElementById('lisStars').textContent = formatStars(lisCorrectCount);
+      document.getElementById('lisMsg').className = 'msg-box';
+      document.getElementById('lisNextBtn').style.display = 'none';
+
+      document.getElementById('lisChoices').innerHTML = choices.map(c => `
+        <button class="choice-card" data-id="${c.id}" onclick="checkListen(${c.id}, this)">
+          <span class="c-ar arabic">${c.ar}</span>
+        </button>
+      `).join('');
+    }
+
+    function playListenPrompt() {
+      if (lisTarget) playLetterAudio(lisTarget.id, 'name', document.getElementById('lisPlayBtn'));
+    }
+
+    function checkListen(chosenId, btn) {
+      if (lisDone) return;
+      lisDone = true;
+      const msg = document.getElementById('lisMsg');
+      if (chosenId === lisTarget.id) {
+        btn.classList.add('ok');
+        lisCorrectCount++;
+        document.getElementById('lisStars').textContent = formatStars(lisCorrectCount);
+        msg.className = 'msg-box ok';
+        msg.textContent = `Жуда гўзал! Тўғри топдингиз — бу «${lisTarget.name}» (${lisTarget.ar})!`;
+        chime(true);
+      } else {
+        btn.classList.add('bad');
+        const right = document.querySelector(`#lisChoices [data-id="${lisTarget.id}"]`);
+        if (right) right.classList.add('ok');
+        msg.className = 'msg-box bad';
+        msg.textContent = `Ҳечқиси йўқ! Бу «${lisTarget.name}» (${lisTarget.ar}) эди. ${lisTarget.cue}`;
+        chime(false);
+      }
+      document.getElementById('lisNextBtn').style.display = 'inline-flex';
+    }
+
+    function nextListenRound() {
+      loadListenRound();
+      playListenPrompt();
+    }
+
+    // --- Practice 3: Quran Word Letter Spotter ---
+    let spotIndex = 0, spotDone = false;
+
+    function loadSpotRound() {
+      spotDone = false;
+      const item = SPOTTER_PUZZLES[spotIndex % SPOTTER_PUZZLES.length];
+      document.getElementById('spotWordTitle').textContent = item.read;
+      document.getElementById('spotAsk').textContent = item.ask;
+      document.getElementById('spotFullWord').textContent = item.word;
+      document.getElementById('spotMsg').className = 'msg-box';
+      document.getElementById('spotNextBtn').style.display = 'none';
+
+      document.getElementById('spotTiles').innerHTML = item.letters.map((ch, idx) => `
+        <button class="spot-tile arabic" data-i="${idx}" onclick="checkSpot(${idx}, this)">${ch}</button>
+      `).join('');
+    }
+
+    function playSpotWord() {
+      const item = SPOTTER_PUZZLES[spotIndex % SPOTTER_PUZZLES.length];
+      playQuranWord(item.wbw, item.word, document.getElementById('spotFullWord'));
+    }
+
+    function checkSpot(idx, btn) {
+      if (spotDone) return;
+      const item = SPOTTER_PUZZLES[spotIndex % SPOTTER_PUZZLES.length];
+      const msg = document.getElementById('spotMsg');
+      if (idx === item.targetIdx) {
+        spotDone = true;
+        btn.classList.add('ok');
+        msg.className = 'msg-box ok';
+        msg.textContent = item.reward;
+        document.getElementById('spotNextBtn').style.display = 'inline-flex';
+        chime(true);
+      } else {
+        btn.classList.add('bad');
+        msg.className = 'msg-box bad';
+        msg.textContent = 'Яна бир қараб кўринг — бошқа ҳарфни босиб кўрайлик!';
+        chime(false);
+      }
+    }
+
+    function nextSpotRound() {
+      spotIndex++;
+      loadSpotRound();
+      playSpotWord();
+    }
+
+    // ==================== INIT ====================
+    (function init() {
+      renderAlphabet();
+      renderAynView();
+      loadFamilyRound();
+      loadListenRound();
+      loadSpotRound();
+    })();
+  </script>
+</body>
+</html>
