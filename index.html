@@ -497,6 +497,182 @@
     }
     .lvl-btn.active { background: var(--green); color: #FFF; border-color: var(--green); }
 
+    /* Harakat legend & game additions */
+    .harakat-legend {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .h-pill {
+      background: var(--gold-light);
+      border: 1.5px solid #E5C97B;
+      border-radius: 14px;
+      padding: 8px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .h-pill:active { transform: scale(0.96); }
+    .h-pill .h-mark {
+      font-size: 1.9rem;
+      color: var(--green);
+      line-height: 1.3;
+      display: block;
+    }
+    .h-pill .h-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+      display: block;
+    }
+    .h-pill .h-snd {
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .game-stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-badge {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+    .stat-badge.streak {
+      background: var(--gold-light);
+      border-color: #E5C97B;
+      color: var(--gold);
+    }
+
+    .harakat-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .harakat-choice-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .harakat-card {
+      background: var(--card);
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 8px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .harakat-card:active { transform: scale(0.96); }
+    .harakat-card .c-ar {
+      font-size: 3.4rem;
+      color: var(--green);
+      line-height: 1.55;
+      display: block;
+    }
+    .harakat-card.word-card .c-ar {
+      font-size: 2.55rem;
+      line-height: 1.65;
+    }
+    .harakat-card .c-reveal {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+      display: none;
+    }
+    .harakat-card.revealed .c-reveal { display: block; }
+    .harakat-card.ok {
+      border-color: #15803D;
+      background: #DCFCE7;
+      animation: popOk 0.28s ease;
+    }
+    .harakat-card.bad {
+      border-color: var(--red);
+      background: var(--red-light);
+      animation: shakeBad 0.28s ease;
+    }
+
+    .blend-breakdown {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      direction: rtl;
+      background: #FFFFFF;
+      border: 1.5px solid #B6DCC4;
+      border-radius: 12px;
+      padding: 6px 14px;
+      margin-top: 8px;
+      font-size: 1.45rem;
+      color: var(--green);
+    }
+
+    .sheet-harakat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .sheet-h-btn {
+      background: var(--gold-light);
+      border: 1.5px solid #D9B15F;
+      border-radius: 14px;
+      padding: 10px 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.12s ease;
+    }
+    .sheet-h-btn:active { transform: scale(0.96); }
+    .sheet-h-btn .sh-ar {
+      font-size: 2.15rem;
+      color: var(--green);
+      line-height: 1.45;
+      display: block;
+    }
+    .sheet-h-btn .sh-lb {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+      display: block;
+    }
+
+    .level-row.two-cols {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .new-pill {
+      display: inline-block;
+      background: #D9B15F;
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    @keyframes popOk {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    @keyframes shakeBad {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
     /* Fixed Bottom Navigation (Only 3 big clear tabs!) */
     .bottom-nav {
       position: fixed;
@@ -643,31 +819,120 @@
     <!-- ==================== 3. CREATIVE PRACTICE SETS ==================== -->
     <section id="view-practice" class="view">
       <div class="mode-picker">
-        <button class="mode-btn active" onclick="openPractice('p-family', this)">
+        <button class="mode-btn active" onclick="openPractice('p-harakat', this)">
           <div>
-            <strong>1. Эгизак ҳарфлар ўйини</strong>
+            <strong>1. Ҳаракатлар ўйини (а, и, у) <span class="new-pill">ЯНГИ</span></strong>
+            <span>Фатҳа, касра, замма овозини эшитиб, тўғри ҳарфни топиш</span>
+          </div>
+          <span style="font-size:1.4rem;">🎯</span>
+        </button>
+        <button class="mode-btn" onclick="openPractice('p-blend', this)">
+          <div>
+            <strong>2. Қўшиб ўқиш ўйини (аб, мин, катаба) <span class="new-pill">ЯНГИ</span></strong>
+            <span>Ҳарфлар бирикмасини эшитиб, пастдан тўғрисини топиш</span>
+          </div>
+          <span style="font-size:1.4rem;">🧩</span>
+        </button>
+        <button class="mode-btn" onclick="openPractice('p-family', this)">
+          <div>
+            <strong>3. Эгизак ҳарфлар ўйини</strong>
             <span>Ўхшаш ҳарфларни нуқтаси ва овозидан ажратиш</span>
           </div>
           <span style="font-size:1.4rem;">🌿</span>
         </button>
         <button class="mode-btn" onclick="openPractice('p-listen', this)">
           <div>
-            <strong>2. Қулоқ билан топинг</strong>
+            <strong>4. Қулоқ билан топинг</strong>
             <span>Товушни эшитиб, 3 тадан тўғри ҳарфни танлаш</span>
           </div>
           <span style="font-size:1.4rem;">🎧</span>
         </button>
         <button class="mode-btn" onclick="openPractice('p-spotter', this)">
           <div>
-            <strong>3. Қуръон сўзидан ҳарф топинг</strong>
+            <strong>5. Қуръон сўзидан ҳарф топинг</strong>
             <span>Фотиҳа сўзлари ичида «Айн» ва бошқа ҳарфларни таниш</span>
           </div>
           <span style="font-size:1.4rem;">📖</span>
         </button>
       </div>
 
-      <!-- Practice 1: Sister Families -->
-      <div id="p-family" class="practice-stage active">
+      <!-- Practice NEW 1: Harakat Matching Game -->
+      <div id="p-harakat" class="practice-stage active">
+        <div class="card" style="text-align:center;">
+          <div class="level-row">
+            <button class="lvl-btn active" id="hLvlMixed" onclick="setHarakatLevel('mixed')">Турли ҳарфлар</button>
+            <button class="lvl-btn" id="hLvlSame" onclick="setHarakatLevel('same')">Битта ҳарф</button>
+            <button class="lvl-btn" id="hLvlHard" onclick="setHarakatLevel('similar')">Ўхшаш (ع، ح، ث، ج)</button>
+          </div>
+
+          <div class="harakat-legend" aria-label="Ҳаракатлар эслатмаси">
+            <button class="h-pill" onclick="playArabicText('أَ', this)">
+              <span class="h-mark arabic">بَ</span>
+              <span class="h-name">Фатҳа (тепада)</span>
+              <span class="h-snd">«а» товуши</span>
+            </button>
+            <button class="h-pill" onclick="playArabicText('إِ', this)">
+              <span class="h-mark arabic">بِ</span>
+              <span class="h-name">Касра (пастда)</span>
+              <span class="h-snd">«и» товуши</span>
+            </button>
+            <button class="h-pill" onclick="playArabicText('أُ', this)">
+              <span class="h-mark arabic">بُ</span>
+              <span class="h-name">Замма (тепада)</span>
+              <span class="h-snd">«у» товуши</span>
+            </button>
+          </div>
+
+          <div class="game-stats-row">
+            <span class="stat-badge" id="hScore">⭐ 0</span>
+            <span class="stat-badge streak" id="hStreak">🔥 0 кетма-кет</span>
+          </div>
+          <div class="stars-bar" id="hStars">☆ ☆ ☆ ☆ ☆</div>
+          <div class="card-sub">Овозни эшитинг ва пастдан ҳаракати билан тўғри ҳарфни топинг:</div>
+
+          <button class="audio-circle-btn" id="hPlayBtn" onclick="playHarakatPrompt()">
+            <span style="font-size:2rem;">🔊</span>
+            <span>Эшитиш</span>
+          </button>
+
+          <div class="harakat-choice-grid" id="hChoices"></div>
+          <div class="msg-box" id="hMsg"></div>
+          <button class="big-btn soft" id="hNextBtn" style="display:none;" onclick="nextHarakatRound()">
+            Кейинги топшириқ →
+          </button>
+        </div>
+      </div>
+
+      <!-- Practice NEW 2: Combining / Blending Letters Game -->
+      <div id="p-blend" class="practice-stage">
+        <div class="card" style="text-align:center;">
+          <div class="level-row two-cols">
+            <button class="lvl-btn active" id="bLvlTwo" onclick="setBlendLevel('two')">2 та ҳарф (аб, мин...)</button>
+            <button class="lvl-btn" id="bLvlThree" onclick="setBlendLevel('three')">3 та ҳарф (сўзлар)</button>
+          </div>
+
+          <div class="game-stats-row">
+            <span class="stat-badge" id="bScore">⭐ 0</span>
+            <span class="stat-badge streak" id="bStreak">🔥 0 кетма-кет</span>
+          </div>
+          <div class="stars-bar" id="bStars">☆ ☆ ☆ ☆ ☆</div>
+          <div class="card-sub" id="bPromptHint">Қўшилган товушни тингланг (масалан, «а-б → аб») ва тўғрисини топинг:</div>
+
+          <button class="audio-circle-btn" id="bPlayBtn" onclick="playBlendPrompt()">
+            <span style="font-size:2rem;">🔊</span>
+            <span>Эшитиш</span>
+          </button>
+
+          <div class="harakat-choice-grid" id="bChoices"></div>
+          <div class="msg-box" id="bMsg"></div>
+          <button class="big-btn soft" id="bNextBtn" style="display:none;" onclick="nextBlendRound()">
+            Кейинги бирикма →
+          </button>
+        </div>
+      </div>
+
+      <!-- Practice 3: Sister Families -->
+      <div id="p-family" class="practice-stage">
         <div class="card" style="text-align:center;">
           <div class="stars-bar" id="famStars">☆ ☆ ☆ ☆ ☆</div>
           <div class="card-title" id="famTitle">«Айн» оиласи</div>
@@ -859,6 +1124,18 @@
       playUrlChain([quranUrl, gttsUrl], arabicWord, el);
     }
 
+    function playArabicText(arabicText, el) {
+      const gttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=${encodeURIComponent(arabicText)}`;
+      playUrlChain([gttsUrl], arabicText, el);
+    }
+
+    function playHarakatAudio(letterId, hKey, el) {
+      const l = LETTERS.find(x => x.id === letterId);
+      if (!l) return;
+      const text = getHarakatDisplay(l, hKey);
+      playArabicText(text, el);
+    }
+
     function chime(good) {
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -940,6 +1217,22 @@
           </button>
           <button class="big-btn soft" style="padding:13px 10px; font-size:0.95rem;" onclick="playLetterAudio(${l.id}, 'sound', this)">
             🔊 Товуши
+          </button>
+        </div>
+
+        <div style="font-size:0.86rem; font-weight:700; color:var(--muted); margin-bottom:6px;">Ҳаракатлар билан эшитиш (Фатҳа, Касра, Замма):</div>
+        <div class="sheet-harakat-row">
+          <button class="sheet-h-btn" onclick="playHarakatAudio(${l.id}, 'fatha', this)">
+            <span class="sh-ar arabic">${getHarakatDisplay(l, 'fatha')}</span>
+            <span class="sh-lb">Фатҳа «${(HARAKAT_SYLLABLES[l.id] || ['а','и','у'])[0]}»</span>
+          </button>
+          <button class="sheet-h-btn" onclick="playHarakatAudio(${l.id}, 'kasra', this)">
+            <span class="sh-ar arabic">${getHarakatDisplay(l, 'kasra')}</span>
+            <span class="sh-lb">Касра «${(HARAKAT_SYLLABLES[l.id] || ['а','и','у'])[1]}»</span>
+          </button>
+          <button class="sheet-h-btn" onclick="playHarakatAudio(${l.id}, 'damma', this)">
+            <span class="sh-ar arabic">${getHarakatDisplay(l, 'damma')}</span>
+            <span class="sh-lb">Замма «${(HARAKAT_SYLLABLES[l.id] || ['а','и','у'])[2]}»</span>
           </button>
         </div>
 
@@ -1178,10 +1471,283 @@
       playSpotWord();
     }
 
+    // ==================== HARAKAT DATA & GAME ====================
+    const HARAKAT_MARKS = {
+      fatha: { key: 'fatha', mark: '\u064E', name: 'Фатҳа', vowel: 'а', idx: 0 },
+      kasra: { key: 'kasra', mark: '\u0650', name: 'Касра', vowel: 'и', idx: 1 },
+      damma: { key: 'damma', mark: '\u064F', name: 'Замма', vowel: 'у', idx: 2 }
+    };
+    const HARAKAT_KEYS = ['fatha', 'kasra', 'damma'];
+
+    const HARAKAT_SYLLABLES = {
+      1: ['а', 'и', 'у'],
+      2: ['ба', 'би', 'бу'],
+      3: ['та', 'ти', 'ту'],
+      4: ['са', 'си', 'су'],
+      5: ['жа', 'жи', 'жу'],
+      6: ['ҳа', 'ҳи', 'ҳу'],
+      7: ['хо', 'хи', 'ху'],
+      8: ['да', 'ди', 'ду'],
+      9: ['за', 'зи', 'зу'],
+      10: ['ро', 'ри', 'ру'],
+      11: ['за', 'зи', 'зу'],
+      12: ['са', 'си', 'су'],
+      13: ['ша', 'ши', 'шу'],
+      14: ['со', 'си', 'су'],
+      15: ['зо', 'зи', 'зу'],
+      16: ['то', 'ти', 'ту'],
+      17: ['зо', 'зи', 'зу'],
+      18: ['ъа', 'ъи', 'ъу'],
+      19: ['ғо', 'ғи', 'ғу'],
+      20: ['фа', 'фи', 'фу'],
+      21: ['қо', 'қи', 'қу'],
+      22: ['ка', 'ки', 'ку'],
+      23: ['ла', 'ли', 'лу'],
+      24: ['ма', 'ми', 'му'],
+      25: ['на', 'ни', 'ну'],
+      26: ['ҳа', 'ҳи', 'ҳу'],
+      27: ['ва', 'ви', 'ву'],
+      28: ['я', 'йи', 'ю']
+    };
+
+    function getHarakatDisplay(letter, hKey) {
+      if (letter.id === 1) {
+        if (hKey === 'fatha') return 'أَ';
+        if (hKey === 'kasra') return 'إِ';
+        return 'أُ';
+      }
+      return letter.ar + HARAKAT_MARKS[hKey].mark;
+    }
+
+    function getHarakatRead(letter, hKey) {
+      const idx = HARAKAT_MARKS[hKey].idx;
+      return (HARAKAT_SYLLABLES[letter.id] || ['а', 'и', 'у'])[idx];
+    }
+
+    let hLevel = 'mixed', hTarget = null, hChoices = [], hDone = false, hScoreCount = 0, hStreakCount = 0;
+
+    function setHarakatLevel(lvl) {
+      hLevel = lvl;
+      document.getElementById('hLvlMixed').classList.toggle('active', lvl === 'mixed');
+      document.getElementById('hLvlSame').classList.toggle('active', lvl === 'same');
+      document.getElementById('hLvlHard').classList.toggle('active', lvl === 'similar');
+      loadHarakatRound();
+    }
+
+    function getHarakatPool() {
+      if (hLevel === 'similar') {
+        return [2, 3, 4, 5, 6, 7, 18, 19, 12, 13, 14, 15].map(id => LETTERS.find(l => l.id === id));
+      }
+      return LETTERS;
+    }
+
+    function loadHarakatRound() {
+      hDone = false;
+      const pool = shuffle(getHarakatPool());
+      const grid = document.getElementById('hChoices');
+      document.getElementById('hMsg').className = 'msg-box';
+      document.getElementById('hNextBtn').style.display = 'none';
+      document.getElementById('hStars').textContent = formatStars(hScoreCount);
+      document.getElementById('hScore').textContent = `⭐ ${hScoreCount}`;
+      document.getElementById('hStreak').textContent = `🔥 ${hStreakCount} кетма-кет`;
+
+      if (hLevel === 'same') {
+        // Same letter with 3 different harakat: e.g. جَ, جِ, جُ
+        const letter = pool[0];
+        const targetKey = HARAKAT_KEYS[Math.floor(Math.random() * 3)];
+        hChoices = shuffle(HARAKAT_KEYS.map(hk => ({
+          uid: `${letter.id}_${hk}`,
+          letter,
+          hKey: hk,
+          ar: getHarakatDisplay(letter, hk),
+          read: getHarakatRead(letter, hk)
+        })));
+        hTarget = hChoices.find(c => c.hKey === targetKey);
+        grid.className = 'harakat-choice-grid cols-3';
+      } else {
+        // 4 cards with different letters and random harakat (matching user's voice request: ba, tha, thu, ja, ji, ju...)
+        const chosenLetters = pool.slice(0, 4);
+        hChoices = shuffle(chosenLetters.map(letter => {
+          const hk = HARAKAT_KEYS[Math.floor(Math.random() * 3)];
+          return {
+            uid: `${letter.id}_${hk}`,
+            letter,
+            hKey: hk,
+            ar: getHarakatDisplay(letter, hk),
+            read: getHarakatRead(letter, hk)
+          };
+        }));
+        hTarget = hChoices[Math.floor(Math.random() * hChoices.length)];
+        grid.className = 'harakat-choice-grid';
+      }
+
+      grid.innerHTML = hChoices.map(c => `
+        <button class="harakat-card" data-uid="${c.uid}" onclick="checkHarakat('${c.uid}', this)">
+          <span class="c-ar arabic">${c.ar}</span>
+          <span class="c-reveal">«${c.read}»</span>
+        </button>
+      `).join('');
+    }
+
+    function playHarakatPrompt() {
+      if (!hTarget) return;
+      playArabicText(hTarget.ar, document.getElementById('hPlayBtn'));
+    }
+
+    function checkHarakat(uid, btn) {
+      if (hDone) return;
+      hDone = true;
+      const hInfo = HARAKAT_MARKS[hTarget.hKey];
+      const msg = document.getElementById('hMsg');
+      document.querySelectorAll('#hChoices .harakat-card').forEach(el => el.classList.add('revealed'));
+
+      if (uid === hTarget.uid) {
+        btn.classList.add('ok');
+        hScoreCount++;
+        hStreakCount++;
+        msg.className = 'msg-box ok';
+        msg.textContent = `Баракалла! «${hTarget.letter.name}» + ${hInfo.name} = «${hTarget.read}» (${hTarget.ar})`;
+        chime(true);
+      } else {
+        btn.classList.add('bad');
+        hStreakCount = 0;
+        const right = document.querySelector(`#hChoices [data-uid="${hTarget.uid}"]`);
+        if (right) right.classList.add('ok');
+        msg.className = 'msg-box bad';
+        msg.textContent = `Тўғри жавоб: ${hTarget.ar} — «${hTarget.read}» (${hTarget.letter.name} + ${hInfo.name}, «${hInfo.vowel}» товуши).`;
+        chime(false);
+      }
+
+      document.getElementById('hStars').textContent = formatStars(hScoreCount);
+      document.getElementById('hScore').textContent = `⭐ ${hScoreCount}`;
+      document.getElementById('hStreak').textContent = `🔥 ${hStreakCount} кетма-кет`;
+      document.getElementById('hNextBtn').style.display = 'inline-flex';
+    }
+
+    function nextHarakatRound() {
+      loadHarakatRound();
+      playHarakatPrompt();
+    }
+
+    // ==================== COMBINING / BLENDING LETTERS GAME ====================
+    const BLEND_TWO = [
+      { ar: 'أَبْ', read: 'Аб', parts: ['أَ', 'بْ'], note: '«Алиф-фатҳа» (а) + «Ба-сукун» (б) = Аб' },
+      { ar: 'إِبْ', read: 'Иб', parts: ['إِ', 'بْ'], note: '«Алиф-касра» (и) + «Ба-сукун» (б) = Иб' },
+      { ar: 'أُبْ', read: 'Уб', parts: ['أُ', 'بْ'], note: '«Алиф-замма» (у) + «Ба-сукун» (б) = Уб' },
+      { ar: 'أَخْ', read: 'Ах', parts: ['أَ', 'خْ'], note: '«Алиф-фатҳа» (а) + «Хо-сукун» (х) = Ах' },
+      { ar: 'مِنْ', read: 'Мин', parts: ['مِـ', 'ـنْ'], note: '«Мим-касра» (ми) + «Нун-сукун» (н) = Мин' },
+      { ar: 'عَنْ', read: 'Ъан', parts: ['عَـ', 'ـنْ'], note: '«Айн-фатҳа» (ъа) + «Нун-сукун» (н) = Ъан' },
+      { ar: 'قُلْ', read: 'Қул', parts: ['قُـ', 'ـلْ'], note: '«Қоф-замма» (қу) + «Лам-сукун» (л) = Қул' },
+      { ar: 'بَلْ', read: 'Бал', parts: ['بَـ', 'ـلْ'], note: '«Ба-фатҳа» (ба) + «Лам-сукун» (л) = Бал' },
+      { ar: 'هَلْ', read: 'Ҳал', parts: ['هَـ', 'ـلْ'], note: '«Ҳа-фатҳа» (ҳа) + «Лам-сукун» (л) = Ҳал' },
+      { ar: 'كَمْ', read: 'Кам', parts: ['كَـ', 'ـمْ'], note: '«Каф-фатҳа» (ка) + «Мим-сукун» (м) = Кам' },
+      { ar: 'قَدْ', read: 'Қод', parts: ['قَـ', 'ـدْ'], note: '«Қоф-фатҳа» (қо) + «Дал-сукун» (д) = Қод' },
+      { ar: 'يَدْ', read: 'Яд', parts: ['يَـ', 'ـدْ'], note: '«Я-фатҳа» (я) + «Дал-сукун» (д) = Яд' },
+      { ar: 'فَمْ', read: 'Фам', parts: ['فَـ', 'ـمْ'], note: '«Фа-фатҳа» (фа) + «Мим-сукун» (м) = Фам' },
+      { ar: 'لَنْ', read: 'Лан', parts: ['لَـ', 'ـنْ'], note: '«Лам-фатҳа» (ла) + «Нун-сукун» (н) = Лан' },
+      { ar: 'سَلْ', read: 'Сал', parts: ['سَـ', 'ـلْ'], note: '«Син-фатҳа» (са) + «Лам-сукун» (л) = Сал' },
+      { ar: 'رَبْ', read: 'Раб', parts: ['رَ', 'بْ'], note: '«Ро-фатҳа» (ро) + «Ба-сукун» (б) = Раб' },
+      { ar: 'جَدْ', read: 'Жад', parts: ['جَـ', 'ـدْ'], note: '«Жим-фатҳа» (жа) + «Дал-сукун» (д) = Жад' },
+      { ar: 'ثُمْ', read: 'Сум', parts: ['ثُـ', 'ـمْ'], note: '«Са-замма» (су) + «Мим-сукун» (м) = Сум' }
+    ];
+
+    const BLEND_THREE = [
+      { ar: 'كَتَبَ', read: 'Катаба', parts: ['كَـ', 'ـتَـ', 'ـبَ'], note: '«Ка + та + ба» = Ёзди' },
+      { ar: 'جَلَسَ', read: 'Жаласа', parts: ['جَـ', 'ـلَـ', 'ـسَ'], note: '«Жа + ла + са» = Ўтирди' },
+      { ar: 'ذَهَبَ', read: 'Заҳаба', parts: ['ذَ', 'هَـ', 'ـبَ'], note: '«За + ҳа + ба» = Кетди' },
+      { ar: 'فَتَحَ', read: 'Фатаҳа', parts: ['فَـ', 'ـتَـ', 'ـحَ'], note: '«Фа + та + ҳа» = Очди' },
+      { ar: 'عَلِمَ', read: 'Ъалима', parts: ['عَـ', 'ـلِـ', 'ـمَ'], note: '«Ъа + ли + ма» = Билди' },
+      { ar: 'سَمِعَ', read: 'Самиъа', parts: ['سَـ', 'ـمِـ', 'ـعَ'], note: '«Са + ми + ъа» = Эшитди' },
+      { ar: 'عَبَدَ', read: 'Ъабада', parts: ['عَـ', 'ـبَـ', 'ـدَ'], note: '«Ъа + ба + да» = Ибодат қилди' },
+      { ar: 'قَرَأَ', read: 'Қороа', parts: ['قَـ', 'ـرَ', 'أَ'], note: '«Қо + ро + а» = Ўқиди' },
+      { ar: 'سَجَدَ', read: 'Сажада', parts: ['سَـ', 'ـجَـ', 'ـدَ'], note: '«Са + жа + да» = Сажда қилди' },
+      { ar: 'دَخَلَ', read: 'Дахола', parts: ['دَ', 'خَـ', 'ـلَ'], note: '«Да + хо + ла» = Кирди' },
+      { ar: 'خَرَجَ', read: 'Хорожа', parts: ['خَـ', 'ـرَ', 'جَ'], note: '«Хо + ро + жа» = Чиқди' },
+      { ar: 'شَكَرَ', read: 'Шакаро', parts: ['شَـ', 'ـكَـ', 'ـرَ'], note: '«Ша + ка + ро» = Шукр қилди' }
+    ];
+
+    let bLevel = 'two', bTarget = null, bChoices = [], bDone = false, bScoreCount = 0, bStreakCount = 0;
+
+    function setBlendLevel(lvl) {
+      bLevel = lvl;
+      document.getElementById('bLvlTwo').classList.toggle('active', lvl === 'two');
+      document.getElementById('bLvlThree').classList.toggle('active', lvl === 'three');
+      document.getElementById('bPromptHint').textContent = lvl === 'two'
+        ? 'Қўшилган товушни тингланг (масалан, «а-б → аб») ва тўғрисини топинг:'
+        : '3 ҳарфли сўзни тингланг ва пастдан тўғрисини топинг:';
+      loadBlendRound();
+    }
+
+    function loadBlendRound() {
+      bDone = false;
+      const src = bLevel === 'two' ? BLEND_TWO : BLEND_THREE;
+      const pool = shuffle(src);
+      bChoices = shuffle(pool.slice(0, 4));
+      bTarget = bChoices[Math.floor(Math.random() * bChoices.length)];
+
+      document.getElementById('bStars').textContent = formatStars(bScoreCount);
+      document.getElementById('bScore').textContent = `⭐ ${bScoreCount}`;
+      document.getElementById('bStreak').textContent = `🔥 ${bStreakCount} кетма-кет`;
+      document.getElementById('bMsg').className = 'msg-box';
+      document.getElementById('bNextBtn').style.display = 'none';
+
+      document.getElementById('bChoices').innerHTML = bChoices.map((c, idx) => `
+        <button class="harakat-card word-card" data-bidx="${idx}" onclick="checkBlend(${idx}, this)">
+          <span class="c-ar arabic">${c.ar}</span>
+          <span class="c-reveal">«${c.read}»</span>
+        </button>
+      `).join('');
+    }
+
+    function playBlendPrompt() {
+      if (!bTarget) return;
+      playArabicText(bTarget.ar, document.getElementById('bPlayBtn'));
+    }
+
+    function checkBlend(idx, btn) {
+      if (bDone) return;
+      bDone = true;
+      const chosen = bChoices[idx];
+      const msg = document.getElementById('bMsg');
+      document.querySelectorAll('#bChoices .harakat-card').forEach(el => el.classList.add('revealed'));
+
+      const breakdownHtml = `<div class="blend-breakdown arabic">${bTarget.parts.join(' <span style="font-size:1rem;color:#55695E;">+</span> ')} <span style="font-size:1rem;color:#55695E;">=</span> <strong>${bTarget.ar}</strong></div>`;
+
+      if (chosen.ar === bTarget.ar) {
+        btn.classList.add('ok');
+        bScoreCount++;
+        bStreakCount++;
+        msg.className = 'msg-box ok';
+        msg.innerHTML = `Баракалла! Бу <strong>«${bTarget.read}»</strong> — ${bTarget.note}<br>${breakdownHtml}`;
+        chime(true);
+      } else {
+        btn.classList.add('bad');
+        bStreakCount = 0;
+        const rightIdx = bChoices.findIndex(c => c.ar === bTarget.ar);
+        const right = document.querySelector(`#bChoices [data-bidx="${rightIdx}"]`);
+        if (right) right.classList.add('ok');
+        msg.className = 'msg-box bad';
+        msg.innerHTML = `Тўғри жавоб: <strong>${bTarget.ar}</strong> («${bTarget.read}») — ${bTarget.note}<br>${breakdownHtml}`;
+        chime(false);
+      }
+
+      document.getElementById('bStars').textContent = formatStars(bScoreCount);
+      document.getElementById('bScore').textContent = `⭐ ${bScoreCount}`;
+      document.getElementById('bStreak').textContent = `🔥 ${bStreakCount} кетма-кет`;
+      document.getElementById('bNextBtn').style.display = 'inline-flex';
+    }
+
+    function nextBlendRound() {
+      loadBlendRound();
+      playBlendPrompt();
+    }
+
     // ==================== INIT ====================
     (function init() {
       renderAlphabet();
       renderAynView();
+      loadHarakatRound();
+      loadBlendRound();
       loadFamilyRound();
       loadListenRound();
       loadSpotRound();
