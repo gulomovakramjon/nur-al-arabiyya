@@ -1,0 +1,424 @@
+import {
+  LETTERS,
+  RULES,
+  KALIMAHS,
+  QURAN_AYN_WORDS,
+  HARAKAT_SYLLABLES,
+} from './data.js';
+import { setSpeed, playLetter, playQuranWord, playArabic } from './audio.js';
+import { createGamesController } from './games.js';
+import { renderTeacherDashboard } from './teacher.js';
+import {
+  isSupabaseConfigured,
+  signInWithEmail,
+  signUpWithEmail,
+  signOut,
+  getCurrentUser,
+  syncProgressToCloud,
+  fetchProgressFromCloud,
+  logQuizAttempt,
+} from './supabase.js';
+
+const STORAGE_KEY = 'al_manhaj_state_v2';
+const STICKERS = [
+  { id: 'first_letter', emoji: '🌱', title: 'Birinchi harf', check: (s) => s.seenLetters.length >= 1 },
+  { id: 'half_alpha', emoji: '🌙', title: '14 ta harf', check: (s) => s.seenLetters.length >= 14 },
+  { id: 'full_alpha', emoji: '🏆', title: '28 harf ustasi', check: (s) => s.seenLetters.length >= 28 },
+  { id: 'first_rule', emoji: '📖', title: 'Birinchi qoida', check: (s) => s.learnedRules.length >= 1 },
+  { id: 'half_rules', emoji: '✨', title: '7 ta qoida', check: (s) => s.learnedRules.length >= 7 },
+  { id: 'streak_5', emoji: '🔥', title: '5 ketma-ket to\'g\'ri', check: (s) => s.bestStreak >= 5 },
+  { id: 'score_20', emoji: '⭐', title: '20 ta to\'g\'ri javob', check: (s) => s.totalCorrect >= 20 },
+  { id: 'all_rules', emoji: '👑', title: 'Tajvid ustasi', check: (s) => s.learnedRules.length >= RULES.length },
+];
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return {
+    onboarded: false,
+    darkMode: false,
+    seenLetters: [],
+    learnedRules: [],
+    completedKalimahs: [],
+    stickers: [],
+    totalCorrect: 0,
+    bestStreak: 0,
+  };
+}
+
+let state = loadState();
+
+function saveState() {
+  // Check & unlock new stickers
+  STICKERS.forEach((st) => {
+    if (st.check(state) && !state.stickers.includes(st.id)) {
+      state.stickers.push(st.id);
+      showToast(`🎉 Yangi stiker: ${st.emoji} ${st.title}`);
+    }
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  syncProgressToCloud(state);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._tm);
+  showToast._tm = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// Onboarding
+const onboarding = document.getElementById('onboardingOverlay');
+if (state.onboarded) onboarding.classList.add('hidden');
+document.getElementById('startLearningBtn').onclick = () => {
+  state.onboarded = true;
+  saveState();
+  onboarding.classList.add('hidden');
+};
+
+// Theme toggle
+if (state.darkMode) document.body.classList.add('dark');
+const themeBtn = document.getElementById('themeToggleBtn');
+themeBtn.textContent = state.darkMode ? '☀️' : '🌙';
+themeBtn.onclick = () => {
+  state.darkMode = !state.darkMode;
+  document.body.classList.toggle('dark', state.darkMode);
+  themeBtn.textContent = state.darkMode ? '☀️' : '🌙';
+  saveState();
+};
+
+// Speed buttons
+document.querySelectorAll('.speed-btn[data-speed]').forEach((btn) => {
+  btn.onclick = () => {
+    const rate = Number(btn.dataset.speed);
+    setSpeed(rate);
+    document.querySelectorAll('.speed-btn[data-speed]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    showToast(`Audio tezligi: ${rate}x`);
+  };
+});
+
+// Bottom Navigation
+function switchView(name) {
+  document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+  document.getElementById(`view-${name}`).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.view === name);
+  });
+  if (name === 'progress') renderProgress();
+  if (name === 'teacher') renderTeacherDashboard(document.getElementById('teacherContainer'), state, showToast);
+}
+document.querySelectorAll('.nav-btn').forEach((btn) => {
+  btn.onclick = () => switchView(btn.dataset.view);
+});
+
+// Rules Sub-tabs
+document.querySelectorAll('.sub-tab').forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll('.sub-tab').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['pane-rules', 'pane-kalimahs', 'pane-ayn'].forEach((id) => {
+      document.getElementById(id).style.display = id === btn.dataset.pane ? 'block' : 'none';
+    });
+  };
+});
+
+// Render Alphabet
+function renderAlphabet() {
+  const grid = document.getElementById('alphaGrid');
+  grid.innerHTML = LETTERS.map((l) => `
+    <div class="alpha-tile ${l.id === 18 ? 'is-ayn' : ''} ${state.seenLetters.includes(l.id) ? 'seen' : ''}" data-id="${l.id}">
+      <span class="seen-dot">✓</span>
+      <div class="ar arabic">${l.ar}</div>
+      <div class="nm">${l.name}</div>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('.alpha-tile').forEach((tile) => {
+    tile.onclick = () => openLetter(Number(tile.dataset.id));
+  });
+}
+
+// Letter Detail Sheet
+const sheet = document.getElementById('letterSheet');
+const sheetBody = document.getElementById('letterSheetBody');
+sheet.onclick = (e) => {
+  if (e.target === sheet) sheet.classList.remove('open');
+};
+
+function openLetter(id) {
+  const l = LETTERS.find((x) => x.id === id);
+  if (!l) return;
+  if (!state.seenLetters.includes(id)) {
+    state.seenLetters.push(id);
+    saveState();
+    renderAlphabet();
+  }
+  const syls = HARAKAT_SYLLABLES[l.id] || ['а', 'и', 'у'];
+  const fatha = l.id === 1 ? 'أَ' : l.ar + 'َ';
+  const kasra = l.id === 1 ? 'إِ' : l.ar + 'ِ';
+  const damma = l.id === 1 ? 'أُ' : l.ar + 'ُ';
+
+  sheetBody.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:1.1rem;">${l.name} (${l.ar})</strong>
+      <button class="btn soft" id="closeSheetBtn" style="padding:6px 12px;">Yopish</button>
+    </div>
+    <div class="sheet-hero" id="heroPlay">
+      <div class="arabic">${l.ar}</div>
+      <small style="color:var(--muted);">🔊 Eshitish uchun bosing</small>
+    </div>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <button class="btn" id="playNameBtn">🔊 Nomi</button>
+      <button class="btn soft" id="playSoundBtn">🔊 Tovushi</button>
+    </div>
+    <div class="grid-3" style="margin-bottom:10px;">
+      <button class="choice-btn" data-h="${fatha}"><div class="arabic" style="font-size:1.8rem;">${fatha}</div><small>${syls[0]}</small></button>
+      <button class="choice-btn" data-h="${kasra}"><div class="arabic" style="font-size:1.8rem;">${kasra}</div><small>${syls[1]}</small></button>
+      <button class="choice-btn" data-h="${damma}"><div class="arabic" style="font-size:1.8rem;">${damma}</div><small>${syls[2]}</small></button>
+    </div>
+    <div class="info-box"><strong>Maxraj:</strong> ${l.makhraj || ''}</div>
+    ${l.tip ? `<div class="info-box"><strong>Maslahat:</strong> ${l.tip}</div>` : ''}
+    <div class="grid-4" style="text-align:center;margin-bottom:12px;">
+      <div class="info-box"><div class="arabic" style="font-size:1.5rem;">${l.forms[0]}</div><small>Alohida</small></div>
+      <div class="info-box"><div class="arabic" style="font-size:1.5rem;">${l.forms[1]}</div><small>Boshida</small></div>
+      <div class="info-box"><div class="arabic" style="font-size:1.5rem;">${l.forms[2]}</div><small>O'rtada</small></div>
+      <div class="info-box"><div class="arabic" style="font-size:1.5rem;">${l.forms[3]}</div><small>Oxirida</small></div>
+    </div>
+    <div class="grid-2">
+      <button class="btn soft" id="prevLetterBtn">← Oldingi</button>
+      <button class="btn" id="nextLetterBtn">Keyingi →</button>
+    </div>
+  `;
+  sheet.classList.add('open');
+
+  sheetBody.querySelector('#closeSheetBtn').onclick = () => sheet.classList.remove('open');
+  sheetBody.querySelector('#heroPlay').onclick = (e) => playLetter(l, 'name', e.currentTarget);
+  sheetBody.querySelector('#playNameBtn').onclick = (e) => playLetter(l, 'name', e.currentTarget);
+  sheetBody.querySelector('#playSoundBtn').onclick = (e) => playLetter(l, 'sound', e.currentTarget);
+  sheetBody.querySelectorAll('[data-h]').forEach((b) => {
+    b.onclick = () => playArabic(b.dataset.h, b);
+  });
+  sheetBody.querySelector('#prevLetterBtn').onclick = () => openLetter(id > 1 ? id - 1 : 28);
+  sheetBody.querySelector('#nextLetterBtn').onclick = () => openLetter(id < 28 ? id + 1 : 1);
+}
+
+// Render Rules (Muallim As-Soniy 35–59)
+function renderRules() {
+  const pane = document.getElementById('pane-rules');
+  const done = state.learnedRules.length;
+  const pct = Math.round((done / RULES.length) * 100);
+  pane.innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:700;">
+        <span>Qoidalar o'zlashtirilishi</span>
+        <span>${done}/${RULES.length} (${pct}%)</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+    </div>
+    ${RULES.map((r) => {
+      const learned = state.learnedRules.includes(r.id);
+      return `
+        <div class="card rule-card" data-rule="${r.id}">
+          <div class="rule-header">
+            <div>
+              <strong>${r.title}</strong>
+              <div style="font-size:0.78rem;color:var(--muted);">${r.lesson || ''}</div>
+            </div>
+            <span style="font-size:0.8rem;font-weight:700;color:${learned ? 'var(--green)' : 'var(--muted)'};">
+              ${learned ? '✅ O\'rgandim' : 'Ochish ▾'}
+            </span>
+          </div>
+          <div class="rule-body">
+            <p style="font-size:0.88rem;margin-bottom:8px;">${r.desc}</p>
+            <div class="example-grid">
+              ${(r.examples || []).map((ex) => `
+                <div class="example-chip" data-wbw="${ex.wbw || ''}" data-ar="${ex.ar}">
+                  <div class="arabic">${ex.ar}</div>
+                  <small>${ex.read || ''}</small>
+                </div>
+              `).join('')}
+            </div>
+            <button class="btn ${learned ? 'soft' : ''} full" data-toggle="${r.id}">
+              ${learned ? 'O\'rganilgan (bekor qilish)' : '✅ O\'rgandim deb belgilash'}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
+
+  pane.querySelectorAll('.rule-header').forEach((hdr) => {
+    hdr.onclick = () => hdr.parentElement.classList.toggle('open');
+  });
+  pane.querySelectorAll('.example-chip').forEach((chip) => {
+    chip.onclick = (e) => {
+      e.stopPropagation();
+      playQuranWord(chip.dataset.wbw, chip.dataset.ar, chip);
+    };
+  });
+  pane.querySelectorAll('[data-toggle]').forEach((btn) => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const id = Number(btn.dataset.toggle);
+      if (state.learnedRules.includes(id)) {
+        state.learnedRules = state.learnedRules.filter((x) => x !== id);
+      } else {
+        state.learnedRules.push(id);
+      }
+      saveState();
+      renderRules();
+    };
+  });
+}
+
+// Render Kalimahs (61–68)
+function renderKalimahs() {
+  const pane = document.getElementById('pane-kalimahs');
+  pane.innerHTML = KALIMAHS.map((k, i) => `
+    <div class="card">
+      <div class="card-title">${k.title}</div>
+      <div class="arabic" style="font-size:1.7rem;color:var(--green);margin:8px 0;">${k.ar}</div>
+      <p style="font-size:0.86rem;margin-bottom:6px;"><strong>O'qilishi:</strong> ${k.read}</p>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">${k.meaning}</p>
+      <button class="btn soft full" data-kplay="${i}">🔊 Tinglash</button>
+    </div>
+  `).join('');
+  pane.querySelectorAll('[data-kplay]').forEach((btn) => {
+    btn.onclick = () => {
+      const k = KALIMAHS[Number(btn.dataset.kplay)];
+      playArabic(k.ar, btn);
+    };
+  });
+}
+
+// Render «Айн» (ع) Special Lesson
+function renderAyn() {
+  const pane = document.getElementById('pane-ayn');
+  pane.innerHTML = `
+    <div class="card">
+      <div class="card-title">«Айн» (ع) harfi maxsus darsi</div>
+      <div class="card-sub">O'rta tomoqdan chiqadigan «ع» harfini Qur'on misollari bilan mashq qiling.</div>
+      <div class="example-grid">
+        ${QURAN_AYN_WORDS.map((w) => `
+          <div class="example-chip" data-wbw="${w.wbw || ''}" data-ar="${w.ar}">
+            <div class="arabic">${w.ar}</div>
+            <small>${w.read}</small>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  pane.querySelectorAll('.example-chip').forEach((chip) => {
+    chip.onclick = () => playQuranWord(chip.dataset.wbw, chip.dataset.ar, chip);
+  });
+}
+
+// Games Controller
+const gamesCtrl = createGamesController(document.getElementById('gameContainer'), (gameType, good, streak) => {
+  if (good) state.totalCorrect += 1;
+  if (streak > state.bestStreak) state.bestStreak = streak;
+  saveState();
+  logQuizAttempt(gameType, good, streak);
+});
+
+document.querySelectorAll('[data-game]').forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll('[data-game]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    gamesCtrl.setGame(btn.dataset.game);
+  };
+});
+
+// Progress & Stickers & Supabase Auth
+async function renderProgress() {
+  document.getElementById('progressStats').innerHTML = `
+    <div class="grid-2" style="margin-bottom:8px;">
+      <div class="info-box"><strong>${state.seenLetters.length}/28</strong><div style="font-size:0.75rem;color:var(--muted);">O'rganilgan harflar</div></div>
+      <div class="info-box"><strong>${state.learnedRules.length}/${RULES.length}</strong><div style="font-size:0.75rem;color:var(--muted);">O'rganilgan qoidalar</div></div>
+      <div class="info-box"><strong>${state.totalCorrect}</strong><div style="font-size:0.75rem;color:var(--muted);">To'g'ri javoblar</div></div>
+      <div class="info-box"><strong>${state.bestStreak}</strong><div style="font-size:0.75rem;color:var(--muted);">Eng yaxshi seriya</div></div>
+    </div>
+  `;
+
+  document.getElementById('stickerGrid').innerHTML = STICKERS.map((st) => {
+    const unlocked = state.stickers.includes(st.id) || st.check(state);
+    return `
+      <div class="sticker-card ${unlocked ? 'unlocked' : ''}">
+        <div class="sticker-emoji">${unlocked ? st.emoji : '🔒'}</div>
+        <div class="sticker-title">${st.title}</div>
+      </div>
+    `;
+  }).join('');
+
+  const authContainer = document.getElementById('authFormContainer');
+  const cloudBtn = document.getElementById('cloudStatusBtn');
+
+  if (!isSupabaseConfigured()) {
+    cloudBtn.textContent = 'Mahalliy';
+    authContainer.innerHTML = `<div class="info-box">Supabase ulanishi hali sozlanmagan. <code>js/config.js</code> fayliga Supabase URL va Anon Key kiriting. Hozir barcha natijalar qurilmangizda saqlanmoqda.</div>`;
+    return;
+  }
+
+  const user = await getCurrentUser();
+  if (user) {
+    cloudBtn.textContent = 'Bulut ✓';
+    authContainer.innerHTML = `
+      <div class="info-box">Kiritilgan: <strong>${user.email}</strong></div>
+      <button class="btn soft full" id="syncNowBtn" style="margin-bottom:8px;">☁️ Hozir sinxronlash</button>
+      <button class="btn danger full" id="logoutBtn">Chiqish</button>
+    `;
+    authContainer.querySelector('#syncNowBtn').onclick = async () => {
+      const ok = await syncProgressToCloud(state);
+      showToast(ok ? 'Sinxronlandi!' : 'Sinxronlashda xatolik');
+    };
+    authContainer.querySelector('#logoutBtn').onclick = async () => {
+      await signOut();
+      renderProgress();
+    };
+  } else {
+    cloudBtn.textContent = 'Kirish';
+    authContainer.innerHTML = `
+      <label>Email</label><input id="authEmail" type="email" placeholder="talaba@example.com" />
+      <label>Parol</label><input id="authPass" type="password" placeholder="••••••" />
+      <div class="grid-2">
+        <button class="btn" id="loginBtn">Kirish</button>
+        <button class="btn soft" id="signupBtn">Ro'yxatdan o'tish</button>
+      </div>
+    `;
+    authContainer.querySelector('#loginBtn').onclick = async () => {
+      const res = await signInWithEmail(
+        authContainer.querySelector('#authEmail').value.trim(),
+        authContainer.querySelector('#authPass').value
+      );
+      if (res.error) showToast(res.error.message);
+      else {
+        const remote = await fetchProgressFromCloud();
+        if (remote) {
+          state = { ...state, ...remote };
+          saveState();
+        }
+        showToast('Xush kelibsiz!');
+        renderProgress();
+      }
+    };
+    authContainer.querySelector('#signupBtn').onclick = async () => {
+      const res = await signUpWithEmail(
+        authContainer.querySelector('#authEmail').value.trim(),
+        authContainer.querySelector('#authPass').value,
+        'Talaba'
+      );
+      showToast(res.error ? res.error.message : 'Ro\'yxatdan o\'tildi!');
+    };
+  }
+}
+
+// Initial render
+renderAlphabet();
+renderRules();
+renderKalimahs();
+renderAyn();
+gamesCtrl.render();
