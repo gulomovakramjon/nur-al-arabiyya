@@ -39,12 +39,12 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      return { lang: 'lat', darkMode: true, ...parsed };
+      return { lang: 'lat', darkMode: false, ...parsed };
     }
   } catch {}
   return {
     onboarded: false,
-    darkMode: true,
+    darkMode: false,
     lang: 'lat',
     seenLetters: [],
     learnedRules: [],
