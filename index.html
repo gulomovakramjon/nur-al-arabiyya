@@ -3,40 +3,86 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>نُورُ الْعَرَبِيَّة — Arab alifbosi va Tajvid platformasi</title>
+  <title>نُورُ الْعَرَبِيَّة — Arab alifbosi va Tajvid</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600&family=Noto+Naskh+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
-<body>
-  <!-- Manhaj-inspired Onboarding -->
-  <div class="onboarding" id="onboardingOverlay">
-    <div class="onboarding-card">
-      <div class="laptop-mock">
-        <span class="laptop-badge">نُورُ الْعَرَبِيَّة</span>
-        <div class="laptop-stickers">
-          <div class="laptop-dot">🌙</div>
-          <div class="laptop-dot">⭐</div>
-          <div class="laptop-dot">📖</div>
-        </div>
-      </div>
-      <h1>Bu sizning o'quv daftaringiz</h1>
-      <p>Hozircha bo'm-bo'sh. Har bir harf, sukun mashqi va tajvid qoidasini o'rgansangiz, unga bitta stiker qo'shiladi.</p>
-      <button class="btn-violet" id="startLearningBtn">Boshlash</button>
+<body class="dark">
+  <!-- Calligraphic Animated Alif Intro -->
+  <section class="alif-intro" id="alifIntro">
+    <div class="intro-top-actions">
+      <button class="icon-btn gold" id="introLangBtn">O'Z / ЎЗ</button>
+      <button class="icon-btn" id="skipIntroBtn">O'tkazib yuborish</button>
     </div>
-  </div>
+
+    <div class="intro-inner">
+      <div class="intro-svg-wrap">
+        <svg viewBox="0 0 280 360" width="100%" height="100%" role="img" aria-label="Calligraphic Arabic Alif">
+          <defs>
+            <linearGradient id="goldShimmer" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="var(--gold)" />
+              <stop offset="50%" stop-color="#FFF1C1" />
+              <stop offset="100%" stop-color="var(--gold)" />
+            </linearGradient>
+            <mask id="alifMask">
+              <path d="M 136 100 C 142 135, 144 210, 141 298" fill="none" stroke="white" stroke-width="44" stroke-linecap="round" class="alif-reveal-path" />
+            </mask>
+            <mask id="hamzaMask">
+              <path d="M 155 48 C 138 35, 121 49, 130 62 C 137 70, 152 67, 158 64 C 145 73, 128 79, 118 84" fill="none" stroke="white" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" class="hamza-reveal-path" />
+            </mask>
+          </defs>
+
+          <g class="intro-grid-fade">
+            <line x1="140" y1="20" x2="140" y2="335" stroke="var(--gold)" stroke-width="0.75" stroke-dasharray="3 5" opacity="0.32" />
+            <line x1="56" y1="108" x2="224" y2="108" stroke="var(--gold)" stroke-width="0.75" opacity="0.22" />
+            <line x1="44" y1="296" x2="236" y2="296" stroke="var(--gold)" stroke-width="1" opacity="0.35" />
+          </g>
+
+          <circle cx="140" cy="185" r="96" fill="none" stroke="var(--gold)" stroke-width="0.9" class="alif-halo-pulse" />
+
+          <g>
+            <g class="nuqta-dot-anim" style="animation-delay:0s"><rect x="176" y="125" width="14" height="14" transform="rotate(45 183 132)" fill="none" stroke="var(--gold)" stroke-width="1.2" /></g>
+            <g class="nuqta-dot-anim" style="animation-delay:0.12s"><rect x="176" y="159" width="14" height="14" transform="rotate(45 183 166)" fill="none" stroke="var(--gold)" stroke-width="1.2" /></g>
+            <g class="nuqta-dot-anim" style="animation-delay:0.24s"><rect x="176" y="193" width="14" height="14" transform="rotate(45 183 200)" fill="none" stroke="var(--gold)" stroke-width="1.2" /></g>
+            <g class="nuqta-dot-anim" style="animation-delay:0.36s"><rect x="176" y="227" width="14" height="14" transform="rotate(45 183 234)" fill="none" stroke="var(--gold)" stroke-width="1.2" /></g>
+            <g class="nuqta-dot-anim" style="animation-delay:0.48s"><rect x="176" y="261" width="14" height="14" transform="rotate(45 183 268)" fill="none" stroke="var(--gold)" stroke-width="1.2" /></g>
+          </g>
+
+          <g mask="url(#alifMask)">
+            <path d="M 124 114 C 129 109, 136 105, 144 103 C 148 102, 151 106, 150 112 C 148 134, 150 185, 149 235 C 148 262, 145 282, 139 296 C 138 298, 135 298, 135 294 C 134 275, 135 245, 134 205 C 133 166, 132 132, 129 120 C 127 118, 122 117, 124 114 Z" fill="url(#goldShimmer)" />
+          </g>
+
+          <g mask="url(#hamzaMask)">
+            <path d="M 155 46 C 145 36, 128 38, 124 50 C 121 59, 129 66, 140 65 C 146 65, 152 63, 158 61 C 159 61, 160 63, 158 65 C 148 72, 133 78, 120 84 C 118 85, 116 83, 118 81 C 125 76, 135 72, 142 69 C 128 71, 117 64, 118 51 C 119 36, 137 29, 152 38 C 156 41, 158 45, 155 46 Z" fill="var(--gold)" />
+          </g>
+        </svg>
+      </div>
+
+      <p class="intro-greeting" dir="rtl">أهلاً بك</p>
+      <h1 class="intro-title">NUR <span style="color:var(--gold)">·</span> <span class="arabic">نُورُ الْعَرَبِيَّة</span></h1>
+      <p class="intro-sub" id="introTagline">Har bir so'z bitta harfdan boshlanadi</p>
+      <button class="intro-enter-btn" id="enterPlatformBtn">Platformaga kirish →</button>
+    </div>
+
+    <div class="intro-progress-wrap">
+      <div class="intro-progress-bar" id="introProgressBar"></div>
+    </div>
+  </section>
 
   <!-- Top Header -->
   <header class="top-bar">
     <div class="top-bar-inner">
       <div>
-        <h1><span class="arabic" style="font-size:1.3rem;">نُورُ الْعَرَبِيَّة</span> — Arab alifbosi va Tajvid</h1>
-        <p>Muallim As-Soniy • Talabalar va Ustozlar platformasi</p>
+        <h1><span class="arabic" style="font-size:1.3rem;color:var(--gold);">نُورُ الْعَرَبِيَّة</span></h1>
+        <p id="brandSub">Muallim As-Soniy • Talabalar va Ustozlar platformasi</p>
       </div>
-      <div style="display:flex;gap:6px;">
-        <button class="icon-btn" id="themeToggleBtn" title="Mavzu">🌙</button>
-        <button class="icon-btn" id="cloudStatusBtn" title="Supabase holati">Mahalliy</button>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="icon-btn gold" id="langToggleBtn" title="Tilni almashtirish">ЎЗ</button>
+        <button class="icon-btn" id="replayIntroBtn" title="Intro">↺</button>
+        <button class="icon-btn" id="themeToggleBtn" title="Mavzu">☀️</button>
+        <button class="icon-btn" id="cloudStatusBtn" title="Supabase">Mahalliy</button>
       </div>
     </div>
   </header>
@@ -44,7 +90,7 @@
   <!-- Sticky Audio Speed Bar -->
   <div class="speed-bar">
     <div class="speed-bar-inner">
-      <span class="speed-label">Audio tezligi:</span>
+      <span class="speed-label" id="speedLabel">Audio tezligi:</span>
       <div class="speed-pills">
         <button class="speed-btn" data-speed="0.65">0.65x</button>
         <button class="speed-btn active" data-speed="0.85">0.85x</button>
@@ -57,61 +103,56 @@
 
   <!-- Main Content -->
   <main class="shell">
-    <!-- 1. ALPHABET -->
     <section id="view-alpha" class="view active">
       <div class="card">
-        <div class="card-title">Arab alifbosi (28 harf)</div>
-        <div class="card-sub">O'ngdan chapga o'qing. Istalgan harfni bosing — maxraj, harakatlar va audio eshiting.</div>
+        <div class="card-title" id="alphaTitle">Arab alifbosi (28 harf)</div>
+        <div class="card-sub" id="alphaSub">O'ngdan chapga o'qing. Istalgan harfni bosing — maxraj, harakatlar va audio eshiting.</div>
         <div class="alpha-grid" id="alphaGrid"></div>
       </div>
     </section>
 
-    <!-- 2. RULES & KALIMAHS -->
     <section id="view-rules" class="view">
       <div class="sub-tabs">
-        <button class="sub-tab active" data-pane="pane-rules">Qoidalar (14)</button>
-        <button class="sub-tab" data-pane="pane-kalimahs">Kalimalar (61–68)</button>
-        <button class="sub-tab" data-pane="pane-ayn">«Айн» (ع) darsi</button>
+        <button class="sub-tab active" data-pane="pane-rules" id="tabRules">Qoidalar (14)</button>
+        <button class="sub-tab" data-pane="pane-kalimahs" id="tabKalimahs">Kalimalar (61–68)</button>
+        <button class="sub-tab" data-pane="pane-ayn" id="tabAyn">«Ayn» (ع) darsi</button>
       </div>
       <div id="pane-rules"></div>
       <div id="pane-kalimahs" style="display:none;"></div>
       <div id="pane-ayn" style="display:none;"></div>
     </section>
 
-    <!-- 3. GAMES & SUKUN -->
     <section id="view-games" class="view">
       <div class="card">
-        <div class="card-title">Amaliy mashqlar va Sukun</div>
-        <div class="card-sub">Sukunli so'zlar to'g'ridan-to'g'ri Qori (Qur'on WBW) audiosi bilan ijro etiladi.</div>
+        <div class="card-title" id="gamesTitle">Amaliy mashqlar va Sukun</div>
+        <div class="card-sub" id="gamesSub">Sukunli so'zlar to'g'ridan-to'g'ri Qori (Qur'on WBW) audiosi bilan ijro etiladi.</div>
         <div class="game-tabs">
-          <button class="speed-btn active" data-game="sukun">Sukunli so'zlar (Qori)</button>
-          <button class="speed-btn" data-game="harakat">Harakatlar</button>
-          <button class="speed-btn" data-game="rules">Qoidalar testi</button>
-          <button class="speed-btn" data-game="listen">Quloq bilan toping</button>
+          <button class="speed-btn active" data-game="sukun" id="gameSukun">Sukunli so'zlar (Qori)</button>
+          <button class="speed-btn" data-game="harakat" id="gameHarakat">Harakatlar</button>
+          <button class="speed-btn" data-game="rules" id="gameRules">Qoidalar testi</button>
+          <button class="speed-btn" data-game="listen" id="gameListen">Quloq bilan toping</button>
         </div>
         <div id="gameContainer"></div>
       </div>
     </section>
 
-    <!-- 4. PROGRESS & STICKERS -->
     <section id="view-progress" class="view">
       <div class="card">
-        <div class="card-title">Mening natijam va Stikerlar</div>
+        <div class="card-title" id="progTitle">Mening natijam va Stikerlar</div>
         <div id="progressStats"></div>
       </div>
       <div class="card">
-        <div class="card-title">Stikerlar to'plami</div>
-        <div class="card-sub">Har bir bo'limni tugatganda yangi stiker ochiladi.</div>
+        <div class="card-title" id="stickersTitle">Stikerlar to'plami</div>
+        <div class="card-sub" id="stickersSub">Har bir bo'limni tugatganda yangi stiker ochiladi.</div>
         <div class="sticker-grid" id="stickerGrid"></div>
       </div>
       <div class="card">
-        <div class="card-title">Bulut bilan sinxronlash (Supabase)</div>
+        <div class="card-title" id="syncTitle">Bulut bilan sinxronlash (Supabase)</div>
         <div class="card-sub" id="authBoxDesc">Hisobga kiring va natijalaringiz barcha qurilmalarda saqlansin.</div>
         <div id="authFormContainer"></div>
       </div>
     </section>
 
-    <!-- 5. TEACHER DASHBOARD -->
     <section id="view-teacher" class="view">
       <div id="teacherContainer"></div>
     </section>
@@ -124,11 +165,11 @@
 
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-view="alpha"><span class="ico">ا ب</span><span>Alifbo</span></button>
-    <button class="nav-btn" data-view="rules"><span class="ico">📖</span><span>Qoidalar</span></button>
-    <button class="nav-btn" data-view="games"><span class="ico">🎯</span><span>O'yinlar</span></button>
-    <button class="nav-btn" data-view="progress"><span class="ico">⭐</span><span>Natijam</span></button>
-    <button class="nav-btn" data-view="teacher"><span class="ico">👩‍🏫</span><span>Ustoz</span></button>
+    <button class="nav-btn active" data-view="alpha"><span class="ico">ا ب</span><span id="navAlpha">Alifbo</span></button>
+    <button class="nav-btn" data-view="rules"><span class="ico">📖</span><span id="navRules">Qoidalar</span></button>
+    <button class="nav-btn" data-view="games"><span class="ico">🎯</span><span id="navGames">O'yinlar</span></button>
+    <button class="nav-btn" data-view="progress"><span class="ico">⭐</span><span id="navProg">Natijam</span></button>
+    <button class="nav-btn" data-view="teacher"><span class="ico">👩‍🏫</span><span id="navTeacher">Ustoz</span></button>
   </nav>
 
   <script type="module" src="./js/app.js"></script>
