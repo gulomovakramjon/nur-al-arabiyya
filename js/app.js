@@ -9,7 +9,8 @@ import { t, toScript } from './i18n.js';
 import { setSpeed, playLetter, playQuranWord, playArabic } from './audio.js';
 import { createGamesController } from './games.js';
 import { renderTeacherDashboard } from './teacher.js';
-import { renderAdminPanel, logActivity } from './admin.js';
+import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js';
+import { DEVELOPER_EMAIL } from './config.js';
 import {
   isSupabaseConfigured,
   signInWithEmail,
@@ -201,8 +202,41 @@ document.querySelectorAll('.speed-btn[data-speed]').forEach((btn) => {
   };
 });
 
+// Developer-only access control for Admin & Teacher tabs
+function getCurrentRole() {
+  if (state.devUnlocked) return 'admin';
+  if (state.userEmail && state.userEmail.toLowerCase() === DEVELOPER_EMAIL.toLowerCase()) return 'admin';
+  if (state.userEmail) {
+    const match = loadAdminUsers().find((u) => u.email.toLowerCase() === state.userEmail.toLowerCase());
+    if (match) return match.role;
+  }
+  return 'student';
+}
+
+function updateRoleNav() {
+  const role = getCurrentRole();
+  const showTeacher = role === 'teacher' || role === 'admin';
+  const showAdmin = role === 'admin';
+  const tBtn = document.getElementById('navTeacherBtn');
+  const aBtn = document.getElementById('navAdminBtn');
+  const nav = document.getElementById('bottomNav');
+  if (tBtn) tBtn.style.display = showTeacher ? 'flex' : 'none';
+  if (aBtn) aBtn.style.display = showAdmin ? 'flex' : 'none';
+  const cols = 4 + (showTeacher ? 1 : 0) + (showAdmin ? 1 : 0);
+  if (nav) nav.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+}
+
 // Bottom Navigation
 function switchView(name) {
+  const role = getCurrentRole();
+  if (name === 'admin' && role !== 'admin') {
+    showToast('Admin access required');
+    return;
+  }
+  if (name === 'teacher' && role !== 'teacher' && role !== 'admin') {
+    showToast('Teacher access required');
+    return;
+  }
   document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
   document.getElementById(`view-${name}`).classList.add('active');
   document.querySelectorAll('.nav-btn').forEach((b) => {
@@ -447,7 +481,40 @@ async function renderProgress() {
   const cloudBtn = document.getElementById('cloudStatusBtn');
   if (!isSupabaseConfigured()) {
     cloudBtn.textContent = tx('localStatus');
-    authContainer.innerHTML = `<div class="info-box">Supabase: <code>js/config.js</code></div>`;
+    const isDev = getCurrentRole() === 'admin';
+    authContainer.innerHTML = `
+      <div class="info-box">Supabase: <code>js/config.js</code></div>
+      <div class="info-box">
+        <label>Developer / Owner Access</label>
+        <input id="devEmailInput" type="email" placeholder="Owner email" value="${state.userEmail || ''}" />
+        <button class="btn ${isDev ? 'danger' : 'soft'} full" id="devUnlockBtn">
+          ${isDev ? 'Lock Admin Panel' : 'Verify Owner Access'}
+        </button>
+      </div>
+    `;
+    authContainer.querySelector('#devUnlockBtn').onclick = () => {
+      if (isDev) {
+        state.devUnlocked = false;
+        state.userEmail = '';
+        saveState();
+        updateRoleNav();
+        showToast('Admin Panel locked');
+        renderProgress();
+        return;
+      }
+      const em = authContainer.querySelector('#devEmailInput').value.trim().toLowerCase();
+      if (em === DEVELOPER_EMAIL.toLowerCase()) {
+        state.devUnlocked = true;
+        state.userEmail = em;
+        saveState();
+        updateRoleNav();
+        logActivity(em, 'login', 'Developer unlocked Admin Panel');
+        showToast('Developer access granted');
+        renderProgress();
+      } else {
+        showToast('Access denied: not the developer email');
+      }
+    };
     return;
   }
   const user = await getCurrentUser();
@@ -502,5 +569,6 @@ async function renderProgress() {
 }
 
 // Initial render
+updateRoleNav();
 applyTranslations();
 gamesCtrl.render();
