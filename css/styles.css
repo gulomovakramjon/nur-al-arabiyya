@@ -353,7 +353,11 @@ body.dark .alif-intro {
 
 /* Dashboard Course Cards */
 .course-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
-@media (min-width: 768px) { .course-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 768px) {
+  .course-grid { grid-template-columns: repeat(3, 1fr); }
+  .course-card.featured { grid-column: span 2; }
+  .course-card.wide-secondary { grid-column: span 2; }
+}
 .course-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -362,27 +366,105 @@ body.dark .alif-intro {
   text-align: left;
   cursor: pointer;
   color: var(--text);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
   display: flex;
   flex-direction: column;
 }
-.course-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(15, 110, 74, 0.09); }
+.course-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(15, 110, 74, 0.12); border-color: rgba(15, 110, 74, 0.35); }
+.course-card.featured {
+  border-color: rgba(15, 110, 74, 0.32);
+  box-shadow: 0 8px 26px rgba(15, 110, 74, 0.08);
+}
 .course-banner {
-  height: 132px;
+  position: relative;
+  height: 142px;
   padding: 18px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   color: #fff;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
 }
-.bg-emerald { background: linear-gradient(135deg, #0b7a57, #159a6e); }
-.bg-indigo { background: linear-gradient(135deg, #5837e8, #7b4dff); }
-.bg-amber { background: linear-gradient(135deg, #f59e0b, #f97316); }
-.bg-teal { background: linear-gradient(135deg, #0f766e, #14b8a6); }
-.bg-pink { background: linear-gradient(135deg, #be185d, #ec4899); }
-.play-badge { width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, 0.22); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
-.course-body { padding: 18px; }
+.course-card.featured .course-banner {
+  height: 210px;
+  padding: 24px 26px;
+}
+.course-banner-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 78%;
+}
+.course-banner-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(6px);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.course-banner .arabic {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+}
+.course-card.featured .course-banner .arabic {
+  font-size: 3.1rem !important;
+  line-height: 1.15;
+}
+.course-banner.has-bg {
+  background-size: cover;
+  background-position: center right;
+}
+.course-banner.bg-emerald { background: linear-gradient(135deg, #0b7a57, #159a6e); }
+.course-banner.bg-indigo { background: linear-gradient(135deg, #5837e8, #7b4dff); }
+.course-banner.bg-amber { background: linear-gradient(135deg, #f59e0b, #f97316); }
+.course-banner.bg-teal { background: linear-gradient(135deg, #0f766e, #14b8a6); }
+.course-banner.bg-pink { background: linear-gradient(135deg, #be185d, #ec4899); }
+.play-badge {
+  position: relative;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.course-card.featured .play-badge {
+  width: 52px;
+  height: 52px;
+  font-size: 1.15rem;
+}
+.course-body { padding: 18px; display: flex; flex-direction: column; flex: 1; }
+.course-card.featured .course-body { padding: 20px 24px 22px; }
 .course-body h3 { font-size: 1rem; font-weight: 800; margin: 10px 0 4px; }
+.course-card.featured .course-body h3 { font-size: 1.24rem; margin: 10px 0 6px; }
+.course-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.course-pct-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--green);
+}
 
 /* Progress Bars */
 .prog-track { height: 8px; width: 100%; border-radius: 999px; background: var(--soft); overflow: hidden; margin-top: 12px; }
@@ -480,6 +562,105 @@ body.dark .alif-intro {
 .example-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 10px 0; }
 .example-chip { background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 10px; text-align: center; cursor: pointer; }
 .example-chip .arabic { font-size: 1.45rem; color: var(--green); }
+
+/* YouTube Video Lessons in Rules */
+.rule-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+@media (min-width: 640px) {
+  .rule-actions { grid-template-columns: 1fr 1fr; }
+}
+.btn.yt-btn {
+  background: rgba(225, 29, 72, 0.1);
+  color: var(--red);
+  border: 1px solid rgba(225, 29, 72, 0.22);
+}
+.btn.yt-btn.active {
+  background: var(--red);
+  color: #fff;
+  border-color: var(--red);
+}
+.yt-panel {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  display: none;
+}
+.yt-panel.open { display: block; }
+.yt-embed-wrap {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+  margin-bottom: 10px;
+}
+.yt-embed-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.yt-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.yt-channel-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.yt-channel-badge a {
+  color: var(--green);
+  text-decoration: none;
+  font-weight: 800;
+}
+.yt-channel-badge a:hover { text-decoration: underline; }
+.yt-direct-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.yt-direct-link:hover { border-color: var(--green); color: var(--green); }
+.channel-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.channel-banner a {
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: none;
+}
+.channel-banner a:hover { text-decoration: underline; }
 
 /* Games */
 .game-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
