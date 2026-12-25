@@ -3,180 +3,201 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>نُورُ الْعَرَبِيَّة — Arab alifbosi va Tajvid</title>
+  <title>Nur al-Arabiyya — Muallim As-Soniy</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600&family=Noto+Naskh+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=3" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css?v=4" />
 </head>
 <body>
-  <!-- Calligraphic Animated Alif Intro -->
-  <section class="alif-intro" id="alifIntro">
-    <div class="intro-top-actions">
-      <button class="icon-btn gold" id="introLangBtn">O'Z / ЎЗ</button>
-      <button class="icon-btn" id="skipIntroBtn">O'tkazib yuborish</button>
-    </div>
-
-    <div class="intro-inner">
-      <div class="intro-svg-wrap">
-        <svg viewBox="0 0 280 360" width="100%" height="100%" role="img" aria-label="Calligraphic Arabic Alif">
+  <!-- 1. Serene "Nur" Animated Alif Intro -->
+  <section class="alif-intro" id="alifIntro" role="dialog" aria-label="Nur al-Arabiyya Welcome Intro">
+    <button class="intro-skip" id="skipIntroBtn">O'tkazib yuborish ⏭</button>
+    <div class="intro-center">
+      <div class="intro-stage">
+        <div class="nur-beam"></div>
+        <svg viewBox="0 0 220 260" width="100%" height="100%" style="position:relative;z-index:2;overflow:visible;">
           <defs>
-            <linearGradient id="goldShimmer" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#0f6e4a" />
-              <stop offset="50%" stop-color="#22a06b" />
-              <stop offset="100%" stop-color="#0a5237" />
+            <linearGradient id="nurAlifGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#0B7A57" />
+              <stop offset="52%" stop-color="#D4AF37" />
+              <stop offset="100%" stop-color="#0F6E4A" />
             </linearGradient>
-            <mask id="alifMask">
-              <path d="M 136 100 C 142 135, 144 210, 141 298" fill="none" stroke="white" stroke-width="44" stroke-linecap="round" class="alif-reveal-path" />
-            </mask>
-            <mask id="hamzaMask">
-              <path d="M 155 48 C 138 35, 121 49, 130 62 C 137 70, 152 67, 158 64 C 145 73, 128 79, 118 84" fill="none" stroke="white" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" class="hamza-reveal-path" />
+            <mask id="nurAlifMask">
+              <path d="M 110 38 C 113 88, 113 158, 110 222" fill="none" stroke="white" stroke-width="44" stroke-linecap="round" class="nur-alif-stroke" />
             </mask>
           </defs>
-
-          <g class="intro-grid-fade">
-            <line x1="140" y1="20" x2="140" y2="335" stroke="var(--gold)" stroke-width="0.75" stroke-dasharray="3 5" opacity="0.32" />
-            <line x1="56" y1="108" x2="224" y2="108" stroke="var(--gold)" stroke-width="0.75" opacity="0.22" />
-            <line x1="44" y1="296" x2="236" y2="296" stroke="var(--gold)" stroke-width="1" opacity="0.35" />
-          </g>
-
-          <circle cx="140" cy="185" r="96" fill="none" stroke="var(--gold)" stroke-width="0.9" class="alif-halo-pulse" />
-
-          <g>
-            <g class="nuqta-dot-anim" style="animation-delay:0s"><rect x="176" y="125" width="14" height="14" transform="rotate(45 183 132)" fill="none" stroke="var(--gold)" stroke-width="1.2" /></g>
-            <g class="nuqta-dot-anim" style="animation-delay:0.12s"><rect x="176" y="159" width="14" height="14" transform="rotate(45 183 166)" fill="none" stroke="var(--gold)" stroke-width="1.2" /></g>
-            <g class="nuqta-dot-anim" style="animation-delay:0.24s"><rect x="176" y="193" width="14" height="14" transform="rotate(45 183 200)" fill="none" stroke="var(--gold)" stroke-width="1.2" /></g>
-            <g class="nuqta-dot-anim" style="animation-delay:0.36s"><rect x="176" y="227" width="14" height="14" transform="rotate(45 183 234)" fill="none" stroke="var(--gold)" stroke-width="1.2" /></g>
-            <g class="nuqta-dot-anim" style="animation-delay:0.48s"><rect x="176" y="261" width="14" height="14" transform="rotate(45 183 268)" fill="none" stroke="var(--gold)" stroke-width="1.2" /></g>
-          </g>
-
-          <g mask="url(#alifMask)">
-            <path d="M 124 114 C 129 109, 136 105, 144 103 C 148 102, 151 106, 150 112 C 148 134, 150 185, 149 235 C 148 262, 145 282, 139 296 C 138 298, 135 298, 135 294 C 134 275, 135 245, 134 205 C 133 166, 132 132, 129 120 C 127 118, 122 117, 124 114 Z" fill="url(#goldShimmer)" />
-          </g>
-
-          <g mask="url(#hamzaMask)">
-            <path d="M 155 46 C 145 36, 128 38, 124 50 C 121 59, 129 66, 140 65 C 146 65, 152 63, 158 61 C 159 61, 160 63, 158 65 C 148 72, 133 78, 120 84 C 118 85, 116 83, 118 81 C 125 76, 135 72, 142 69 C 128 71, 117 64, 118 51 C 119 36, 137 29, 152 38 C 156 41, 158 45, 155 46 Z" fill="var(--gold)" />
+          <circle cx="110" cy="130" r="58" fill="none" stroke="#0F6E4A" stroke-width="1.2" class="nur-ripple-1" />
+          <circle cx="110" cy="130" r="82" fill="none" stroke="#D4AF37" stroke-width="1" class="nur-ripple-2" />
+          <g mask="url(#nurAlifMask)">
+            <path d="M 96 54 C 101 49, 108 45, 115 43 C 119 42, 122 46, 121 52 C 119 74, 121 124, 120 170 C 119 194, 116 210, 111 222 C 110 224, 107 224, 107 220 C 106 202, 107 174, 106 138 C 105 102, 104 72, 101 60 C 99 58, 94 57, 96 54 Z" fill="url(#nurAlifGrad)" />
           </g>
         </svg>
       </div>
-
-      <p class="intro-greeting" dir="rtl">أهلاً بك</p>
-      <h1 class="intro-title" id="introTitle">Nur al-Arabiyya</h1>
-      <p class="intro-sub" id="introTagline">Har bir so'z bitta harfdan boshlanadi</p>
-      <button class="intro-enter-btn" id="enterPlatformBtn">Platformaga kirish →</button>
+      <p class="nur-text-1 arabic" dir="rtl">نُورُ الْعَرَبِيَّة</p>
+      <h1 class="nur-text-2" id="introBrandName">Nur al-Arabiyya</h1>
+      <p class="nur-text-3" id="introBrandSub">Muallim As-Soniy</p>
     </div>
-
-    <div class="intro-progress-wrap">
-      <div class="intro-progress-bar" id="introProgressBar"></div>
-    </div>
+    <div class="intro-bar-wrap"><div class="intro-bar-fill" id="introProgressBar"></div></div>
   </section>
-
-  <!-- Top Header -->
-  <header class="top-bar">
-    <div class="top-bar-inner">
-      <div>
-        <h1 id="brandTitle" style="color:var(--gold);">Nur al-Arabiyya</h1>
-        <p id="brandSub">Muallim As-Soniy • Talabalar va Ustozlar platformasi</p>
-      </div>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <button class="icon-btn gold" id="langToggleBtn" title="Tilni almashtirish">ЎЗ</button>
-        <button class="icon-btn" id="replayIntroBtn" title="Intro">↺</button>
-        <button class="icon-btn" id="themeToggleBtn" title="Mavzu">☀️</button>
-        <button class="icon-btn" id="cloudStatusBtn" title="Supabase">Mahalliy</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Sticky Audio Speed Bar -->
-  <div class="speed-bar">
-    <div class="speed-bar-inner">
-      <span class="speed-label" id="speedLabel">Audio tezligi:</span>
-      <div class="speed-pills">
-        <button class="speed-btn" data-speed="0.65">0.65x</button>
-        <button class="speed-btn active" data-speed="0.85">0.85x</button>
-        <button class="speed-btn" data-speed="1">1.0x</button>
-      </div>
-    </div>
-  </div>
 
   <div class="toast" id="toast"></div>
 
-  <!-- Main Content -->
-  <main class="shell">
-    <section id="view-alpha" class="view active">
-      <div class="card">
-        <div class="card-title" id="alphaTitle">Arab alifbosi (28 harf)</div>
-        <div class="card-sub" id="alphaSub">O'ngdan chapga o'qing. Istalgan harfni bosing — maxraj, harakatlar va audio eshiting.</div>
-        <div class="alpha-grid" id="alphaGrid"></div>
-      </div>
-    </section>
+  <!-- 2. 3-Column LMS Shell -->
+  <div class="lms-shell">
+    <!-- Left Sidebar (Desktop) -->
+    <aside class="sidebar-left">
+      <div>
+        <button class="brand-btn" data-nav="dashboard">
+          <div class="brand-mark">ا</div>
+          <div>
+            <div class="brand-name" id="sideBrandName">Nur al-Arabiyya</div>
+            <div class="brand-sub" id="sideBrandSub">Muallim As-Soniy</div>
+          </div>
+        </button>
 
-    <section id="view-rules" class="view">
-      <div class="sub-tabs">
-        <button class="sub-tab active" data-pane="pane-rules" id="tabRules">Qoidalar (14)</button>
-        <button class="sub-tab" data-pane="pane-kalimahs" id="tabKalimahs">Kalimalar (61–68)</button>
-        <button class="sub-tab" data-pane="pane-ayn" id="tabAyn">«Ayn» (ع) darsi</button>
+        <div class="sidebar-label" id="sideAsosiyLabel">Asosiy</div>
+        <nav class="side-nav">
+          <button class="side-item active" data-nav="dashboard">🏠 <span id="sNavHome">Bosh sahifa</span></button>
+          <button class="side-item" data-nav="alifbo">ا ب <span id="sNavAlpha">Alifbo</span></button>
+          <button class="side-item" data-nav="qoidalar">📖 <span id="sNavRules">Qoidalar</span></button>
+          <button class="side-item" data-nav="oyinlar">🎯 <span id="sNavGames">O'yinlar</span></button>
+          <button class="side-item" data-nav="natijam">⭐ <span id="sNavProg">Natijam</span></button>
+          <button class="side-item" data-nav="teacher" id="sideTeacherBtn" style="display:none;">👩‍🏫 <span id="sNavTeacher">Ustoz</span></button>
+          <button class="side-item" data-nav="admin" id="sideAdminBtn" style="display:none;">🛡️ <span>Admin</span></button>
+        </nav>
       </div>
-      <div id="pane-rules"></div>
-      <div id="pane-kalimahs" style="display:none;"></div>
-      <div id="pane-ayn" style="display:none;"></div>
-    </section>
 
-    <section id="view-games" class="view">
-      <div class="card">
-        <div class="card-title" id="gamesTitle">Amaliy mashqlar va Sukun</div>
-        <div class="card-sub" id="gamesSub">Sukunli so'zlar to'g'ridan-to'g'ri Qori (Qur'on WBW) audiosi bilan ijro etiladi.</div>
-        <div class="game-tabs">
-          <button class="speed-btn active" data-game="sukun" id="gameSukun">Sukunli so'zlar (Qori)</button>
-          <button class="speed-btn" data-game="harakat" id="gameHarakat">Harakatlar</button>
-          <button class="speed-btn" data-game="rules" id="gameRules">Qoidalar testi</button>
-          <button class="speed-btn" data-game="listen" id="gameListen">Quloq bilan toping</button>
+      <div class="side-footer">
+        <button class="side-item" id="replayIntroBtn">↺ <span id="sReplayLabel">Kirish animatsiyasi</span></button>
+        <button class="side-item danger" id="resetProgressBtn">🗑 <span id="sResetLabel">Natijalarni tozalash</span></button>
+      </div>
+    </aside>
+
+    <!-- Center Workspace Column -->
+    <div class="center-col">
+      <!-- Top Utility Header -->
+      <header class="top-header">
+        <div class="top-header-inner">
+          <div class="search-wrap" id="searchWrap">
+            <button class="mobile-brand" data-nav="dashboard">ا</button>
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="searchInput" placeholder="Harf, qoida yoki kalima qidiring..." />
+            <div class="search-dropdown" id="searchDropdown"></div>
+          </div>
+
+          <div class="utility-pills">
+            <div class="speed-group">
+              <button class="speed-btn" data-speed="0.65">0.65x</button>
+              <button class="speed-btn active" data-speed="0.85">0.85x</button>
+              <button class="speed-btn" data-speed="1">1.0x</button>
+            </div>
+            <button class="pill-btn green" id="langToggleBtn">O'z</button>
+            <button class="pill-btn" id="themeToggleBtn">🌙</button>
+            <button class="pill-btn" id="cloudStatusBtn" data-nav="natijam">🗄 Mahalliy</button>
+          </div>
         </div>
-        <div id="gameContainer"></div>
-      </div>
-    </section>
+      </header>
 
-    <section id="view-progress" class="view">
-      <div class="card">
-        <div class="card-title" id="progTitle">Mening natijam va Stikerlar</div>
-        <div id="progressStats"></div>
-      </div>
-      <div class="card">
-        <div class="card-title" id="stickersTitle">Stikerlar to'plami</div>
-        <div class="card-sub" id="stickersSub">Har bir bo'limni tugatganda yangi stiker ochiladi.</div>
-        <div class="sticker-grid" id="stickerGrid"></div>
-      </div>
-      <div class="card">
-        <div class="card-title" id="syncTitle">Bulut bilan sinxronlash (Supabase)</div>
-        <div class="card-sub" id="authBoxDesc">Hisobga kiring va natijalaringiz barcha qurilmalarda saqlansin.</div>
-        <div id="authFormContainer"></div>
-      </div>
-    </section>
+      <!-- Main Views -->
+      <main class="workspace">
+        <!-- VIEW 1: BOSH SAHIFA -->
+        <section id="view-dashboard" class="view active">
+          <div class="flex-between" style="margin-bottom:16px;">
+            <h1 style="font-size:1.3rem;font-weight:800;" id="dashHeading">O'rganishni davom ettirish</h1>
+            <button class="pill-btn green" id="toggleAllCardsBtn">Barchasi</button>
+          </div>
+          <div class="course-grid" id="dashboardCards"></div>
+        </section>
 
-    <section id="view-teacher" class="view">
-      <div id="teacherContainer"></div>
-    </section>
+        <!-- VIEW 2: ALIFBO (RTL 7x4 Grid + Inline Detail Studio) -->
+        <section id="view-alifbo" class="view">
+          <div class="lms-card">
+            <div class="flex-between" style="margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+              <div>
+                <h1 class="card-title" id="alphaTitle">Arab alifbosi (28 harf)</h1>
+                <p class="card-sub" id="alphaSub" style="margin-bottom:0;">O'ngdan chapga o'qing. Istalgan harfni bosing — maxraj, harakatlar va audio eshiting.</p>
+              </div>
+              <span class="tag-pill" id="alphaCountPill">0/28</span>
+            </div>
+            <div class="alpha-grid" id="alphaGrid"></div>
+          </div>
+          <div class="lms-card" id="letterStudio"></div>
+        </section>
 
-    <section id="view-admin" class="view">
-      <div id="adminContainer"></div>
-    </section>
-  </main>
+        <!-- VIEW 3: QOIDALAR -->
+        <section id="view-qoidalar" class="view">
+          <div class="sub-tabs">
+            <button class="sub-tab active" data-pane="pane-rules" id="tabRules">Qoidalar (14)</button>
+            <button class="sub-tab" data-pane="pane-kalimahs" id="tabKalimahs">Kalimalar (61–68)</button>
+            <button class="sub-tab" data-pane="pane-ayn" id="tabAyn">«Ayn» (ع) darsi</button>
+          </div>
+          <div id="pane-rules"></div>
+          <div id="pane-kalimahs" style="display:none;"></div>
+          <div id="pane-ayn" style="display:none;"></div>
+        </section>
 
-  <!-- Letter Detail Bottom Sheet -->
-  <div class="sheet-backdrop" id="letterSheet">
-    <div class="sheet" id="letterSheetBody"></div>
+        <!-- VIEW 4: O'YINLAR -->
+        <section id="view-oyinlar" class="view">
+          <div class="lms-card">
+            <div class="flex-between" style="margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+              <div>
+                <h1 class="card-title" id="gamesTitle">Amaliy mashqlar va Sukun</h1>
+                <p class="card-sub" id="gamesSub" style="margin-bottom:0;">Sukunli so'zlar to'g'ridan-to'g'ri Qori audiosi bilan ijro etiladi.</p>
+              </div>
+              <span class="tag-pill" id="gameStreakBadge">🔥 0</span>
+            </div>
+            <div class="game-tabs">
+              <button class="pill-btn green" data-game="sukun" id="gameSukun">Sukunli so'zlar (Qori)</button>
+              <button class="pill-btn" data-game="harakat" id="gameHarakat">Harakatlar</button>
+              <button class="pill-btn" data-game="rules" id="gameRules">Qoidalar testi</button>
+              <button class="pill-btn" data-game="listen" id="gameListen">Quloq bilan toping</button>
+            </div>
+            <div id="gameContainer"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: NATIJAM & SUPABASE ACCOUNT -->
+        <section id="view-natijam" class="view">
+          <div class="lms-card">
+            <h1 class="card-title" id="progTitle">Mening natijam va Stikerlar</h1>
+            <div id="progressStats"></div>
+          </div>
+          <div class="lms-card">
+            <h2 class="card-title" id="stickersTitle">Stikerlar to'plami</h2>
+            <p class="card-sub" id="stickersSub">Har bir bo'limni tugatganda yangi stiker ochiladi.</p>
+            <div class="sticker-grid" id="stickerGrid"></div>
+          </div>
+          <div class="lms-card">
+            <h2 class="card-title" id="syncTitle">Hisob va Supabase ulanishi</h2>
+            <p class="card-sub" id="authBoxDesc">Supabase loyihangizni ulang — natijalar, jonli holat va faoliyat tarixi sinxronlanadi.</p>
+            <div id="authFormContainer"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: USTOZ (Teacher) -->
+        <section id="view-teacher" class="view"><div id="teacherContainer"></div></section>
+
+        <!-- VIEW 7: ADMIN -->
+        <section id="view-admin" class="view"><div id="adminContainer"></div></section>
+      </main>
+    </div>
+
+    <!-- Right "Statistika" Sidebar (Desktop) -->
+    <aside class="sidebar-right" id="rightStatSidebar"></aside>
   </div>
 
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav" id="bottomNav" style="grid-template-columns:repeat(4,1fr);">
-    <button class="nav-btn active" data-view="alpha"><span class="ico">ا ب</span><span id="navAlpha">Alifbo</span></button>
-    <button class="nav-btn" data-view="rules"><span class="ico">📖</span><span id="navRules">Qoidalar</span></button>
-    <button class="nav-btn" data-view="games"><span class="ico">🎯</span><span id="navGames">O'yinlar</span></button>
-    <button class="nav-btn" data-view="progress"><span class="ico">⭐</span><span id="navProg">Natijam</span></button>
-    <button class="nav-btn" data-view="teacher" id="navTeacherBtn" style="display:none;"><span class="ico">👩‍🏫</span><span id="navTeacher">Ustoz</span></button>
-    <button class="nav-btn" data-view="admin" id="navAdminBtn" style="display:none;"><span class="ico">🛡️</span><span>Admin</span></button>
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-btn active" data-nav="dashboard"><span class="ico">🏠</span><span id="mNavHome">Bosh</span></button>
+    <button class="nav-btn" data-nav="alifbo"><span class="ico">ا ب</span><span id="mNavAlpha">Alifbo</span></button>
+    <button class="nav-btn" data-nav="qoidalar"><span class="ico">📖</span><span id="mNavRules">Qoidalar</span></button>
+    <button class="nav-btn" data-nav="oyinlar"><span class="ico">🎯</span><span id="mNavGames">O'yinlar</span></button>
+    <button class="nav-btn" data-nav="natijam"><span class="ico">⭐</span><span id="mNavProg">Natijam</span></button>
+    <button class="nav-btn" data-nav="teacher" id="mobTeacherBtn" style="display:none;"><span class="ico">👩‍🏫</span><span>Ustoz</span></button>
+    <button class="nav-btn" data-nav="admin" id="mobAdminBtn" style="display:none;"><span class="ico">🛡️</span><span>Admin</span></button>
   </nav>
 
-  <script type="module" src="./js/app.js?v=3"></script>
+  <script type="module" src="./js/app.js?v=4"></script>
 </body>
 </html>
