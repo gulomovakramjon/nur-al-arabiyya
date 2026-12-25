@@ -1,6 +1,7 @@
 import {
   LETTERS,
   RULES,
+  TAJWID_CHANNEL,
   KALIMAHS,
   QURAN_AYN_WORDS,
   HARAKAT_SYLLABLES,
@@ -293,57 +294,96 @@ function renderDashboardCards() {
 
   const cards = [
     {
-      banner: 'bg-emerald', ar: 'ا ب ت', tag: uz('ALIFBO', 'АЛИФБО'),
+      cardClass: 'featured',
+      banner: 'bg-emerald',
+      image: './assets/hero-alifbo.png',
+      overlay: 'linear-gradient(95deg, rgba(10, 62, 43, 0.9) 0%, rgba(15, 110, 74, 0.68) 46%, rgba(15, 110, 74, 0.16) 100%)',
+      kicker: uz("ASOSIY BO'LIM • 28 HARF", 'АСОСИЙ БЎЛИМ • 28 ҲАРФ'),
+      ar: 'ا ب ت ث ج ح خ',
+      tag: uz('ALIFBO', 'АЛИФБО'),
       title: uz('Arab alifbosi (28 harf)', 'Араб алифбоси (28 ҳарф)'),
-      sub: uz('Maxraj, harakatlar va audio', 'Махраж, ҳаракатлар ва аудио'),
-      pct: lPct, action: () => switchView('alifbo'),
+      sub: uz("Maxraj, yozilish shakllari, harakatlar va jonli audio bilan to'liq asosiy kurs", 'Махраж, ёзилиш шакллари, ҳаракатлар ва жонли аудио билан тўлиқ асосий курс'),
+      pct: lPct,
+      action: () => switchView('alifbo'),
     },
     {
-      banner: 'bg-indigo', ar: 'عَ عِ عُ', tag: uz('MAXSUS DARS', 'МАХСУС ДАРС'),
+      cardClass: '',
+      banner: 'bg-indigo',
+      image: './assets/card-ayn.png',
+      overlay: 'linear-gradient(100deg, rgba(17, 54, 68, 0.88) 0%, rgba(17, 74, 82, 0.62) 52%, rgba(17, 74, 82, 0.18) 100%)',
+      ar: 'عَ عِ عُ',
+      tag: uz('MAXSUS DARS', 'МАХСУС ДАРС'),
       title: uz('«Ayn» (ع) maxsus darsi', '«Айн» (ع) махсус дарси'),
       sub: uz("Halqum o'rtasi va Qur'on misollari", 'Ҳалқум ўртаси ва Қуръон мисоллари'),
       pct: state.seenLetters.includes(18) ? 100 : 0,
       action: () => { setRulesSubTab('pane-ayn'); switchView('qoidalar'); },
     },
     {
-      banner: 'bg-amber', ar: 'يَكُنْ • مِنْ', tag: uz('AMALIY MASHQ', 'АМАЛИЙ МАШҚ'),
+      cardClass: '',
+      banner: 'bg-amber',
+      image: './assets/card-sukun.png',
+      overlay: 'linear-gradient(100deg, rgba(120, 62, 12, 0.88) 0%, rgba(146, 78, 16, 0.6) 52%, rgba(146, 78, 16, 0.18) 100%)',
+      ar: 'يَكُنْ • مِنْ',
+      tag: uz('AMALIY MASHQ', 'АМАЛИЙ МАШҚ'),
       title: uz("Sukunli so'zlar mashqi", 'Сукунли сўзлар машқи'),
       sub: uz("Haqiqiy Qori audiosi bilan test", 'Ҳақиқий Қори аудиоси билан тест'),
-      pct: gPct, action: () => switchView('oyinlar'),
+      pct: gPct,
+      action: () => switchView('oyinlar'),
+    },
+    {
+      cardClass: showAllDashCards ? '' : 'wide-secondary',
+      banner: 'bg-teal',
+      image: './assets/card-tajvid.png',
+      overlay: 'linear-gradient(100deg, rgba(11, 74, 70, 0.9) 0%, rgba(15, 102, 95, 0.64) 50%, rgba(15, 102, 95, 0.18) 100%)',
+      ar: 'شَدَّة • مَدّ',
+      tag: uz('QOIDALAR', 'ҚОИДАЛАР'),
+      title: uz('Tajvid qoidalari (14)', 'Тажвид қоидалари (14)'),
+      sub: uz('Muallim As-Soniy 35–59 darslar + YouTube video darslar', 'Муаллим Ас-Соний 35–59 дарслар + YouTube видео дарслар'),
+      pct: rPct,
+      action: () => { setRulesSubTab('pane-rules'); switchView('qoidalar'); },
     },
   ];
   if (showAllDashCards) {
-    cards.push(
-      {
-        banner: 'bg-teal', ar: 'شَدَّة • مَدّ', tag: uz('QOIDALAR', 'ҚОИДАЛАР'),
-        title: uz('Tajvid qoidalari (14)', 'Тажвид қоидалари (14)'),
-        sub: uz('Muallim As-Soniy 35–59 darslar', 'Муаллим Ас-Соний 35–59 дарслар'),
-        pct: rPct, action: () => { setRulesSubTab('pane-rules'); switchView('qoidalar'); },
-      },
-      {
-        banner: 'bg-pink', ar: 'رَبِّ • كِتَابٌ', tag: uz('KALIMALAR', 'КАЛИМАЛАР'),
-        title: uz('Kalimalar (61–68)', 'Калималар (61–68)'),
-        sub: uz("O'qilishi, ma'nosi va audio", 'Ўқилиши, маъноси ва аудио'),
-        pct: kPct, action: () => { setRulesSubTab('pane-kalimahs'); switchView('qoidalar'); },
-      }
-    );
+    cards.push({
+      cardClass: '',
+      banner: 'bg-pink',
+      image: '',
+      overlay: '',
+      ar: 'رَبِّ • كِتَابٌ',
+      tag: uz('KALIMALAR', 'КАЛИМАЛАР'),
+      title: uz('Kalimalar (61–68)', 'Калималар (61–68)'),
+      sub: uz("O'qilishi, ma'nosi va audio", 'Ўқилиши, маъноси ва аудио'),
+      pct: kPct,
+      action: () => { setRulesSubTab('pane-kalimahs'); switchView('qoidalar'); },
+    });
   }
 
   const wrap = document.getElementById('dashboardCards');
-  wrap.innerHTML = cards.map((c, idx) => `
-    <button class="course-card" data-dcard="${idx}">
-      <div class="course-banner ${c.banner}">
-        <span class="arabic" style="font-size:2.3rem;">${c.ar}</span>
+  wrap.innerHTML = cards.map((c, idx) => {
+    const bgStyle = c.image
+      ? `style="background-image: ${c.overlay}, url('${c.image}');"`
+      : '';
+    return `
+    <button class="course-card ${c.cardClass || ''}" data-dcard="${idx}">
+      <div class="course-banner ${c.banner} ${c.image ? 'has-bg' : ''}" ${bgStyle}>
+        <div class="course-banner-content">
+          ${c.kicker ? `<span class="course-banner-kicker">${c.kicker}</span>` : ''}
+          <span class="arabic" style="font-size:2.3rem;">${c.ar}</span>
+        </div>
         <span class="play-badge">▶</span>
       </div>
       <div class="course-body">
-        <span class="tag-pill">${c.tag}</span>
+        <div class="course-meta-row">
+          <span class="tag-pill">${c.tag}</span>
+          <span class="course-pct-label">${c.pct}%</span>
+        </div>
         <h3>${c.title}</h3>
         <p class="muted-sm">${c.sub}</p>
         <div class="prog-track"><div class="prog-fill" style="width:${c.pct}%"></div></div>
       </div>
     </button>
-  `).join('');
+  `;
+  }).join('');
   wrap.querySelectorAll('[data-dcard]').forEach((b) => {
     b.onclick = () => cards[Number(b.dataset.dcard)].action();
   });
@@ -460,22 +500,30 @@ function renderRules() {
         <span style="color:var(--green);">${done}/${RULES.length} (${pct}%)</span>
       </div>
       <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+      <div class="channel-banner">
+        <span>🎬 ${uz('Barcha video darslar yagona ishonchli kanaldan:', 'Барча видео дарслар ягона ишончли каналдан:')} <a href="${TAJWID_CHANNEL.url}" target="_blank" rel="noopener noreferrer">${TAJWID_CHANNEL.name}</a></span>
+        <a href="${TAJWID_CHANNEL.playlistUrl}" target="_blank" rel="noopener noreferrer">${uz("To'liq pleylist ↗", 'Тўлиқ плейлист ↗')}</a>
+      </div>
     </div>
     ${RULES.map((r) => {
       const learned = state.learnedRules.includes(r.id);
+      const video = r.video || null;
+      const ytWatchUrl = video ? `https://www.youtube.com/watch?v=${video.videoId}` : TAJWID_CHANNEL.playlistUrl;
+      const ytChannelName = (video && video.channel) || TAJWID_CHANNEL.name;
       return `
         <div class="lms-card rule-card" data-rule="${r.id}">
           <div class="rule-header">
             <div>
-              <strong>${sc(r.title)}</strong>
-              <div class="muted-sm">${sc(r.lesson || '')}</div>
+              <strong>${r.num}. ${sc(r.title)}</strong>
+              <div class="muted-sm">${sc(r.tag || r.lesson || '')}</div>
             </div>
             <span style="font-size:0.8rem;font-weight:700;color:${learned ? 'var(--green)' : 'var(--muted)'};">
               ${learned ? tx('learned') : tx('openRule')}
             </span>
           </div>
           <div class="rule-body">
-            <p style="font-size:0.88rem;margin-bottom:10px;">${sc(r.desc)}</p>
+            <p style="font-size:0.88rem;margin-bottom:8px;">${sc(r.desc)}</p>
+            ${r.note ? `<div class="info-box" style="margin-bottom:10px;">${sc(r.note)}</div>` : ''}
             <div class="example-grid">
               ${(r.examples || []).map((ex) => `
                 <div class="example-chip" data-wbw="${ex.wbw || ''}" data-ar="${ex.ar}">
@@ -484,9 +532,25 @@ function renderRules() {
                 </div>
               `).join('')}
             </div>
-            <button class="btn ${learned ? 'soft' : ''} full" data-toggle="${r.id}">
-              ${learned ? tx('unmarkLearned') : tx('markLearned')}
-            </button>
+            <div class="rule-actions">
+              <button class="btn yt-btn" data-yt-toggle="${r.id}" data-yt-id="${video ? video.videoId : ''}" data-yt-title="${video ? video.title.replace(/"/g, '&quot;') : ''}">
+                🎬 Video dars (YouTube)
+              </button>
+              <button class="btn ${learned ? 'soft' : ''}" data-toggle="${r.id}">
+                ${learned ? tx('unmarkLearned') : tx('markLearned')}
+              </button>
+            </div>
+            <div class="yt-panel" id="yt-panel-${r.id}">
+              <div class="yt-embed-wrap" id="yt-wrap-${r.id}"></div>
+              <div class="yt-meta">
+                <div class="yt-channel-badge">
+                  <span>📺 ${video ? video.title : sc(r.title)}</span>
+                  <span>•</span>
+                  <a href="${TAJWID_CHANNEL.url}" target="_blank" rel="noopener noreferrer">${ytChannelName}</a>
+                </div>
+                <a class="yt-direct-link" href="${ytWatchUrl}" target="_blank" rel="noopener noreferrer">YouTube da ochish ↗</a>
+              </div>
+            </div>
           </div>
         </div>
       `;
@@ -496,10 +560,28 @@ function renderRules() {
   pane.querySelectorAll('.example-chip').forEach((chip) => {
     chip.onclick = (e) => { e.stopPropagation(); playQuranWord(chip.dataset.wbw, chip.dataset.ar, chip); };
   });
+  pane.querySelectorAll('[data-yt-toggle]').forEach((btn) => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const ruleId = btn.dataset.ytToggle;
+      const videoId = btn.dataset.ytId;
+      const title = btn.dataset.ytTitle || 'YouTube Video Lesson';
+      const panel = pane.querySelector(`#yt-panel-${ruleId}`);
+      const wrap = pane.querySelector(`#yt-wrap-${ruleId}`);
+      if (!panel || !wrap) return;
+      const isOpen = panel.classList.toggle('open');
+      btn.classList.toggle('active', isOpen);
+      if (isOpen && videoId) {
+        wrap.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?rel=0" title="${title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>`;
+      } else {
+        wrap.innerHTML = '';
+      }
+    };
+  });
   pane.querySelectorAll('[data-toggle]').forEach((btn) => {
     btn.onclick = (e) => {
       e.stopPropagation();
-      const id = Number(btn.dataset.toggle);
+      const id = btn.dataset.toggle;
       if (state.learnedRules.includes(id)) state.learnedRules = state.learnedRules.filter((x) => x !== id);
       else state.learnedRules.push(id);
       saveState();

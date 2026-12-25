@@ -9,6 +9,12 @@ export const SPOTTER_PUZZLES = [{"word": "نَعْبُدُ", "wbw": "001_005_002
 export const VIDEOS = [{"id": "he4ARple3Ik", "title": "Шайх Алижон қори: «Айн» (ع) ҳарфи дарси", "desc": "«Айн» ҳарфини тўғри чиқариш бўйича энг тушунарли ва ишончли устоз дарси."}, {"id": "59PgxUGSVK0", "title": "Шайх Алижон қори: «ع» ҳарфи учун махсус машқлар", "desc": "«Айн» чиқиши қийин бўлганда нима қилиш кераклиги ҳақида амалий маслаҳатлар."}, {"id": "qYhxWdp6xnY", "title": "Шайх Алижон қори: Барча 28 та ҳарф талаффузи", "desc": "Араб алифбосининг барча ҳарфларини устоз ортидан такрорлаш учун."}];
 
 // ==================== 14 TAJWEED RULES (MUALLIM AS-SANI 35-59) ====================
+export const TAJWID_CHANNEL = {
+  name: 'AlQuranuz - Shayx Alijon qori sahifasi',
+  url: 'https://www.youtube.com/@AlQuranuz',
+  playlistUrl: 'https://www.youtube.com/playlist?list=PL7AEFfKAwqe5-rEkqEULQl-j2kg6MeJK9'
+};
+
 export const RULES = [
   {
     id: 'r1',
@@ -23,6 +29,7 @@ export const RULES = [
       { ar: 'قَدْ', read: 'Қод', sub: 'қалқала دْ', wbw: '087_014_001.mp3' },
       { ar: 'يَلِدْ', read: 'Ялид', sub: 'қалқала دْ', wbw: '112_003_002.mp3' }
     ],
+    video: { videoId: 'DhbimE6IrSE', title: 'Muallimi soniy | 3-dars | Harakatlar', channel: 'AlQuranuz - Shayx Alijon qori sahifasi' },
     links: []
   },
   {
@@ -37,6 +44,7 @@ export const RULES = [
       { ar: 'يَدَا', read: 'Ядаа', sub: 'фатҳа + ا', wbw: '111_001_002.mp3' },
       { ar: 'أَبِي', read: 'Абий', sub: 'касра + ي', wbw: '111_001_003.mp3' }
     ],
+    video: { videoId: '1i1LRB6ixr4', title: 'Muallimi soniy | 30-dars | Mad tabiiy', channel: 'AlQuranuz - Shayx Alijon qori sahifasi' },
     links: [
       { label: '35-дарс', url: 'https://t.me/QURON_AHLIDAN/216' },
       { label: '36-дарс', url: 'https://t.me/QURON_AHLIDAN/219' }
@@ -53,6 +61,7 @@ export const RULES = [
       { ar: 'رَبِّ', read: 'Робби', sub: 'ташдидли بّ', wbw: '001_002_003.mp3' },
       { ar: 'شَرِّ', read: 'Шарри', sub: 'ташдидли رّ', wbw: '113_002_002.mp3' }
     ],
+    video: { videoId: 'PXcdBw2Ycx4', title: 'Muallimi soniy | 31-dars | Tashdidli harfi', channel: 'AlQuranuz - Shayx Alijon qori sahifasi' },
     links: [
       { label: '37-дарс', url: 'https://t.me/QURON_AHLIDAN/223' },
       { label: '38-дарс', url: 'https://t.me/QURON_AHLIDAN/227' },
@@ -71,6 +80,7 @@ export const RULES = [
       { ar: 'كُفُوًا', read: 'Куфуван', sub: 'танвин фатҳа', wbw: '112_004_004.mp3' },
       { ar: 'لَهَبٍ', read: 'Лаҳабин', sub: 'танвин касра', wbw: '111_001_004.mp3' }
     ],
+    video: { videoId: '3Xqv9Lo0h88', title: 'Muallimi soniy | 32-dars | Tanvinli tashdid', channel: 'AlQuranuz - Shayx Alijon qori sahifasi' },
     links: [
       { label: '40-дарс', url: 'https://t.me/QURON_AHLIDAN/235' },
       { label: '41-дарс', url: 'https://t.me/QURON_AHLIDAN/239' },
@@ -88,6 +98,7 @@ export const RULES = [
       { ar: 'أَنْعَمْتَ', read: 'Анъамта', sub: 'ҳамза أَ', wbw: '001_007_003.mp3' },
       { ar: 'أَحَدٌ', read: 'Аҳадун', sub: 'ҳамза أَ', wbw: '112_001_004.mp3' }
     ],
+    video: { videoId: 'gP4bbsDG1C8', title: 'Muallimi soniy | 33-dars | Hamza', channel: 'AlQuranuz - Shayx Alijon qori sahifasi' },
     links: [
       { label: '43-дарс', url: 'https://t.me/QURON_AHLIDAN/247' },
       { label: '44-дарс', url: 'https://t.me/QURON_AHLIDAN/251' }
@@ -103,6 +114,7 @@ export const RULES = [
     examples: [
       { ar: 'مُطَهَّرَةً', read: 'Мутоҳҳаротан', sub: 'тўхтаганда: ...роҳ', wbw: '098_002_003.mp3' }
     ],
+    video: { videoId: '39lT-YwueM4', title: 'Muallimi soniy | 34-dars | Ta marbuta (ة)', channel: 'AlQuranuz - Shayx Alijon qori sahifasi' },
     links: [
       { label: '45-дарс', url: 'https://t.me/QURON_AHLIDAN/255' }
     ]
@@ -119,6 +131,7 @@ export const RULES = [
       { ar: 'الرَّحْمَٰنِ', read: 'Ар-роҳмаани', sub: 'кичик алиф ٰ', wbw: '001_001_003.mp3' },
       { ar: 'لَهُۥ', read: 'Лаҳуу', sub: 'кичик вов ۥ', wbw: '112_004_003.mp3' }
     ],
+    video: { videoId: '2XYApww_2Rc', title: 'Muallimi soniy | 35-dars | Muqaddar alif', channel: 'AlQuranuz - Shayx Alijon qori sahifasi' },
     links: [
       { label: '46-дарс', url: 'https://t.me/QURON_AHLIDAN/258' },
       { label: '47-дарс', url: 'https://t.me/QURON_AHLIDAN/262' }
@@ -134,6 +147,7 @@ export const RULES = [
     examples: [
       { ar: 'وَالضُّحَىٰ', read: 'Ваз-зуҳаа', sub: 'нуқтасиз ىٰ', wbw: '093_001_001.mp3' }
     ],
+    video: { videoId: 'MNa1l40wV8E', title: 'Muallimi soniy | 37-dars | ي li aliflar', channel: 'AlQuranuz - Shayx Alijon qori sahifasi' },
     links: [
       { label: '48-дарс', url: 'https://t.me/QURON_AHLIDAN/265' }
     ]
@@ -148,6 +162,7 @@ export const RULES = [
     examples: [
       { ar: 'أُولَٰئِكَ', read: 'Улааика', sub: '«و» ўқилмайди', wbw: '002_005_001.mp3' }
     ],
+    video: { videoId: 'iATPBMSWfe4', title: 'Muallimi soniy | 38-dars | Yozuvda bo‘lib o‘qilmaydigan harflar', channel: 'AlQuranuz - Shayx Alijon qori sahifasi' },
     links: [
       { label: '49-дарс', url: 'https://t.me/QURON_AHLIDAN/269' },
       { label: '50-дарс', url: 'https://t.me/QURON_AHLIDAN/273' }
@@ -166,6 +181,7 @@ export const RULES = [
       { ar: 'وَالْقَمَرِ', read: 'Вал-қомари', sub: 'Қамарийя', wbw: '091_002_001.mp3' },
       { ar: 'الْحَمْدُ', read: 'Ал-ҳамду', sub: 'Қамарийя', wbw: '001_002_001.mp3' }
     ],
+    video: { videoId: 'Vlms7i490M0', title: 'Muallimi soniy | 41-dars | Qamariya, shamsiya harflari va vasliya hamzalari', channel: 'AlQuranuz - Shayx Alijon qori sahifasi' },
     links: [
       { label: '51–52-дарслар', url: 'https://t.me/QURON_AHLIDAN/277' }
     ]
@@ -182,6 +198,7 @@ export const RULES = [
       { ar: 'بِسْمِ', read: 'Бисми', sub: 'улаб ўқиш', wbw: '001_001_001.mp3' },
       { ar: 'الْعَالَمِينَ', read: 'Ал-ъааламийн', sub: 'вақфда сукун', wbw: '001_002_004.mp3' }
     ],
+    video: { videoId: 'sDfqDF8hOxA', title: 'Muallimi soniy | 42-dars | Kalimalar so‘ngida to‘xtash qoidalari', channel: 'AlQuranuz - Shayx Alijon qori sahifasi' },
     links: [
       { label: '53-дарс', url: 'https://t.me/QURON_AHLIDAN/287' },
       { label: '54-дарс', url: 'https://t.me/QURON_AHLIDAN/291' }
@@ -197,6 +214,7 @@ export const RULES = [
     examples: [
       { ar: 'لَيُنبَذَنَّ', read: 'Лаюмбазанна', sub: 'Иқлаб (نْ + ب → м)', wbw: '104_004_002.mp3' }
     ],
+    video: { videoId: 'ZGvFRcB5g1M', title: 'Muallimi soniy | 44-dars | Idg‘om qoidasi', channel: 'AlQuranuz - Shayx Alijon qori sahifasi' },
     links: [
       { label: '56-дарс (Идғом)', url: 'https://t.me/QURON_AHLIDAN/294' },
       { label: '57-дарс (Иқлаб)', url: 'https://t.me/QURON_AHLIDAN/301' }
@@ -213,6 +231,7 @@ export const RULES = [
       { ar: 'اللَّهِ', read: 'Аллааҳи', sub: 'ингичка (касра)', wbw: '001_001_002.mp3' },
       { ar: 'اللَّهُ', read: 'Ал-лооҳу', sub: 'йўғон (фатҳа/замма)', wbw: '112_001_003.mp3' }
     ],
+    video: { videoId: 'HDtdqQkJNn8', title: "Muallimi soniy | 46-dars | Alloh lafzi o'qilish qoidasi", channel: 'AlQuranuz - Shayx Alijon qori sahifasi' },
     links: [
       { label: '58-дарс', url: 'https://t.me/QURON_AHLIDAN/305' }
     ]
@@ -227,6 +246,7 @@ export const RULES = [
     examples: [
       { ar: 'الضَّالِّينَ', read: 'Аз-зоооллийн', sub: 'мадди лозим (6 ҳар.)', wbw: '001_007_008.mp3' }
     ],
+    video: { videoId: 'YQrroHDxPKc', title: 'Muallimi soniy | 43-dars | So‘z so‘ngida madlik kalimalarga to‘xtash', channel: 'AlQuranuz - Shayx Alijon qori sahifasi' },
     links: [
       { label: '55-дарс', url: 'https://t.me/QURON_AHLIDAN/294' },
       { label: '59-дарс', url: 'https://t.me/QURON_AHLIDAN/309' }
