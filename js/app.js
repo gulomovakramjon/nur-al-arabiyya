@@ -182,7 +182,12 @@ if (state.onboarded) {
   introTimer = setTimeout(hideIntro, 4800);
 }
 
-// ================= THEME (Midnight / Parchment) =================
+// ================= THEME (Green & White default / Dark) =================
+if (localStorage.getItem('nur_theme_v3') !== 'set') {
+  state.darkMode = false;
+  localStorage.setItem('nur_theme_v3', 'set');
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
 document.body.classList.toggle('dark', Boolean(state.darkMode));
 const themeBtn = document.getElementById('themeToggleBtn');
 themeBtn.textContent = state.darkMode ? '☀️' : '🌙';
