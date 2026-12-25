@@ -88,6 +88,8 @@ function sc(str) {
 // Apply all static UI strings for the active script (Latin / Cyrillic)
 function applyTranslations() {
   const map = {
+    introTitle: 'brandName',
+    brandTitle: 'brandName',
     introTagline: 'introTagline',
     skipIntroBtn: 'skipBtn',
     enterPlatformBtn: 'enterBtn',

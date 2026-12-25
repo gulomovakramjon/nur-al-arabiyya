@@ -2,6 +2,7 @@
 
 export const UI_STRINGS = {
   lat: {
+    brandName: "Nur al-Arabiyya",
     brandSub: "Muallim As-Soniy • Talabalar va Ustozlar platformasi",
     introGreeting: "أهلاً بك",
     introTagline: "Har bir so'z bitta harfdan boshlanadi",
@@ -60,6 +61,7 @@ export const UI_STRINGS = {
     statStreak: "Eng yaxshi seriya",
   },
   cyr: {
+    brandName: "Нур ал-Арабийя",
     brandSub: "Муаллим Ас-Соний • Талабалар ва Устозлар платформаси",
     introGreeting: "أهلاً بك",
     introTagline: "Ҳар бир сўз битта ҳарфдан бошланади",
