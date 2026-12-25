@@ -1,48 +1,46 @@
-import { SUPABASE_CONFIG } from './config.js';
+import { SUPABASE_CONFIG, DEVELOPER_EMAIL } from './config.js';
 
+const RUNTIME_CFG_KEY = 'nur_supabase_runtime_cfg_v1';
 let client = null;
+let heartbeatTimer = null;
+
+export function getRuntimeConfig() {
+  try {
+    const raw = localStorage.getItem(RUNTIME_CFG_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.url && parsed.anonKey) return parsed;
+    }
+  } catch {}
+  return SUPABASE_CONFIG;
+}
+
+export function saveRuntimeConfig(url, anonKey) {
+  client = null;
+  if (!url || !anonKey) {
+    localStorage.removeItem(RUNTIME_CFG_KEY);
+    return;
+  }
+  localStorage.setItem(RUNTIME_CFG_KEY, JSON.stringify({ url: url.trim(), anonKey: anonKey.trim() }));
+}
 
 export function isSupabaseConfigured() {
-  return Boolean(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);
+  const cfg = getRuntimeConfig();
+  return Boolean(cfg.url && cfg.anonKey);
 }
 
 export async function getSupabase() {
   if (!isSupabaseConfigured()) return null;
   if (client) return client;
   try {
+    const cfg = getRuntimeConfig();
     const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
-    client = createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+    client = createClient(cfg.url, cfg.anonKey);
     return client;
   } catch (err) {
-    console.warn('Supabase client load failed, falling back to local mode:', err);
+    console.warn('Supabase client load failed, using local mode:', err);
     return null;
   }
-}
-
-export async function signInWithEmail(email, password) {
-  const sb = await getSupabase();
-  if (!sb) return { error: { message: 'Supabase ulanmagan (mahalliy rejim)' } };
-  return sb.auth.signInWithPassword({ email, password });
-}
-
-export async function signUpWithEmail(email, password, fullName, role = 'student') {
-  const sb = await getSupabase();
-  if (!sb) return { error: { message: 'Supabase ulanmagan (mahalliy rejim)' } };
-  const res = await sb.auth.signUp({ email, password });
-  if (res.data?.user && !res.error) {
-    await sb.from('profiles').upsert({
-      id: res.data.user.id,
-      full_name: fullName,
-      role,
-    });
-  }
-  return res;
-}
-
-export async function signOut() {
-  const sb = await getSupabase();
-  if (!sb) return;
-  await sb.auth.signOut();
 }
 
 export async function getCurrentUser() {
@@ -50,6 +48,93 @@ export async function getCurrentUser() {
   if (!sb) return null;
   const { data } = await sb.auth.getUser();
   return data?.user || null;
+}
+
+export async function getCurrentProfile() {
+  const sb = await getSupabase();
+  if (!sb) return null;
+  const user = await getCurrentUser();
+  if (!user) return null;
+  const { data } = await sb.from('profiles').select('*').eq('id', user.id).single();
+  return data || null;
+}
+
+export async function setPresence(isOnline) {
+  const sb = await getSupabase();
+  if (!sb) return;
+  const user = await getCurrentUser();
+  if (!user) return;
+  await sb.from('profiles').update({
+    is_online: isOnline,
+    last_seen_at: new Date().toISOString(),
+  }).eq('id', user.id);
+}
+
+export function startPresenceHeartbeat() {
+  stopPresenceHeartbeat();
+  setPresence(true);
+  heartbeatTimer = setInterval(() => setPresence(true), 60000);
+  window.addEventListener('beforeunload', () => setPresence(false), { once: true });
+}
+
+export function stopPresenceHeartbeat() {
+  if (heartbeatTimer) {
+    clearInterval(heartbeatTimer);
+    heartbeatTimer = null;
+  }
+}
+
+export async function signInWithEmail(email, password) {
+  const sb = await getSupabase();
+  if (!sb) return { error: { message: 'Supabase ulanmagan (mahalliy rejim)' } };
+  const res = await sb.auth.signInWithPassword({ email, password });
+  if (res.data?.user && !res.error) {
+    const isDev = email.trim().toLowerCase() === DEVELOPER_EMAIL.toLowerCase();
+    await sb.from('profiles').upsert({
+      id: res.data.user.id,
+      email: res.data.user.email,
+      full_name: res.data.user.user_metadata?.full_name || email.split('@')[0],
+      role: isDev ? 'admin' : 'student',
+      is_online: true,
+      last_seen_at: new Date().toISOString(),
+    }, { onConflict: 'id' });
+    await logCloudActivity('login', 'Signed in');
+    startPresenceHeartbeat();
+  }
+  return res;
+}
+
+export async function signUpWithEmail(email, password, fullName) {
+  const sb = await getSupabase();
+  if (!sb) return { error: { message: 'Supabase ulanmagan (mahalliy rejim)' } };
+  const isDev = email.trim().toLowerCase() === DEVELOPER_EMAIL.toLowerCase();
+  const res = await sb.auth.signUp({
+    email,
+    password,
+    options: { data: { full_name: fullName || email.split('@')[0] } },
+  });
+  if (res.data?.user && !res.error) {
+    await sb.from('profiles').upsert({
+      id: res.data.user.id,
+      email,
+      full_name: fullName || email.split('@')[0],
+      role: isDev ? 'admin' : 'student',
+      is_online: true,
+      last_seen_at: new Date().toISOString(),
+    });
+    await logCloudActivity('login', 'Account created & signed in');
+    startPresenceHeartbeat();
+  }
+  return res;
+}
+
+export async function signOut() {
+  await logCloudActivity('logout', 'Signed out');
+  await setPresence(false);
+  stopPresenceHeartbeat();
+  const sb = await getSupabase();
+  if (!sb) return;
+  await sb.auth.signOut();
 }
 
 export async function syncProgressToCloud(state) {
@@ -104,15 +189,60 @@ export async function logQuizAttempt(gameType, isCorrect, streak) {
   });
 }
 
+export async function logCloudActivity(eventType, details) {
+  const sb = await getSupabase();
+  if (!sb) return;
+  const user = await getCurrentUser();
+  if (!user) return;
+  await sb.from('activity_logs').insert({
+    user_id: user.id,
+    user_name: user.user_metadata?.full_name || user.email,
+    event_type: eventType,
+    details,
+  });
+}
+
+// Admin Supabase APIs
+export async function fetchAllProfilesCloud() {
+  const sb = await getSupabase();
+  if (!sb) return null;
+  const { data, error } = await sb.from('profiles').select('*').order('last_seen_at', { ascending: false });
+  return error ? null : data;
+}
+
+export async function updateUserRoleCloud(userId, role) {
+  const sb = await getSupabase();
+  if (!sb) return false;
+  const { error } = await sb.from('profiles').update({ role }).eq('id', userId);
+  return !error;
+}
+
+export async function deleteProfileCloud(userId) {
+  const sb = await getSupabase();
+  if (!sb) return false;
+  const { error } = await sb.from('profiles').delete().eq('id', userId);
+  return !error;
+}
+
+export async function fetchActivityLogsCloud() {
+  const sb = await getSupabase();
+  if (!sb) return null;
+  const { data, error } = await sb
+    .from('activity_logs')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(40);
+  return error ? null : data;
+}
+
+// Teacher Supabase APIs
 export async function fetchTeacherStudents() {
   const sb = await getSupabase();
   if (!sb) return null;
-  const user = await getCurrentUser();
-  if (!user) return null;
   const { data, error } = await sb
-    .from('enrollments')
-    .select('classroom_id, profiles:student_id(id, full_name, telegram_username), student_progress:student_id(seen_letters, learned_rules, total_correct, best_streak, updated_at)')
-    .order('joined_at', { ascending: false });
-  if (error) return null;
-  return data;
+    .from('profiles')
+    .select('id, full_name, email, role, is_online, last_seen_at, student_progress(seen_letters, learned_rules, completed_kalimahs, total_correct, best_streak)')
+    .eq('role', 'student')
+    .order('last_seen_at', { ascending: false });
+  return error ? null : data;
 }

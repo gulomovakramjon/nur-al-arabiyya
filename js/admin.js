@@ -1,15 +1,17 @@
-// Admin Panel: User Management, Role Control (student/teacher/admin),
-// Live Online Presence, and Sign-in/Sign-out Activity Logs.
-// Works seamlessly in localStorage (offline/demo) mode AND with Supabase when configured.
+import {
+  isSupabaseConfigured,
+  fetchAllProfilesCloud,
+  updateUserRoleCloud,
+  deleteProfileCloud,
+  fetchActivityLogsCloud,
+  logCloudActivity,
+} from './supabase.js';
 
 const USERS_KEY = 'nur_admin_users_v1';
 const LOGS_KEY = 'nur_admin_logs_v1';
 
 const DEFAULT_USERS = [
-  { id: 'u-admin-1', name: 'Akramjon (Owner)', email: 'admin@nur-arabiyya.uz', role: 'admin', online: true, lastSeen: new Date().toISOString() },
-  { id: 'u-teacher-1', name: 'Zulayxo opa', email: 'zulayxo@nur-arabiyya.uz', role: 'teacher', online: true, lastSeen: new Date().toISOString() },
-  { id: 'u-student-1', name: 'Madina Karimova', email: 'madina@student.uz', role: 'student', online: false, lastSeen: new Date(Date.now() - 42 * 60000).toISOString() },
-  { id: 'u-student-2', name: 'Bilol Toshmatov', email: 'bilol@student.uz', role: 'student', online: false, lastSeen: new Date(Date.now() - 3 * 3600000).toISOString() },
+  { id: 'u-admin-1', name: 'Akramjon (Owner)', email: 'gulomovakramjon308@gmail.com', role: 'admin', online: true, lastSeen: new Date().toISOString() },
 ];
 
 export function loadAdminUsers() {
@@ -30,14 +32,7 @@ export function loadActivityLogs() {
     const raw = localStorage.getItem(LOGS_KEY);
     if (raw) return JSON.parse(raw);
   } catch {}
-  const seed = [
-    { id: 'l-1', user: 'Akramjon (Owner)', event: 'login', details: 'Signed in to Admin Panel', time: new Date().toISOString() },
-    { id: 'l-2', user: 'Zulayxo opa', event: 'login', details: 'Signed in as Teacher', time: new Date(Date.now() - 8 * 60000).toISOString() },
-    { id: 'l-3', user: 'Madina Karimova', event: 'quiz', details: 'Completed Sukun drill (+1)', time: new Date(Date.now() - 45 * 60000).toISOString() },
-    { id: 'l-4', user: 'Madina Karimova', event: 'logout', details: 'Signed out', time: new Date(Date.now() - 42 * 60000).toISOString() },
-  ];
-  localStorage.setItem(LOGS_KEY, JSON.stringify(seed));
-  return seed;
+  return [];
 }
 
 export function logActivity(user, event, details) {
@@ -50,9 +45,13 @@ export function logActivity(user, event, details) {
     time: new Date().toISOString(),
   });
   localStorage.setItem(LOGS_KEY, JSON.stringify(logs.slice(0, 80)));
+  if (isSupabaseConfigured()) {
+    logCloudActivity(event, details);
+  }
 }
 
 function fmtTime(iso) {
+  if (!iso) return '—';
   try {
     const d = new Date(iso);
     return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' · ' + d.toLocaleDateString();
@@ -61,170 +60,187 @@ function fmtTime(iso) {
   }
 }
 
-export function renderAdminPanel(container, showToast) {
-  const users = loadAdminUsers();
-  const logs = loadActivityLogs();
+function isRecentlyOnline(profile) {
+  if (!profile.is_online) return false;
+  if (!profile.last_seen_at) return true;
+  return Date.now() - new Date(profile.last_seen_at).getTime() < 5 * 60 * 1000;
+}
+
+export async function renderAdminPanel(container, showToast) {
+  const cloud = isSupabaseConfigured();
+  let users = [];
+  let logs = [];
+  let modeLabel = 'Mahalliy (Offline)';
+
+  if (cloud) {
+    const remoteUsers = await fetchAllProfilesCloud();
+    const remoteLogs = await fetchActivityLogsCloud();
+    if (remoteUsers) {
+      modeLabel = 'Supabase Cloud (Jonli)';
+      users = remoteUsers.map((p) => ({
+        id: p.id,
+        name: p.full_name || p.email || 'User',
+        email: p.email || '—',
+        role: p.role || 'student',
+        online: isRecentlyOnline(p),
+        lastSeen: p.last_seen_at,
+      }));
+    }
+    if (remoteLogs) {
+      logs = remoteLogs.map((l) => ({
+        id: l.id,
+        user: l.user_name || 'User',
+        event: l.event_type,
+        details: l.details,
+        time: l.created_at,
+      }));
+    }
+  }
+
+  if (!cloud || users.length === 0) {
+    if (!cloud) {
+      users = loadAdminUsers();
+      logs = loadActivityLogs();
+    }
+  }
+
   const liveCount = users.filter((u) => u.online).length;
   const adminCount = users.filter((u) => u.role === 'admin').length;
   const teacherCount = users.filter((u) => u.role === 'teacher').length;
 
   container.innerHTML = `
-    <div class="card">
-      <div class="card-title">🛡️ Admin Panel — Account Management</div>
-      <div class="card-sub">Manage users, admins, live presence, and sign-in/sign-out activity.</div>
-      <div class="grid-4" style="margin-bottom:8px;">
-        <div class="info-box" style="text-align:center;">
-          <strong style="color:var(--gold);font-size:1.1rem;">${users.length}</strong>
-          <div style="font-size:0.7rem;color:var(--muted);">Total Users</div>
+    <div class="lms-card">
+      <div class="flex-between" style="margin-bottom:12px;">
+        <div>
+          <h2 class="card-title">🛡️ Admin Panel</h2>
+          <p class="card-sub" style="margin-bottom:0;">Manba: <strong>${modeLabel}</strong></p>
         </div>
-        <div class="info-box" style="text-align:center;">
-          <strong style="color:#2ecc71;font-size:1.1rem;">● ${liveCount}</strong>
-          <div style="font-size:0.7rem;color:var(--muted);">Live Now</div>
-        </div>
-        <div class="info-box" style="text-align:center;">
-          <strong style="color:var(--gold);font-size:1.1rem;">${adminCount}</strong>
-          <div style="font-size:0.7rem;color:var(--muted);">Admins</div>
-        </div>
-        <div class="info-box" style="text-align:center;">
-          <strong style="color:var(--text);font-size:1.1rem;">${teacherCount}</strong>
-          <div style="font-size:0.7rem;color:var(--muted);">Teachers</div>
-        </div>
+        <button class="btn soft" id="admRefreshBtn">↻ Yangilash</button>
+      </div>
+      <div class="grid-4">
+        <div class="stat-pill"><strong>${users.length}</strong><small>Jami</small></div>
+        <div class="stat-pill"><strong style="color:#0F6E4A;">● ${liveCount}</strong><small>Jonli</small></div>
+        <div class="stat-pill"><strong>${adminCount}</strong><small>Adminlar</small></div>
+        <div class="stat-pill"><strong>${teacherCount}</strong><small>Ustozlar</small></div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">➕ Add User / Admin</div>
+    ${!cloud ? `
+    <div class="lms-card">
+      <h3 class="card-title">➕ Foydalanuvchi / Admin qo'shish (Mahalliy)</h3>
       <div class="grid-2">
-        <div>
-          <label for="admName">Full Name</label>
-          <input id="admName" placeholder="e.g. Amina Yusupova" />
-        </div>
-        <div>
-          <label for="admEmail">Email</label>
-          <input id="admEmail" type="email" placeholder="amina@example.com" />
-        </div>
+        <div><label for="admName">Ism</label><input id="admName" placeholder="Amina Yusupova" /></div>
+        <div><label for="admEmail">Email</label><input id="admEmail" type="email" placeholder="amina@example.com" /></div>
       </div>
       <div class="grid-2" style="align-items:end;">
         <div>
-          <label for="admRole">Role</label>
-          <select id="admRole" style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:9px 11px;margin-bottom:8px;">
+          <label for="admRole">Rol</label>
+          <select id="admRole">
             <option value="student">Student</option>
             <option value="teacher">Teacher</option>
             <option value="admin">Admin</option>
           </select>
         </div>
-        <button class="btn full" id="admAddBtn" style="margin-bottom:8px;">Add Account</button>
+        <button class="btn full" id="admAddBtn" style="margin-bottom:8px;">Qo'shish</button>
       </div>
-    </div>
+    </div>` : ''}
 
-    <div class="card">
-      <div class="card-title">👥 Users & Live Status (${users.length})</div>
+    <div class="lms-card">
+      <h3 class="card-title">👥 Foydalanuvchilar (${users.length})</h3>
+      ${users.length === 0 ? `<div class="info-box">Hozircha ro'yxatdan o'tgan foydalanuvchi yo'q.</div>` : ''}
       ${users.map((u) => `
-        <div class="info-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="info-box flex-between" style="flex-wrap:wrap;gap:8px;">
           <div>
-            <strong>
-              <span style="color:${u.online ? '#2ecc71' : 'var(--muted)'};">●</span>
-              ${u.name}
-            </strong>
-            <div style="font-size:0.74rem;color:var(--muted);">
-              ${u.email} • ${u.online ? 'Live now' : 'Offline · ' + fmtTime(u.lastSeen)}
-            </div>
+            <strong><span style="color:${u.online ? '#10B981' : 'var(--muted)'};">●</span> ${u.name}</strong>
+            <div class="muted-sm">${u.email} • ${u.online ? 'Jonli' : 'Oflayn · ' + fmtTime(u.lastSeen)}</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
-            <select data-role="${u.id}" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:5px 8px;font-size:0.75rem;">
+            <select data-role="${u.id}" style="width:auto;margin:0;padding:6px 10px;font-size:0.76rem;">
               <option value="student" ${u.role === 'student' ? 'selected' : ''}>Student</option>
               <option value="teacher" ${u.role === 'teacher' ? 'selected' : ''}>Teacher</option>
               <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
             </select>
-            <button class="btn soft" data-toggle-live="${u.id}" style="padding:5px 9px;font-size:0.72rem;" title="Toggle live status">
-              ${u.online ? 'Sign Out' : 'Sign In'}
-            </button>
-            <button class="btn danger" data-del-user="${u.id}" style="padding:5px 9px;font-size:0.72rem;">Delete</button>
+            <button class="btn danger" data-del-user="${u.id}" style="padding:6px 10px;font-size:0.74rem;">O'chirish</button>
           </div>
         </div>
       `).join('')}
     </div>
 
-    <div class="card">
-      <div class="card-title">📋 Recent Activity Log (${logs.length})</div>
-      ${logs.slice(0, 15).map((l) => `
-        <div class="info-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+    <div class="lms-card">
+      <h3 class="card-title">📋 Faoliyat tarixi (${logs.length})</h3>
+      ${logs.length === 0 ? `<div class="info-box">Hozircha faoliyat qayd etilmagan.</div>` : ''}
+      ${logs.slice(0, 20).map((l) => `
+        <div class="info-box flex-between" style="gap:8px;">
           <div>
             <strong>${l.user}</strong>
-            <span style="font-size:0.72rem;color:var(--gold);margin-left:6px;text-transform:uppercase;">${l.event}</span>
-            <div style="font-size:0.75rem;color:var(--muted);">${l.details || ''}</div>
+            <span class="tag-pill" style="margin-left:6px;">${l.event}</span>
+            <div class="muted-sm">${l.details || ''}</div>
           </div>
-          <small style="font-size:0.7rem;color:var(--muted);white-space:nowrap;">${fmtTime(l.time)}</small>
+          <small class="muted-sm" style="white-space:nowrap;">${fmtTime(l.time)}</small>
         </div>
       `).join('')}
     </div>
   `;
 
-  // Add User
-  container.querySelector('#admAddBtn').onclick = () => {
-    const name = container.querySelector('#admName').value.trim();
-    const email = container.querySelector('#admEmail').value.trim();
-    const role = container.querySelector('#admRole').value;
-    if (!name || !email) {
-      showToast('Enter name and email');
-      return;
-    }
-    const list = loadAdminUsers();
-    list.unshift({
-      id: 'u-' + Date.now(),
-      name,
-      email,
-      role,
-      online: false,
-      lastSeen: new Date().toISOString(),
-    });
-    saveAdminUsers(list);
-    logActivity('Admin', 'user_add', `Added ${name} as ${role}`);
-    showToast(`Added ${name} (${role})`);
-    renderAdminPanel(container, showToast);
-  };
+  container.querySelector('#admRefreshBtn').onclick = () => renderAdminPanel(container, showToast);
 
-  // Change Role
+  const addBtn = container.querySelector('#admAddBtn');
+  if (addBtn) {
+    addBtn.onclick = () => {
+      const name = container.querySelector('#admName').value.trim();
+      const email = container.querySelector('#admEmail').value.trim();
+      const role = container.querySelector('#admRole').value;
+      if (!name || !email) {
+        showToast('Ism va email kiriting');
+        return;
+      }
+      const list = loadAdminUsers();
+      list.unshift({ id: 'u-' + Date.now(), name, email, role, online: false, lastSeen: new Date().toISOString() });
+      saveAdminUsers(list);
+      logActivity('Admin', 'user_add', `Added ${name} (${role})`);
+      showToast(`${name} qo'shildi`);
+      renderAdminPanel(container, showToast);
+    };
+  }
+
   container.querySelectorAll('[data-role]').forEach((sel) => {
-    sel.onchange = () => {
-      const list = loadAdminUsers();
-      const target = list.find((u) => u.id === sel.dataset.role);
-      if (target) {
-        const old = target.role;
-        target.role = sel.value;
-        saveAdminUsers(list);
-        logActivity('Admin', 'role_change', `${target.name}: ${old} → ${target.role}`);
-        showToast(`${target.name} is now ${target.role}`);
-        renderAdminPanel(container, showToast);
+    sel.onchange = async () => {
+      const id = sel.dataset.role;
+      const newRole = sel.value;
+      if (cloud) {
+        const ok = await updateUserRoleCloud(id, newRole);
+        if (ok) {
+          await logCloudActivity('role_change', `Changed role to ${newRole}`);
+          showToast(`Rol yangilandi: ${newRole}`);
+        } else {
+          showToast('Rolni o\'zgartirishda xatolik');
+        }
+      } else {
+        const list = loadAdminUsers();
+        const target = list.find((u) => u.id === id);
+        if (target) {
+          target.role = newRole;
+          saveAdminUsers(list);
+          logActivity('Admin', 'role_change', `${target.name} → ${newRole}`);
+          showToast(`${target.name}: ${newRole}`);
+        }
       }
+      renderAdminPanel(container, showToast);
     };
   });
 
-  // Toggle Live / Sign In / Sign Out
-  container.querySelectorAll('[data-toggle-live]').forEach((btn) => {
-    btn.onclick = () => {
-      const list = loadAdminUsers();
-      const target = list.find((u) => u.id === btn.dataset.toggleLive);
-      if (target) {
-        target.online = !target.online;
-        target.lastSeen = new Date().toISOString();
-        saveAdminUsers(list);
-        logActivity(target.name, target.online ? 'login' : 'logout', target.online ? 'Signed in (Live)' : 'Signed out');
-        showToast(`${target.name} ${target.online ? 'is live' : 'signed out'}`);
-        renderAdminPanel(container, showToast);
-      }
-    };
-  });
-
-  // Delete User
   container.querySelectorAll('[data-del-user]').forEach((btn) => {
-    btn.onclick = () => {
-      const list = loadAdminUsers();
-      const target = list.find((u) => u.id === btn.dataset.delUser);
-      const next = list.filter((u) => u.id !== btn.dataset.delUser);
-      saveAdminUsers(next);
-      if (target) logActivity('Admin', 'user_delete', `Deleted ${target.name}`);
-      showToast('User deleted');
+    btn.onclick = async () => {
+      const id = btn.dataset.delUser;
+      if (cloud) {
+        const ok = await deleteProfileCloud(id);
+        showToast(ok ? 'O\'chirildi' : 'Xatolik');
+      } else {
+        const list = loadAdminUsers().filter((u) => u.id !== id);
+        saveAdminUsers(list);
+        logActivity('Admin', 'user_delete', `Deleted user ${id}`);
+        showToast('O\'chirildi');
+      }
       renderAdminPanel(container, showToast);
     };
   });
