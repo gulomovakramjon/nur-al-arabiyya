@@ -128,6 +128,7 @@ function updateRoleNav() {
 
 // ================= ANIMATED "NUR" ALIF INTRO =================
 const alifIntro = document.getElementById('alifIntro');
+const introKirishBtn = document.getElementById('introKirishBtn');
 
 function hideIntro() {
   clearTimeout(introTimer);
@@ -136,22 +137,31 @@ function hideIntro() {
   alifIntro.classList.add('hidden');
 }
 
-function replayIntro() {
+function startIntro(isNewUser) {
   clearTimeout(introTimer);
   alifIntro.classList.remove('hidden');
+  const durationSec = isNewUser ? 3 : 4;
+  if (introKirishBtn) {
+    introKirishBtn.style.display = isNewUser ? 'inline-flex' : 'none';
+  }
   const bar = document.getElementById('introProgressBar');
   if (bar) {
     bar.style.animation = 'none';
     void bar.offsetHeight;
-    bar.style.animation = 'nurFillBar 2.6s linear forwards';
+    bar.style.animation = `nurFillBar ${durationSec}s linear forwards`;
   }
-  introTimer = setTimeout(hideIntro, 2600);
+  if (!isNewUser) {
+    introTimer = setTimeout(hideIntro, 4000);
+  }
 }
 
 document.getElementById('skipIntroBtn').onclick = hideIntro;
-document.getElementById('replayIntroBtn').onclick = replayIntro;
-if (state.onboarded) alifIntro.classList.add('hidden');
-else introTimer = setTimeout(hideIntro, 2600);
+if (introKirishBtn) introKirishBtn.onclick = hideIntro;
+document.getElementById('replayIntroBtn').onclick = () => startIntro(false);
+
+// New users: 3s animation + Kirish button after letter animates
+// Returning users (reopening/reloading): 4s animation then auto-enter
+startIntro(!state.onboarded);
 
 // ================= THEME & SCRIPT TOGGLES =================
 document.body.classList.toggle('dark', Boolean(state.darkMode));
@@ -810,6 +820,7 @@ function applyTranslations() {
   const map = {
     introBrandName: uz('Nur al-Arabiyya', 'Нур ал-Арабийя'),
     introBrandSub: uz('Muallim As-Soniy', 'Муаллим Ас-Соний'),
+    introKirishBtn: uz('Kirish →', 'Кириш →'),
     skipIntroBtn: uz("O'tkazib yuborish ⏭", 'Ўтказиб юбориш ⏭'),
     sideBrandName: uz('Nur al-Arabiyya', 'Нур ал-Арабийя'),
     sideBrandSub: uz('Muallim As-Soniy', 'Муаллим Ас-Соний'),
