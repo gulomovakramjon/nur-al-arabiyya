@@ -9,6 +9,7 @@ import { t, toScript } from './i18n.js';
 import { setSpeed, playLetter, playQuranWord, playArabic } from './audio.js';
 import { createGamesController } from './games.js';
 import { renderTeacherDashboard } from './teacher.js';
+import { renderAdminPanel, logActivity } from './admin.js';
 import {
   isSupabaseConfigured,
   signInWithEmail,
@@ -209,6 +210,7 @@ function switchView(name) {
   });
   if (name === 'progress') renderProgress();
   if (name === 'teacher') renderTeacherDashboard(document.getElementById('teacherContainer'), state, showToast);
+  if (name === 'admin') renderAdminPanel(document.getElementById('adminContainer'), showToast);
 }
 document.querySelectorAll('.nav-btn').forEach((btn) => {
   btn.onclick = () => switchView(btn.dataset.view);
@@ -410,6 +412,7 @@ const gamesCtrl = createGamesController(document.getElementById('gameContainer')
   if (streak > state.bestStreak) state.bestStreak = streak;
   saveState();
   logQuizAttempt(gameType, good, streak);
+  logActivity('Student', 'quiz', `${gameType} (${good ? 'correct' : 'wrong'})`);
 });
 
 document.querySelectorAll('[data-game]').forEach((btn) => {
