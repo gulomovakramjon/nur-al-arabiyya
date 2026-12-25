@@ -286,11 +286,7 @@ sheet.onclick = (e) => { if (e.target === sheet) sheet.classList.remove('open');
 function openLetter(id) {
   const l = LETTERS.find((x) => x.id === id);
   if (!l) return;
-  if (!state.seenLetters.includes(id)) {
-    state.seenLetters.push(id);
-    saveState();
-    renderAlphabet();
-  }
+  const isLearned = state.seenLetters.includes(id);
   const syls = (HARAKAT_SYLLABLES[l.id] || ['а', 'и', 'у']).map(sc);
   const fatha = l.id === 1 ? 'أَ' : l.ar + 'َ';
   const kasra = l.id === 1 ? 'إِ' : l.ar + 'ِ';
@@ -322,6 +318,9 @@ function openLetter(id) {
       <div class="info-box"><div class="arabic" style="font-size:1.5rem;">${l.forms[2]}</div><small>${tx('medial')}</small></div>
       <div class="info-box"><div class="arabic" style="font-size:1.5rem;">${l.forms[3]}</div><small>${tx('final')}</small></div>
     </div>
+    <button class="btn ${isLearned ? 'soft' : ''} full" id="toggleLetterLearnedBtn" style="margin-bottom:10px;">
+      ${isLearned ? tx('unmarkLearned') : tx('markLearned')}
+    </button>
     <div class="grid-2">
       <button class="btn soft" id="prevLetterBtn">${tx('prev')}</button>
       <button class="btn" id="nextLetterBtn">${tx('next')}</button>
@@ -334,6 +333,17 @@ function openLetter(id) {
   sheetBody.querySelector('#playNameBtn').onclick = (e) => playLetter(l, 'name', e.currentTarget);
   sheetBody.querySelector('#playSoundBtn').onclick = (e) => playLetter(l, 'sound', e.currentTarget);
   sheetBody.querySelectorAll('[data-h]').forEach((b) => { b.onclick = () => playArabic(b.dataset.h, b); });
+  sheetBody.querySelector('#toggleLetterLearnedBtn').onclick = () => {
+    if (state.seenLetters.includes(id)) {
+      state.seenLetters = state.seenLetters.filter((x) => x !== id);
+    } else {
+      state.seenLetters.push(id);
+      logActivity(state.userEmail || 'Student', 'lesson', `Completed letter ${l.ar} (${sc(l.name)})`);
+    }
+    saveState();
+    renderAlphabet();
+    openLetter(id);
+  };
   sheetBody.querySelector('#prevLetterBtn').onclick = () => openLetter(id > 1 ? id - 1 : 28);
   sheetBody.querySelector('#nextLetterBtn').onclick = () => openLetter(id < 28 ? id + 1 : 1);
 }
@@ -406,17 +416,38 @@ function renderRules() {
 // Render Kalimahs
 function renderKalimahs() {
   const pane = document.getElementById('pane-kalimahs');
-  pane.innerHTML = KALIMAHS.map((k, i) => `
-    <div class="card">
-      <div class="card-title">${sc(k.title)}</div>
-      <div class="arabic" style="font-size:1.7rem;color:var(--gold);margin:8px 0;">${k.ar}</div>
-      <p style="font-size:0.86rem;margin-bottom:6px;"><strong>${tx('reading')}</strong> ${sc(k.read)}</p>
-      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">${sc(k.meaning)}</p>
-      <button class="btn soft full" data-kplay="${i}">${tx('listen')}</button>
-    </div>
-  `).join('');
+  const completed = state.completedKalimahs || [];
+  pane.innerHTML = KALIMAHS.map((k, i) => {
+    const isDone = completed.includes(i);
+    return `
+      <div class="card">
+        <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>${sc(k.title)}</span>
+          ${isDone ? `<span style="font-size:0.78rem;color:var(--gold);">${tx('learned')}</span>` : ''}
+        </div>
+        <div class="arabic" style="font-size:1.7rem;color:var(--gold);margin:8px 0;">${k.ar}</div>
+        <p style="font-size:0.86rem;margin-bottom:6px;"><strong>${tx('reading')}</strong> ${sc(k.read)}</p>
+        <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">${sc(k.meaning)}</p>
+        <div class="grid-2">
+          <button class="btn soft" data-kplay="${i}">${tx('listen')}</button>
+          <button class="btn ${isDone ? 'soft' : ''}" data-kdone="${i}">
+            ${isDone ? tx('unmarkLearned') : tx('markLearned')}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
   pane.querySelectorAll('[data-kplay]').forEach((btn) => {
     btn.onclick = () => playArabic(KALIMAHS[Number(btn.dataset.kplay)].ar, btn);
+  });
+  pane.querySelectorAll('[data-kdone]').forEach((btn) => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.kdone);
+      const list = state.completedKalimahs || [];
+      state.completedKalimahs = list.includes(idx) ? list.filter((x) => x !== idx) : [...list, idx];
+      saveState();
+      renderKalimahs();
+    };
   });
 }
 
@@ -461,12 +492,26 @@ document.querySelectorAll('[data-game]').forEach((btn) => {
 
 // Progress & Stickers & Supabase Auth
 async function renderProgress() {
+  const doneLetters = state.seenLetters.length;
+  const doneRules = state.learnedRules.length;
+  const doneKalimahs = (state.completedKalimahs || []).length;
+  const totalItems = 28 + RULES.length + KALIMAHS.length;
+  const totalDone = doneLetters + doneRules + doneKalimahs;
+  const overallPct = Math.round((totalDone / totalItems) * 100);
+
   document.getElementById('progressStats').innerHTML = `
+    <div class="info-box" style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:700;">
+        <span>Umumiy natija</span>
+        <span>${totalDone}/${totalItems} (${overallPct}%)</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" style="width:${overallPct}%"></div></div>
+    </div>
     <div class="grid-2" style="margin-bottom:8px;">
-      <div class="info-box"><strong>${state.seenLetters.length}/28</strong><div style="font-size:0.75rem;color:var(--muted);">${tx('statLetters')}</div></div>
-      <div class="info-box"><strong>${state.learnedRules.length}/${RULES.length}</strong><div style="font-size:0.75rem;color:var(--muted);">${tx('statRules')}</div></div>
-      <div class="info-box"><strong>${state.totalCorrect}</strong><div style="font-size:0.75rem;color:var(--muted);">${tx('statCorrect')}</div></div>
-      <div class="info-box"><strong>${state.bestStreak}</strong><div style="font-size:0.75rem;color:var(--muted);">${tx('statStreak')}</div></div>
+      <div class="info-box"><strong>${doneLetters}/28</strong><div style="font-size:0.75rem;color:var(--muted);">${tx('statLetters')}</div></div>
+      <div class="info-box"><strong>${doneRules}/${RULES.length}</strong><div style="font-size:0.75rem;color:var(--muted);">${tx('statRules')}</div></div>
+      <div class="info-box"><strong>${doneKalimahs}/${KALIMAHS.length}</strong><div style="font-size:0.75rem;color:var(--muted);">Kalimalar</div></div>
+      <div class="info-box"><strong>${state.totalCorrect}</strong><div style="font-size:0.75rem;color:var(--muted);">${tx('statCorrect')} (🔥 ${state.bestStreak})</div></div>
     </div>
   `;
   document.getElementById('stickerGrid').innerHTML = STICKERS.map((st) => {
