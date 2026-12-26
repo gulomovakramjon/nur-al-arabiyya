@@ -1,8 +1,7 @@
-// Configure your Supabase project credentials here.
-// Leave empty to run in local offline mode (uses localStorage).
+// Connected Supabase project: gulomovakramjon's Project (ap-southeast-1)
 export const SUPABASE_CONFIG = {
-  url: '',
-  anonKey: '',
+  url: 'https://xyqemhhhfphzcenkejog.supabase.co',
+  anonKey: 'sb_publishable_wegcB9eKfyufJqz7nlZ6Fw_DuTVSAHh',
 };
 
 // Developer / Owner access control.

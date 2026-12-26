@@ -420,7 +420,7 @@ function renderLetterStudio() {
   const fatha = l.id === 1 ? 'أَ' : l.ar + 'َ';
   const kasra = l.id === 1 ? 'إِ' : l.ar + 'ِ';
   const damma = l.id === 1 ? 'أُ' : l.ar + 'ُ';
-  const sukun = l.id === 1 ? 'أْ' : 'أَ' + l.ar + 'ْ';
+  const sukun = l.id === 1 ? 'بَأْ' : 'أَ' + l.ar + 'ْ';
 
   const studio = document.getElementById('letterStudio');
   studio.innerHTML = `
