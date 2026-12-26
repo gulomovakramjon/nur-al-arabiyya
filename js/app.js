@@ -59,7 +59,14 @@ function defaultState() {
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('al_manhaj_state_v2');
-    if (raw) return { ...defaultState(), ...JSON.parse(raw), darkMode: false };
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (localStorage.getItem('nur_mobile_obsidian_v9') !== '1') {
+        parsed.darkMode = false;
+        localStorage.setItem('nur_mobile_obsidian_v9', '1');
+      }
+      return { ...defaultState(), ...parsed };
+    }
   } catch {}
   return defaultState();
 }
