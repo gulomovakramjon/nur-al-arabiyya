@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=9" />
+  <link rel="stylesheet" href="./css/styles.css?v=10" />
 </head>
 <body>
   <div class="aurora-orb orb-1" aria-hidden="true"></div>
@@ -96,7 +96,11 @@
               <button class="speed-btn active" data-speed="0.85">0.85x</button>
               <button class="speed-btn" data-speed="1">1.0x</button>
             </div>
-            <button class="pill-btn green" id="langToggleBtn">O'z</button>
+            <button class="lang-switch-pill" id="langToggleBtn" title="Til / Yozuvni tanlang">
+              <span class="lang-ico">🌐</span>
+              <span class="lang-opt active" id="langOptLat">Lotin</span>
+              <span class="lang-opt" id="langOptCyr">Кирилл</span>
+            </button>
             <button class="pill-btn" id="themeToggleBtn">🌙</button>
             <button class="pill-btn" id="cloudStatusBtn" data-nav="natijam">🗄 Mahalliy</button>
           </div>
@@ -202,6 +206,6 @@
     <button class="nav-btn" data-nav="admin" id="mobAdminBtn" style="display:none;"><span class="ico">🛡️</span><span>Admin</span></button>
   </nav>
 
-  <script type="module" src="./js/app.js?v=9"></script>
+  <script type="module" src="./js/app.js?v=10"></script>
 </body>
 </html>
