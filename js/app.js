@@ -40,9 +40,10 @@ const STICKERS = [
 ];
 
 function defaultState() {
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 1024;
   return {
     onboarded: false,
-    darkMode: false,
+    darkMode: isMobile,
     lang: 'lat',
     seenLetters: [],
     learnedRules: [],
@@ -61,9 +62,9 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('al_manhaj_state_v2');
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (localStorage.getItem('nur_mobile_obsidian_v9') !== '1') {
-        parsed.darkMode = false;
-        localStorage.setItem('nur_mobile_obsidian_v9', '1');
+      if (localStorage.getItem('nur_theme_clean_v10') !== '1') {
+        parsed.darkMode = typeof window !== 'undefined' && window.innerWidth < 1024;
+        localStorage.setItem('nur_theme_clean_v10', '1');
       }
       return { ...defaultState(), ...parsed };
     }
@@ -303,8 +304,8 @@ function renderDashboardCards() {
     {
       cardClass: 'featured',
       banner: 'bg-emerald',
-      image: './assets/hero-alifbo.png',
-      overlay: 'linear-gradient(95deg, rgba(10, 62, 43, 0.9) 0%, rgba(15, 110, 74, 0.68) 46%, rgba(15, 110, 74, 0.16) 100%)',
+      image: './assets/nav-alifbo.jpg',
+      overlay: 'linear-gradient(180deg, rgba(7, 10, 15, 0.06) 0%, rgba(7, 10, 15, 0.18) 52%, rgba(7, 10, 15, 0.72) 100%)',
       kicker: uz("ASOSIY BO'LIM • 28 HARF", 'АСОСИЙ БЎЛИМ • 28 ҲАРФ'),
       ar: 'ا ب ت ث ج ح خ',
       tag: uz('ALIFBO', 'АЛИФБО'),
@@ -316,8 +317,8 @@ function renderDashboardCards() {
     {
       cardClass: '',
       banner: 'bg-indigo',
-      image: './assets/card-ayn.png',
-      overlay: 'linear-gradient(100deg, rgba(17, 54, 68, 0.88) 0%, rgba(17, 74, 82, 0.62) 52%, rgba(17, 74, 82, 0.18) 100%)',
+      image: './assets/nav-ayn.jpg',
+      overlay: 'linear-gradient(180deg, rgba(7, 10, 15, 0.06) 0%, rgba(7, 10, 15, 0.18) 52%, rgba(7, 10, 15, 0.72) 100%)',
       ar: 'عَ عِ عُ',
       tag: uz('MAXSUS DARS', 'МАХСУС ДАРС'),
       title: uz('«Ayn» (ع) maxsus darsi', '«Айн» (ع) махсус дарси'),
@@ -329,7 +330,7 @@ function renderDashboardCards() {
       cardClass: '',
       banner: 'bg-amber',
       image: './assets/card-sukun.png',
-      overlay: 'linear-gradient(100deg, rgba(120, 62, 12, 0.88) 0%, rgba(146, 78, 16, 0.6) 52%, rgba(146, 78, 16, 0.18) 100%)',
+      overlay: 'linear-gradient(180deg, rgba(7, 10, 15, 0.06) 0%, rgba(7, 10, 15, 0.18) 52%, rgba(7, 10, 15, 0.72) 100%)',
       ar: 'يَكُنْ • مِنْ',
       tag: uz('AMALIY MASHQ', 'АМАЛИЙ МАШҚ'),
       title: uz("Sukunli so'zlar mashqi", 'Сукунли сўзлар машқи'),
@@ -341,7 +342,7 @@ function renderDashboardCards() {
       cardClass: showAllDashCards ? '' : 'wide-secondary',
       banner: 'bg-teal',
       image: './assets/card-tajvid.png',
-      overlay: 'linear-gradient(100deg, rgba(11, 74, 70, 0.9) 0%, rgba(15, 102, 95, 0.64) 50%, rgba(15, 102, 95, 0.18) 100%)',
+      overlay: 'linear-gradient(180deg, rgba(7, 10, 15, 0.06) 0%, rgba(7, 10, 15, 0.18) 52%, rgba(7, 10, 15, 0.72) 100%)',
       ar: 'شَدَّة • مَدّ',
       tag: uz('QOIDALAR', 'ҚОИДАЛАР'),
       title: uz('Tajvid qoidalari (14)', 'Тажвид қоидалари (14)'),
@@ -947,7 +948,12 @@ function applyTranslations() {
     const el = document.getElementById(id);
     if (el) el.textContent = val;
   });
-  document.getElementById('langToggleBtn').textContent = state.lang === 'lat' ? "O'z" : 'Ўз';
+  const optLat = document.getElementById('langOptLat');
+  const optCyr = document.getElementById('langOptCyr');
+  if (optLat && optCyr) {
+    optLat.classList.toggle('active', state.lang === 'lat');
+    optCyr.classList.toggle('active', state.lang === 'cyr');
+  }
   searchInput.placeholder = uz('Harf, qoida yoki kalima qidiring...', 'Ҳарф, қоида ёки калима қидиринг...');
 
   renderDashboardCards();
