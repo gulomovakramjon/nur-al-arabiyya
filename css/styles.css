@@ -1,4 +1,4 @@
-/* Nur al-Arabiyya — 3-Column Green & White LMS Stylesheet */
+/* Nur al-Arabiyya — Desktop: Crisp Green & White | Mobile (<1024px): Obsidian Glass (Spatial Dark) */
 :root {
   --bg: #f4f6fa;
   --surface: #ffffff;
@@ -10,6 +10,7 @@
   --green-light: #e6f4ee;
   --gold: #d4af37;
   --border: rgba(226, 232, 240, 0.85);
+  --border-top: rgba(255, 255, 255, 0.9);
   --red: #e11d48;
   --red-light: rgba(225, 29, 72, 0.1);
   --arabic: 'Amiri', 'Scheherazade New', serif;
@@ -17,18 +18,66 @@
 }
 
 body.dark {
-  --bg: #0b1210;
-  --surface: #121d19;
-  --soft: #172620;
-  --text: #eef4f1;
-  --muted: #92aba0;
-  --green: #10b981;
-  --green-dark: #059669;
-  --green-light: rgba(16, 185, 129, 0.14);
-  --border: #1e3029;
+  --bg: #070a0f;
+  --surface: rgba(255, 255, 255, 0.055);
+  --soft: rgba(255, 255, 255, 0.045);
+  --text: #f3f7f5;
+  --muted: #94a3b8;
+  --green: #34d399;
+  --green-dark: #10b981;
+  --green-light: rgba(52, 211, 153, 0.14);
+  --border: rgba(255, 255, 255, 0.11);
+  --border-top: rgba(255, 255, 255, 0.22);
   --red: #fb7185;
   --red-light: rgba(251, 113, 133, 0.14);
 }
+
+/* Mobile-only Obsidian Glass theme (leaves desktop Green & White untouched) */
+@media (max-width: 1023px) {
+  body:not(.force-light) {
+    --bg: #070a0f;
+    --surface: rgba(255, 255, 255, 0.055);
+    --soft: rgba(255, 255, 255, 0.045);
+    --text: #f3f7f5;
+    --muted: #94a3b8;
+    --green: #34d399;
+    --green-dark: #10b981;
+    --green-light: rgba(52, 211, 153, 0.14);
+    --border: rgba(255, 255, 255, 0.11);
+    --border-top: rgba(255, 255, 255, 0.22);
+    --red: #fb7185;
+    --red-light: rgba(251, 113, 133, 0.14);
+  }
+  body:not(.force-light) .aurora-orb { opacity: 1; }
+  body:not(.force-light) .top-header { background: rgba(7, 10, 15, 0.72); }
+  body:not(.force-light) .bottom-nav { background: rgba(15, 22, 31, 0.84); }
+  body:not(.force-light) .nav-btn.active { color: #070a0f; }
+  body:not(.force-light) .btn,
+  body:not(.force-light) .speed-btn.active,
+  body:not(.force-light) .sub-tab.active,
+  body:not(.force-light) .alpha-tile .seen-dot { color: #070a0f; }
+  body:not(.force-light) .btn.soft { color: var(--green); }
+  body:not(.force-light) .studio-hero .arabic {
+    background: linear-gradient(180deg, #ffffff 0%, #a7f3d0 55%, #34d399 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+/* Spatial Aurora Ambient Orbs (Obsidian Glass) */
+.aurora-orb {
+  position: fixed;
+  border-radius: 999px;
+  filter: blur(95px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+body.dark .aurora-orb { opacity: 1; }
+.aurora-orb.orb-1 { top: -80px; left: -60px; width: 340px; height: 340px; background: rgba(16, 185, 129, 0.2); }
+.aurora-orb.orb-2 { bottom: 60px; right: -80px; width: 380px; height: 380px; background: rgba(6, 182, 212, 0.16); }
+.lms-shell { position: relative; z-index: 1; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
@@ -217,10 +266,13 @@ body.dark .alif-intro {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--bg);
+  background: rgba(7, 10, 15, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--border);
   padding: 12px 18px;
 }
+body:not(.dark) .top-header { background: rgba(244, 247, 246, 0.82); }
 .top-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .search-wrap { position: relative; flex: 1; min-width: 190px; max-width: 420px; display: flex; align-items: center; gap: 10px; }
 .mobile-brand {
@@ -339,11 +391,14 @@ body.dark .alif-intro {
 /* Cards & Components */
 .lms-card {
   background: var(--surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border);
-  border-radius: 22px;
+  border-top-color: var(--border-top);
+  border-radius: 24px;
   padding: 20px;
   margin-bottom: 16px;
-  box-shadow: 0 2px 14px rgba(15, 23, 42, 0.03);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
 }
 .card-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 4px; }
 .card-sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 14px; }
@@ -679,23 +734,44 @@ body.dark .alif-intro {
 /* Mobile Bottom Nav */
 .bottom-nav {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  bottom: 12px;
+  left: 14px;
+  right: 14px;
   z-index: 45;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
+  background: rgba(15, 22, 31, 0.8);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--border);
+  border-top-color: var(--border-top);
+  border-radius: 999px;
   display: flex;
   justify-content: space-around;
-  padding: 8px 4px 10px;
+  padding: 8px 8px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+body:not(.dark) .bottom-nav {
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 10px 30px rgba(15, 65, 40, 0.1);
 }
 @media (min-width: 1024px) { .bottom-nav { display: none; } }
-.nav-btn { background: none; border: none; color: var(--muted); font-size: 0.68rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 8px; }
-.nav-btn .ico { font-size: 1.15rem; }
-.nav-btn.active { color: var(--green); }
+.nav-btn { background: none; border: none; color: var(--muted); font-size: 0.68rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 5px 10px; border-radius: 999px; transition: all 0.15s ease; }
+.nav-btn .ico { font-size: 1.1rem; }
+.nav-btn.active { background: var(--green); color: #070a0f; }
+body:not(.dark) .nav-btn.active { color: #ffffff; }
 
 /* Inputs & Toast */
 input, textarea, select { width: 100%; background: var(--soft); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 9px 11px; font-family: inherit; font-size: 0.85rem; margin-bottom: 8px; }
 label { display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+body.dark .studio-hero .arabic {
+  background: linear-gradient(180deg, #ffffff 0%, #a7f3d0 55%, #34d399 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+body.dark .btn { color: #070a0f; }
+body.dark .btn.soft { color: var(--green); }
+body.dark .side-item.active { color: #070a0f; }
+body.dark .speed-btn.active { color: #070a0f; }
+body.dark .sub-tab.active { color: #070a0f; }
+body.dark .alpha-tile .seen-dot { color: #070a0f; }
 .toast { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); background: #17201c; color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; z-index: 250; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
 .toast.show { opacity: 1; }
