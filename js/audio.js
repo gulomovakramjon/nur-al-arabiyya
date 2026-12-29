@@ -1,26 +1,27 @@
-// Audio engine with fixed Sukun pronunciation:
-// Always prefers verified Qur'an Word-by-Word (WBW) audio over TTS for sukun words,
-// avoiding tatweel fragment mispronunciation.
+// Audio engine with TRUE Word-by-Word (So'zma-so'z) playback for EVERY Qori reciter!
+// Uses QuranCDN QDC word-level millisecond segments for Al-Husary Muallim, Al-Minshawi,
+// and Al-Afasy, plus direct WBW MP3s and no-referrer TTS fallback for isolated harakat.
 
 const player = new Audio();
 let playbackRate = 0.85;
 let playToken = 0;
+let stopTimer = null;
 let cachedVoices = [];
+const chapterCache = new Map();
 
-// Most respected & accurately pronounced Qorilar used in Uzbekistan for Tajwid
 export const QORI_READERS = [
-  { id: 'wbw', nameLat: "Qori (So'zma-so'z)", nameCyr: 'Қори (Сўзма-сўз)', base: '' },
-  { id: 'husary', nameLat: 'Al-Husoriy (Muallim)', nameCyr: 'Ал-Ҳусорий (Муаллим)', base: 'https://everyayah.com/data/Husary_Muallim_128kbps/' },
-  { id: 'minshawy', nameLat: 'Al-Minshaviy', nameCyr: 'Ал-Миншавий', base: 'https://everyayah.com/data/Minshawy_Murattal_128kbps/' },
-  { id: 'alafasy', nameLat: 'Al-Afasiy', nameCyr: 'Ал-Афасий', base: 'https://everyayah.com/data/Alafasy_128kbps/' },
+  { id: 'husary', qdcId: 12, nameLat: "Al-Husoriy (So'zma-so'z)", nameCyr: 'Ал-Ҳусорий (Сўзма-сўз)', base: 'https://everyayah.com/data/Husary_Muallim_128kbps/' },
+  { id: 'minshawy', qdcId: 9, nameLat: "Al-Minshaviy (So'zma-so'z)", nameCyr: 'Ал-Миншавий (Сўзма-сўз)', base: 'https://everyayah.com/data/Minshawy_Murattal_128kbps/' },
+  { id: 'alafasy', qdcId: 7, nameLat: "Al-Afasiy (So'zma-so'z)", nameCyr: 'Ал-Афасий (Сўзма-сўз)', base: 'https://everyayah.com/data/Alafasy_128kbps/' },
+  { id: 'wbw', qdcId: null, nameLat: "Qori Standart (So'zma-so'z)", nameCyr: 'Қори Стандарт (Сўзма-сўз)', base: '' },
 ];
 
-let activeQori = (typeof localStorage !== 'undefined' && localStorage.getItem('nur_qori_v1')) || 'wbw';
+let activeQori = (typeof localStorage !== 'undefined' && localStorage.getItem('nur_qori_v2')) || 'husary';
 
 export function setQori(id) {
   if (QORI_READERS.some((q) => q.id === id)) {
     activeQori = id;
-    try { localStorage.setItem('nur_qori_v1', id); } catch {}
+    try { localStorage.setItem('nur_qori_v2', id); } catch {}
   }
 }
 
@@ -56,9 +57,7 @@ function gttsUrls(text) {
 
 export function setSpeed(rate) {
   playbackRate = rate;
-  try {
-    player.playbackRate = rate;
-  } catch {}
+  try { player.playbackRate = rate; } catch {}
 }
 
 export function getSpeed() {
@@ -72,6 +71,16 @@ function markPlaying(el) {
 
 function clearPlaying() {
   document.querySelectorAll('.playing').forEach((n) => n.classList.remove('playing'));
+}
+
+function resetPlayer() {
+  clearTimeout(stopTimer);
+  stopTimer = null;
+  player.pause();
+  player.onended = null;
+  player.onerror = null;
+  player.ontimeupdate = null;
+  player.onloadedmetadata = null;
 }
 
 function speakTTS(text, token, onDone) {
@@ -89,21 +98,11 @@ function speakTTS(text, token, onDone) {
     if (ar) u.voice = ar;
     u.lang = 'ar-SA';
     u.rate = playbackRate;
-    u.onend = () => {
-      if (token !== playToken) return;
-      clearPlaying();
-      if (onDone) onDone();
-    };
-    u.onerror = () => {
-      if (token !== playToken) return;
-      clearPlaying();
-      if (onDone) onDone();
-    };
+    u.onend = () => { if (token === playToken) { clearPlaying(); if (onDone) onDone(); } };
+    u.onerror = () => { if (token === playToken) { clearPlaying(); if (onDone) onDone(); } };
     window.speechSynthesis.speak(u);
   } catch {
-    if (token !== playToken) return;
-    clearPlaying();
-    if (onDone) onDone();
+    if (token === playToken) { clearPlaying(); if (onDone) onDone(); }
   }
 }
 
@@ -118,30 +117,115 @@ export function playUrlChain(urls, fallbackArabic, el, onDone) {
       return;
     }
     const url = urls[i++];
-    player.pause();
-    player.onended = null;
-    player.onerror = null;
+    resetPlayer();
     player.src = url;
     player.load();
     player.playbackRate = playbackRate;
-    player.onended = () => {
-      if (token !== playToken) return;
-      clearPlaying();
-      if (onDone) onDone();
-    };
-    player.onerror = () => {
-      if (token !== playToken) return;
-      tryNext();
-    };
+    player.onended = () => { if (token === playToken) { clearPlaying(); if (onDone) onDone(); } };
+    player.onerror = () => { if (token === playToken) tryNext(); };
     const p = player.play();
-    if (p && p.catch) {
-      p.catch(() => {
-        if (token !== playToken) return;
-        tryNext();
-      });
-    }
+    if (p && p.catch) p.catch(() => { if (token === playToken) tryNext(); });
   }
   tryNext();
+}
+
+async function getChapterSegments(qdcId, chapter) {
+  const key = `${qdcId}:${chapter}`;
+  if (chapterCache.has(key)) return chapterCache.get(key);
+  const res = await fetch(`https://api.qurancdn.com/api/qdc/audio/reciters/${qdcId}/audio_files?chapter=${chapter}&segments=true`);
+  if (!res.ok) throw new Error('QDC fetch failed');
+  const json = await res.json();
+  const af = json?.audio_files?.[0];
+  if (!af || !af.audio_url) throw new Error('No audio file');
+  chapterCache.set(key, af);
+  return af;
+}
+
+function playAudioSegment(audioUrl, startMs, endMs, token, onFallback) {
+  resetPlayer();
+  const startSec = Math.max(0, startMs / 1000);
+  const endSec = Math.max(startSec + 0.15, (endMs + 45) / 1000);
+
+  const begin = () => {
+    if (token !== playToken) return;
+    try {
+      player.currentTime = startSec;
+      player.playbackRate = playbackRate;
+    } catch {}
+    player.ontimeupdate = () => {
+      if (token !== playToken) return;
+      if (player.currentTime >= endSec) {
+        resetPlayer();
+        clearPlaying();
+      }
+    };
+    const p = player.play();
+    if (p && p.catch) p.catch(() => { if (token === playToken) onFallback(); });
+    const maxMs = Math.ceil(((endSec - startSec) / Math.max(0.5, playbackRate)) * 1000) + 450;
+    stopTimer = setTimeout(() => {
+      if (token === playToken) { resetPlayer(); clearPlaying(); }
+    }, maxMs);
+  };
+
+  player.onerror = () => { if (token === playToken) onFallback(); };
+  if (player.src === audioUrl && player.readyState >= 1) {
+    begin();
+  } else {
+    player.src = audioUrl;
+    player.onloadedmetadata = begin;
+    player.load();
+  }
+}
+
+// Plays ANY Qur'an word word-by-word (so'zma-so'z) using the currently selected Qori!
+export async function playQuranWord(wbwFile, arabicWord, el) {
+  const reader = QORI_READERS.find((q) => q.id === activeQori);
+  const fallback = () => {
+    const urls = [];
+    if (wbwFile) urls.push(`https://audio.qurancdn.com/wbw/${wbwFile}`);
+    urls.push(...gttsUrls(arabicWord));
+    playUrlChain(urls, arabicWord, el);
+  };
+
+  if (!wbwFile || !reader || !reader.qdcId) {
+    fallback();
+    return;
+  }
+
+  const m = String(wbwFile).match(/^(\d{3})_(\d{3})_(\d{3})\.mp3$/);
+  if (!m) {
+    fallback();
+    return;
+  }
+
+  const chapter = Number(m[1]);
+  const ayah = Number(m[2]);
+  const wordPos = Number(m[3]);
+  const verseKey = `${chapter}:${ayah}`;
+  const token = ++playToken;
+  markPlaying(el);
+
+  try {
+    const af = await getChapterSegments(reader.qdcId, chapter);
+    if (token !== playToken) return;
+    const vt = (af.verse_timings || []).find((v) => v.verse_key === verseKey);
+    const seg = vt && (vt.segments || []).find((s) => Array.isArray(s) && Number(s[0]) === wordPos && s.length >= 3);
+    if (!seg) {
+      fallback();
+      return;
+    }
+    playAudioSegment(af.audio_url, Number(seg[1]), Number(seg[2]), token, fallback);
+  } catch {
+    if (token === playToken) fallback();
+  }
+}
+
+export function playRuleExample(wbwFile, arabicWord, el) {
+  return playQuranWord(wbwFile, arabicWord, el);
+}
+
+export function playQoriSample(el) {
+  return playQuranWord('001_001_001.mp3', 'بِسْمِ', el);
 }
 
 export function playLetter(letter, kind, el) {
@@ -150,37 +234,6 @@ export function playLetter(letter, kind, el) {
   const tts = gttsUrls(letter.speak || letter.ar);
   const chain = kind === 'sound' ? [snd, iso, ...tts] : [iso, snd, ...tts];
   playUrlChain(chain, letter.speak || letter.ar, el);
-}
-
-// Primary fix for sukun words: use real Qari WBW recording from quran.com CDN
-export function playQuranWord(wbwFile, arabicWord, el) {
-  const urls = [];
-  if (wbwFile) urls.push(`https://audio.qurancdn.com/wbw/${wbwFile}`);
-  urls.push(...gttsUrls(arabicWord));
-  playUrlChain(urls, arabicWord, el);
-}
-
-// Plays either exact word-by-word Qori OR the selected master Qori's ayah recording
-// (Al-Husoriy Muallim / Al-Minshaviy / Al-Afasiy) from EveryAyah CDN
-export function playRuleExample(wbwFile, arabicWord, el) {
-  const urls = [];
-  const reader = QORI_READERS.find((q) => q.id === activeQori);
-  if (wbwFile && reader && reader.base) {
-    const m = String(wbwFile).match(/^(\d{3})_(\d{3})_/);
-    if (m) urls.push(`${reader.base}${m[1]}${m[2]}.mp3`);
-  }
-  if (wbwFile) urls.push(`https://audio.qurancdn.com/wbw/${wbwFile}`);
-  urls.push(...gttsUrls(arabicWord));
-  playUrlChain(urls, arabicWord, el);
-}
-
-export function playQoriSample(el) {
-  const reader = QORI_READERS.find((q) => q.id === activeQori);
-  if (reader && reader.base) {
-    playUrlChain([`${reader.base}001001.mp3`, 'https://audio.qurancdn.com/wbw/001_001_001.mp3'], 'بِسْمِ اللَّهِ', el);
-  } else {
-    playUrlChain(['https://audio.qurancdn.com/wbw/001_001_001.mp3'], 'بِسْمِ', el);
-  }
 }
 
 export function playArabic(arabicText, el) {

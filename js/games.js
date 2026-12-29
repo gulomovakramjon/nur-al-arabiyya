@@ -7,9 +7,9 @@ import {
   HARAKAT_KEYS,
   getHarakatDisplay,
   getHarakatRead,
-} from './data.js?v=13';
-import { toScript } from './i18n.js?v=13';
-import { playQuranWord, playRuleExample, playArabic, playLetter, chime } from './audio.js?v=13';
+} from './data.js?v=15';
+import { toScript } from './i18n.js?v=15';
+import { playQuranWord, playRuleExample, playArabic, playLetter, chime } from './audio.js?v=15';
 
 function shuffle(arr) {
   const a = [...arr];

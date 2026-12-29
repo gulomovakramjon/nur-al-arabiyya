@@ -5,13 +5,13 @@ import {
   KALIMAHS,
   QURAN_AYN_WORDS,
   HARAKAT_SYLLABLES,
-} from './data.js?v=14';
-import { t, toScript } from './i18n.js?v=14';
-import { setSpeed, playLetter, playQuranWord, playRuleExample, playQoriSample, playArabic, QORI_READERS, setQori, getQori } from './audio.js?v=14';
-import { createGamesController } from './games.js?v=14';
-import { renderTeacherDashboard } from './teacher.js?v=14';
-import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=14';
-import { DEVELOPER_EMAIL } from './config.js?v=14';
+} from './data.js?v=15';
+import { t, toScript } from './i18n.js?v=15';
+import { setSpeed, playLetter, playQuranWord, playRuleExample, playQoriSample, playArabic, QORI_READERS, setQori, getQori } from './audio.js?v=15';
+import { createGamesController } from './games.js?v=15';
+import { renderTeacherDashboard } from './teacher.js?v=15';
+import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=15';
+import { DEVELOPER_EMAIL } from './config.js?v=15';
 import {
   isSupabaseConfigured,
   getRuntimeConfig,
@@ -25,7 +25,7 @@ import {
   syncProgressToCloud,
   fetchProgressFromCloud,
   logQuizAttempt,
-} from './supabase.js?v=14';
+} from './supabase.js?v=15';
 
 const STORAGE_KEY = 'nur_al_arabiyya_state_v4';
 const STICKERS = [
