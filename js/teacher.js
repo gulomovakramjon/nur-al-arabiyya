@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, fetchTeacherStudents } from './supabase.js?v=14';
+import { isSupabaseConfigured, fetchTeacherStudents, fetchAllSimpleAccounts, resetSimplePasswordCloud } from './supabase.js?v=19';
 
 const HW_KEY = 'al_manhaj_homeworks_v1';
 
@@ -18,7 +18,21 @@ function saveHomeworks(list) {
 
 export async function renderTeacherDashboard(container, localState, showToast) {
   const cloud = isSupabaseConfigured();
-  const students = cloud ? await fetchTeacherStudents() : null;
+  const simpleStudents = cloud ? await fetchAllSimpleAccounts() : null;
+  const authStudents = cloud ? await fetchTeacherStudents() : null;
+  const students = [
+    ...((simpleStudents || []).filter((s) => s.role === 'student').map((s) => ({
+      ...s,
+      isSimple: true,
+      student_progress: {
+        seen_letters: s.seen_letters || [],
+        learned_rules: s.learned_rules || [],
+        completed_kalimahs: s.completed_kalimahs || [],
+        total_correct: s.total_correct || 0,
+      },
+    }))),
+    ...(authStudents || []),
+  ];
   const homeworks = loadHomeworks();
 
   // Hidden unique IDs & duplicate disambiguators (visible ONLY to Teacher & Admin)

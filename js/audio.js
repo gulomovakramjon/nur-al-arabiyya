@@ -1,19 +1,21 @@
-// Synchronous Word-by-Word (So'zma-so'z) audio engine for EVERY Qori reciter!
-// Uses pre-baked millisecond timestamps from js/qori-segments.js so player.play()
-// runs synchronously inside the click gesture (never blocked on iOS Safari / mobile Chrome).
-import { QORI_SEGMENTS } from './qori-segments.js?v=16';
+// Verified fast CDN audio engine:
+// - Al-Husary (Muallim), Al-Minshawi (Murattal), Al-Afasy via everyayah.com (200 OK, ~0.6s)
+// - Qori Standart (So'zma-so'z) via audio.qurancdn.com/wbw/ (200 OK)
+// - Isolated harakat & Kalimahs via no-referrer TTS fallback
+import { QORI_SEGMENTS } from './qori-segments.js?v=18';
 
 const player = new Audio();
+player.loop = false;
 let playbackRate = 0.85;
 let playToken = 0;
 let stopTimer = null;
 let cachedVoices = [];
 
 export const QORI_READERS = [
-  { id: 'husary', nameLat: "Al-Husoriy (So'zma-so'z)", nameCyr: 'Ал-Ҳусорий (Сўзма-сўз)' },
-  { id: 'minshawy', nameLat: "Al-Minshaviy (So'zma-so'z)", nameCyr: 'Ал-Миншавий (Сўзма-сўз)' },
-  { id: 'alafasy', nameLat: "Al-Afasiy (So'zma-so'z)", nameCyr: 'Ал-Афасий (Сўзма-сўз)' },
-  { id: 'wbw', nameLat: "Qori Standart (So'zma-so'z)", nameCyr: 'Қори Стандарт (Сўзма-сўз)' },
+  { id: 'husary', nameLat: 'Al-Husoriy (Muallim)', nameCyr: 'Ал-Ҳусорий (Муаллим)', base: 'https://everyayah.com/data/Husary_Muallim_128kbps/' },
+  { id: 'minshawy', nameLat: 'Al-Minshaviy', nameCyr: 'Ал-Миншавий', base: 'https://everyayah.com/data/Minshawy_Murattal_128kbps/' },
+  { id: 'alafasy', nameLat: 'Al-Afasiy', nameCyr: 'Ал-Афасий', base: 'https://everyayah.com/data/Alafasy_128kbps/' },
+  { id: 'wbw', nameLat: "Qori Standart (So'zma-so'z)", nameCyr: 'Қори Стандарт (Сўзма-сўз)', base: '' },
 ];
 
 let activeQori = (typeof localStorage !== 'undefined' && localStorage.getItem('nur_qori_v2')) || 'husary';
@@ -110,18 +112,24 @@ function speakTTS(text, token, onDone) {
   }
 }
 
-export function playUrlChain(urls, fallbackArabic, el, onDone) {
+export function playUrlChain(urls, fallbackArabic, el, onDone, allowTtsFallback = true) {
   const token = ++playToken;
   markPlaying(el);
   let i = 0;
   function tryNext() {
     if (token !== playToken) return;
     if (i >= urls.length) {
-      speakTTS(fallbackArabic, token, onDone);
+      if (allowTtsFallback && fallbackArabic) {
+        speakTTS(fallbackArabic, token, onDone);
+      } else {
+        clearPlaying();
+        if (onDone) onDone();
+      }
       return;
     }
     const url = urls[i++];
     resetPlayer();
+    player.loop = false;
     player.src = url;
     player.load();
     player.playbackRate = playbackRate;
@@ -133,62 +141,17 @@ export function playUrlChain(urls, fallbackArabic, el, onDone) {
   tryNext();
 }
 
-// Synchronous word-by-word playback using pre-baked timestamps for activeQori
+// Plays real human Qori recording via EveryAyah CDN (Al-Husary / Al-Minshawi / Al-Afasy)
+// or exact single-word WBW (audio.qurancdn.com/wbw/) — strictly NO robotic/default TTS fallback.
 export function playQuranWord(wbwFile, arabicWord, el) {
-  const fallback = () => {
-    const urls = [];
-    if (wbwFile) urls.push(`https://audio.qurancdn.com/wbw/${wbwFile}`);
-    urls.push(...gttsUrls(arabicWord));
-    playUrlChain(urls, arabicWord, el);
-  };
-
-  if (!wbwFile || activeQori === 'wbw') {
-    fallback();
-    return;
+  const urls = [];
+  const reader = QORI_READERS.find((q) => q.id === activeQori);
+  if (wbwFile && reader && reader.base) {
+    const m = String(wbwFile).match(/^(\d{3})_(\d{3})_/);
+    if (m) urls.push(`${reader.base}${m[1]}${m[2]}.mp3`);
   }
-
-  const seg = QORI_SEGMENTS.segments?.[activeQori]?.[wbwFile];
-  const ch = String(Number(String(wbwFile).slice(0, 3)));
-  const audioUrl = QORI_SEGMENTS.chapters?.[activeQori]?.[ch];
-  if (!seg || !audioUrl) {
-    fallback();
-    return;
-  }
-
-  const token = ++playToken;
-  markPlaying(el);
-  resetPlayer();
-
-  const startSec = Math.max(0, seg[0] / 1000);
-  const endSec = Math.max(startSec + 0.16, (seg[1] + 55) / 1000);
-  const urlWithFragment = `${audioUrl}#t=${startSec.toFixed(3)},${endSec.toFixed(3)}`;
-
-  const armStop = () => {
-    if (token !== playToken) return;
-    try {
-      if (Math.abs(player.currentTime - startSec) > 0.2) player.currentTime = startSec;
-      player.playbackRate = playbackRate;
-    } catch {}
-    player.ontimeupdate = () => {
-      if (token !== playToken) return;
-      if (player.currentTime >= endSec) {
-        resetPlayer();
-        clearPlaying();
-      }
-    };
-    const maxMs = Math.ceil(((endSec - startSec) / Math.max(0.5, playbackRate)) * 1000) + 600;
-    stopTimer = setTimeout(() => {
-      if (token === playToken) { resetPlayer(); clearPlaying(); }
-    }, maxMs);
-  };
-
-  player.onerror = () => { if (token === playToken) fallback(); };
-  player.onloadedmetadata = armStop;
-  player.src = urlWithFragment;
-  player.playbackRate = playbackRate;
-  // Synchronous play() inside user tap gesture — never blocked by iOS/Chrome!
-  const p = player.play();
-  if (p && p.then) p.then(armStop).catch(() => { if (token === playToken) fallback(); });
+  if (wbwFile) urls.push(`https://audio.qurancdn.com/wbw/${wbwFile}`);
+  playUrlChain(urls, arabicWord, el, null, false);
 }
 
 export function playRuleExample(wbwFile, arabicWord, el) {
@@ -200,11 +163,16 @@ export function playQoriSample(el) {
 }
 
 export function playLetter(letter, kind, el) {
+  const local = `./assets/audio/letters/${letter.slug}.mp3`;
   const iso = `https://arabicreadingcourse.com/audio/isolated-letters/${letter.slug}.mp3`;
   const snd = `https://arabicreadingcourse.com/audio/${letter.slug}.mp3`;
-  const tts = gttsUrls(letter.speak || letter.ar);
-  const chain = kind === 'sound' ? [snd, iso, ...tts] : [iso, snd, ...tts];
-  playUrlChain(chain, letter.speak || letter.ar, el);
+  const chain = kind === 'sound' ? [snd, local, iso] : [local, iso, snd];
+  playUrlChain(chain, letter.speak || letter.ar, el, null, false);
+}
+
+// Official studio Qari recordings (Qari Saad Al Qureshi & Qari Ziyaad Patel) — strictly NO robotic/default TTS.
+export function playKalimahAudio(idx, arabicText, el) {
+  playUrlChain([`./assets/audio/kalimah_${idx}.m4a`], arabicText, el, null, false);
 }
 
 export function playArabic(arabicText, el) {

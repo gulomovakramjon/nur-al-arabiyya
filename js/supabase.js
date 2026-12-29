@@ -104,6 +104,64 @@ export async function signInWithEmail(email, password) {
   return res;
 }
 
+export async function registerSimpleAccount(firstName, lastName, password) {
+  const sb = await getSupabase();
+  if (!sb) return { error: 'Supabase ulanmagan' };
+  const { data, error } = await sb.rpc('register_simple_account', {
+    p_first_name: firstName,
+    p_last_name: lastName,
+    p_password: password,
+  });
+  if (error) return { error: error.message };
+  if (data?.error) return { error: data.error };
+  return { account: data };
+}
+
+export async function loginSimpleAccount(firstName, lastName, password) {
+  const sb = await getSupabase();
+  if (!sb) return { error: 'Supabase ulanmagan' };
+  const { data, error } = await sb.rpc('login_simple_account', {
+    p_first_name: firstName,
+    p_last_name: lastName,
+    p_password: password,
+  });
+  if (error) return { error: error.message };
+  if (data?.error) return { error: data.error };
+  return { account: data };
+}
+
+export async function syncSimpleAccountProgress(accountId, state) {
+  const sb = await getSupabase();
+  if (!sb || !accountId) return false;
+  const { error } = await sb.rpc('sync_simple_progress', {
+    p_account_id: accountId,
+    p_seen_letters: state.seenLetters || [],
+    p_learned_rules: state.learnedRules || [],
+    p_completed_kalimahs: state.completedKalimahs || [],
+    p_unlocked_stickers: state.stickers || [],
+    p_total_correct: state.totalCorrect || 0,
+    p_best_streak: state.bestStreak || 0,
+  });
+  return !error;
+}
+
+export async function fetchAllSimpleAccounts() {
+  const sb = await getSupabase();
+  if (!sb) return null;
+  const { data, error } = await sb.rpc('list_simple_accounts');
+  return error ? null : data;
+}
+
+export async function resetSimplePasswordCloud(userCode, newPassword) {
+  const sb = await getSupabase();
+  if (!sb) return false;
+  const { data, error } = await sb.rpc('admin_reset_simple_password', {
+    p_user_code: userCode,
+    p_new_password: newPassword,
+  });
+  return !error && Boolean(data);
+}
+
 export async function signUpWithEmail(email, password, firstName, lastName) {
   const sb = await getSupabase();
   if (!sb) return { error: { message: 'Supabase ulanmagan (mahalliy rejim)' } };

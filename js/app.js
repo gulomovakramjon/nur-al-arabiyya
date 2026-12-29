@@ -5,17 +5,20 @@ import {
   KALIMAHS,
   QURAN_AYN_WORDS,
   HARAKAT_SYLLABLES,
-} from './data.js?v=16';
-import { t, toScript } from './i18n.js?v=16';
-import { setSpeed, playLetter, playQuranWord, playRuleExample, playQoriSample, playArabic, getLetterQuranExample, QORI_READERS, setQori, getQori } from './audio.js?v=16';
-import { createGamesController } from './games.js?v=16';
-import { renderTeacherDashboard } from './teacher.js?v=16';
-import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=16';
-import { DEVELOPER_EMAIL } from './config.js?v=16';
+} from './data.js?v=19';
+import { t, toScript } from './i18n.js?v=19';
+import { setSpeed, playLetter, playQuranWord, playRuleExample, playQoriSample, playKalimahAudio, playArabic, getLetterQuranExample, QORI_READERS, setQori, getQori } from './audio.js?v=20';
+import { createGamesController } from './games.js?v=20';
+import { renderTeacherDashboard } from './teacher.js?v=19';
+import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=19';
+import { DEVELOPER_EMAIL } from './config.js?v=19';
 import {
   isSupabaseConfigured,
   getRuntimeConfig,
   saveRuntimeConfig,
+  registerSimpleAccount,
+  loginSimpleAccount,
+  syncSimpleAccountProgress,
   signInWithEmail,
   signUpWithEmail,
   signOut,
@@ -25,7 +28,7 @@ import {
   syncProgressToCloud,
   fetchProgressFromCloud,
   logQuizAttempt,
-} from './supabase.js?v=16';
+} from './supabase.js?v=19';
 
 const STORAGE_KEY = 'nur_al_arabiyya_state_v4';
 const STICKERS = [
@@ -104,6 +107,7 @@ function saveState() {
     }
   });
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (state.simpleAccount?.id) syncSimpleAccountProgress(state.simpleAccount.id, state);
   syncProgressToCloud(state);
   renderRightStats();
   renderDashboardCards();
@@ -231,7 +235,7 @@ function switchView(name) {
     b.classList.toggle('active', b.dataset.nav === name);
   });
 
-  if (name === 'natijam') renderProgress();
+  if (name === 'natijam' || name === 'account') renderProgress();
   if (name === 'teacher') renderTeacherDashboard(document.getElementById('teacherContainer'), state, showToast);
   if (name === 'admin') renderAdminPanel(document.getElementById('adminContainer'), showToast);
 }
@@ -426,13 +430,31 @@ function renderAlphabet() {
       const l = LETTERS.find((x) => x.id === selectedLetterId);
       if (l) playLetter(l, 'name', tile);
       renderAlphabet();
+      if (window.innerWidth < 1024) openLetterModal();
     };
   });
 
   renderLetterStudio();
 }
 
+const letterModal = document.getElementById('letterModal');
+const letterModalBody = document.getElementById('letterModalBody');
+if (letterModal) {
+  letterModal.onclick = (e) => { if (e.target === letterModal) letterModal.classList.remove('open'); };
+}
+
+function openLetterModal() {
+  if (!letterModal || !letterModalBody) return;
+  renderLetterStudioInto(letterModalBody, true);
+  letterModal.classList.add('open');
+}
+
 function renderLetterStudio() {
+  renderLetterStudioInto(document.getElementById('letterStudio'), false);
+}
+
+function renderLetterStudioInto(studio, isModal) {
+  if (!studio) return;
   const l = LETTERS.find((x) => x.id === selectedLetterId) || LETTERS[0];
   const isLearned = state.seenLetters.includes(l.id);
   const syls = (HARAKAT_SYLLABLES[l.id] || ['а', 'и', 'у']).map(sc);
@@ -442,8 +464,8 @@ function renderLetterStudio() {
   const sukun = l.id === 1 ? 'بَأْ' : 'أَ' + l.ar + 'ْ';
 
   const qEx = getLetterQuranExample(l.id);
-  const studio = document.getElementById('letterStudio');
   studio.innerHTML = `
+    ${isModal ? `<div class="flex-between" style="margin-bottom:10px;"><strong style="font-size:1.1rem;">${sc(l.name)} (${l.ar}) · #${l.id}</strong><button class="btn soft" id="closeLetterModalBtn" style="padding:6px 12px;min-height:34px;">✕ ${tx('close')}</button></div>` : ''}
     <div class="studio-layout">
       <div class="studio-left">
         <div class="studio-hero" id="studioHeroPlay">
@@ -461,10 +483,7 @@ function renderLetterStudio() {
       </div>
 
       <div class="studio-right">
-        <div class="flex-between" style="margin-bottom:8px;">
-          <h2 style="font-size:1.25rem;font-weight:800;">${sc(l.name)} (${l.ar})</h2>
-          <span class="tag-pill">#${l.id}</span>
-        </div>
+        ${!isModal ? `<div class="flex-between" style="margin-bottom:8px;"><h2 style="font-size:1.25rem;font-weight:800;">${sc(l.name)} (${l.ar})</h2><span class="tag-pill">#${l.id}</span></div>` : ''}
         <div class="info-box"><strong>${tx('makhraj')}</strong> ${sc(l.makhraj || '')}</div>
         ${l.tip ? `<div class="info-box"><strong>${tx('tip')}</strong> ${sc(l.tip)}</div>` : ''}
 
@@ -492,6 +511,8 @@ function renderLetterStudio() {
     </div>
   `;
 
+  const closeBtn = studio.querySelector('#closeLetterModalBtn');
+  if (closeBtn && letterModal) closeBtn.onclick = () => letterModal.classList.remove('open');
   studio.querySelector('#studioHeroPlay').onclick = (e) => playLetter(l, 'name', e.currentTarget);
   studio.querySelector('#stNameBtn').onclick = (e) => playLetter(l, 'name', e.currentTarget);
   studio.querySelector('#stSoundBtn').onclick = (e) => playLetter(l, 'sound', e.currentTarget);
@@ -506,9 +527,10 @@ function renderLetterStudio() {
     }
     saveState();
     renderAlphabet();
+    if (isModal) openLetterModal();
   };
-  studio.querySelector('#stPrevBtn').onclick = () => { selectedLetterId = l.id > 1 ? l.id - 1 : 28; renderAlphabet(); };
-  studio.querySelector('#stNextBtn').onclick = () => { selectedLetterId = l.id < 28 ? l.id + 1 : 1; renderAlphabet(); };
+  studio.querySelector('#stPrevBtn').onclick = () => { selectedLetterId = l.id > 1 ? l.id - 1 : 28; renderAlphabet(); if (isModal) openLetterModal(); };
+  studio.querySelector('#stNextBtn').onclick = () => { selectedLetterId = l.id < 28 ? l.id + 1 : 1; renderAlphabet(); if (isModal) openLetterModal(); };
 }
 
 // ================= RULES, KALIMAHS & AYN =================
@@ -634,7 +656,12 @@ function renderKalimahs() {
       </div>
     `;
   }).join('');
-  pane.querySelectorAll('[data-kplay]').forEach((btn) => { btn.onclick = () => playArabic(KALIMAHS[Number(btn.dataset.kplay)].ar, btn); });
+  pane.querySelectorAll('[data-kplay]').forEach((btn) => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.kplay);
+      playKalimahAudio(idx, KALIMAHS[idx].ar, btn);
+    };
+  });
   pane.querySelectorAll('[data-kdone]').forEach((btn) => {
     btn.onclick = () => {
       const idx = Number(btn.dataset.kdone);
@@ -843,6 +870,39 @@ async function renderProgress() {
     return;
   }
 
+  if (state.simpleAccount?.id) {
+    const acc = state.simpleAccount;
+    cloudRole = acc.role || 'student';
+    updateRoleNav();
+    cloudBtn.textContent = `👤 ${acc.first_name}`;
+    authBox.innerHTML = `
+      <div class="info-box flex-between">
+        <div>
+          <strong style="font-size:1.05rem;">${acc.full_name}</strong>
+          <div class="muted-sm">${uz('Hisobingiz faol va natijalaringiz saqlanmoqda', 'Ҳисобингиз фаол ва натижаларингиз сақланмоқда')}</div>
+        </div>
+        <span class="tag-pill">✓ ${uz('Faol', 'Фаол')}</span>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button class="btn soft" id="syncSimpleBtn">☁️ ${uz('Saqlash', 'Сақлаш')}</button>
+        <button class="btn danger" id="logoutSimpleBtn">${uz('Chiqish', 'Чиқиш')}</button>
+      </div>
+    `;
+    authBox.querySelector('#syncSimpleBtn').onclick = async () => {
+      const ok = await syncSimpleAccountProgress(acc.id, state);
+      showToast(ok ? uz('Saqlandi!', 'Сақланди!') : uz('Xatolik', 'Хатолик'));
+    };
+    authBox.querySelector('#logoutSimpleBtn').onclick = () => {
+      state.simpleAccount = null;
+      cloudRole = null;
+      saveState();
+      updateRoleNav();
+      showToast(uz('Hisobdan chiqdingiz', 'Ҳисобдан чиқдингиз'));
+      renderProgress();
+    };
+    return;
+  }
+
   const user = await getCurrentUser();
   if (user) {
     const profile = await getCurrentProfile();
@@ -850,7 +910,7 @@ async function renderProgress() {
     state.userEmail = user.email;
     updateRoleNav();
     startPresenceHeartbeat();
-    cloudBtn.textContent = `☁️ ${tx('cloudStatus')}`;
+    cloudBtn.textContent = `👤 ${profile?.first_name || tx('cloudStatus')}`;
     authBox.innerHTML = `
       <div class="info-box flex-between">
         <div><strong>${profile?.full_name || user.email}</strong><div class="muted-sm">${user.email} • Rol: ${cloudRole}</div></div>
@@ -873,30 +933,64 @@ async function renderProgress() {
       renderProgress();
     };
   } else {
-    cloudBtn.textContent = `☁️ ${tx('loginStatus')}`;
+    cloudBtn.textContent = `👤 ${tx('loginStatus')}`;
     authBox.innerHTML = `
-      <div class="info-box">
-        <div class="grid-2">
-          <div>
-            <label>${uz('Ism', 'Исм')}</label>
-            <input id="authFirstName" placeholder="${uz('Masalan: Ali', 'Масалан: Али')}" />
-          </div>
-          <div>
-            <label>${uz('Familiya', 'Фамилия')}</label>
-            <input id="authLastName" placeholder="${uz('Masalan: Valiyev', 'Масалан: Валиев')}" />
-          </div>
+      <div class="info-box" style="padding:18px;">
+        <p class="muted-sm" style="margin-bottom:12px;font-size:0.86rem;">
+          ${uz("Email kerak emas! Faqat ism, familiya va oddiy parol kiriting (kamida 4 ta belgi).", 'Email керак эмас! Фақат исм, фамилия ва оддий парол киритинг (камида 4 та белги).')}
+        </p>
+        <label style="font-size:0.86rem;">${uz('Ismingiz', 'Исмингиз')}</label>
+        <input id="simpleFirst" placeholder="${uz('Masalan: Fotima', 'Масалан: Фотима')}" style="font-size:1rem;padding:12px;" />
+        <label style="font-size:0.86rem;">${uz('Familiyangiz', 'Фамилиянгиз')}</label>
+        <input id="simpleLast" placeholder="${uz('Masalan: Karimova', 'Масалан: Каримова')}" style="font-size:1rem;padding:12px;" />
+        <label style="font-size:0.86rem;">${uz('Parol (eslab qolish oson, kamida 4 belgi)', 'Парол (эслаб қолиш осон, камида 4 белги)')}</label>
+        <input id="simplePass" type="password" placeholder="••••" style="font-size:1rem;padding:12px;" />
+        <div class="grid-2" style="margin-top:10px;">
+          <button class="btn" id="simpleLoginBtn">${uz('Kirish', 'Кириш')}</button>
+          <button class="btn soft" id="simpleRegBtn">${uz("Ro'yxatdan o'tish", 'Рўйхатдан ўтиш')}</button>
         </div>
-        <label>Email</label>
-        <input id="authEmail" type="email" placeholder="talaba@example.com" />
-        <label>${uz('Parol', 'Парол')}</label>
-        <input id="authPass" type="password" placeholder="••••••" />
-        <div class="grid-2">
-          <button class="btn" id="loginBtn">${uz('Kirish', 'Кириш')}</button>
-          <button class="btn soft" id="signupBtn">${uz("Ro'yxatdan o'tish", 'Рўйхатдан ўтиш')}</button>
-        </div>
+        <p class="muted-sm" style="margin-top:12px;text-align:center;">
+          ${uz("Parolingizni unutdingizmi? Ustozingizga murojaat qiling — darhol tiklab beradi.", 'Паролингизни унутдингизми? Устозингизга мурожаат қилинг — дарҳол тиклаб беради.')}
+        </p>
       </div>
-      <button class="btn danger full" id="disconnectSbBtn" style="margin-top:6px;">Supabase ulanishini uzish</button>
+      <details style="margin-top:10px;">
+        <summary class="muted-sm" style="cursor:pointer;font-weight:700;">🛡️ ${uz('Ustoz / Admin kirishi (Email bilan)', 'Устоз / Админ кириши (Email билан)')}</summary>
+        <div class="info-box" style="margin-top:8px;">
+          <label>Email</label>
+          <input id="authEmail" type="email" placeholder="ustoz@example.com" />
+          <label>${uz('Parol', 'Парол')}</label>
+          <input id="authPass" type="password" placeholder="••••••" />
+          <button class="btn soft full" id="loginBtn">${uz('Ustoz / Admin kirishi', 'Устоз / Админ кириши')}</button>
+        </div>
+      </details>
     `;
+    authBox.querySelector('#simpleRegBtn').onclick = async () => {
+      const fn = authBox.querySelector('#simpleFirst').value.trim();
+      const ln = authBox.querySelector('#simpleLast').value.trim();
+      const pw = authBox.querySelector('#simplePass').value;
+      const res = await registerSimpleAccount(fn, ln, pw);
+      if (res.error) { showToast(res.error); return; }
+      state.simpleAccount = res.account;
+      saveState();
+      showToast(uz(`Xush kelibsiz, ${res.account.first_name}!`, `Хуш келибсиз, ${res.account.first_name}!`));
+      renderProgress();
+    };
+    authBox.querySelector('#simpleLoginBtn').onclick = async () => {
+      const fn = authBox.querySelector('#simpleFirst').value.trim();
+      const ln = authBox.querySelector('#simpleLast').value.trim();
+      const pw = authBox.querySelector('#simplePass').value;
+      const res = await loginSimpleAccount(fn, ln, pw);
+      if (res.error) { showToast(res.error); return; }
+      state.simpleAccount = res.account;
+      if (Array.isArray(res.account.seen_letters)) state.seenLetters = res.account.seen_letters;
+      if (Array.isArray(res.account.learned_rules)) state.learnedRules = res.account.learned_rules;
+      if (Array.isArray(res.account.completed_kalimahs)) state.completedKalimahs = res.account.completed_kalimahs;
+      if (typeof res.account.total_correct === 'number') state.totalCorrect = res.account.total_correct;
+      if (typeof res.account.best_streak === 'number') state.bestStreak = res.account.best_streak;
+      saveState();
+      showToast(uz(`Xush kelibsiz, ${res.account.first_name}!`, `Хуш келибсиз, ${res.account.first_name}!`));
+      renderProgress();
+    };
     authBox.querySelector('#loginBtn').onclick = async () => {
       const res = await signInWithEmail(
         authBox.querySelector('#authEmail').value.trim(),
@@ -909,25 +1003,6 @@ async function renderProgress() {
         showToast('Xush kelibsiz!');
         renderProgress();
       }
-    };
-    authBox.querySelector('#signupBtn').onclick = async () => {
-      const fn = authBox.querySelector('#authFirstName').value.trim();
-      const ln = authBox.querySelector('#authLastName').value.trim();
-      const em = authBox.querySelector('#authEmail').value.trim();
-      const pw = authBox.querySelector('#authPass').value;
-      if (!fn || !ln) {
-        showToast(uz('Ism va familiyangizni kiriting', 'Исм ва фамилиянгизни киритинг'));
-        return;
-      }
-      const res = await signUpWithEmail(em, pw, fn, ln);
-      showToast(res.error ? res.error.message : uz("Ro'yxatdan o'tildi!", 'Рўйхатдан ўтилди!'));
-      if (!res.error) renderProgress();
-    };
-    authBox.querySelector('#disconnectSbBtn').onclick = () => {
-      saveRuntimeConfig('', '');
-      cloudRole = null;
-      updateRoleNav();
-      renderProgress();
     };
   }
 }
@@ -947,14 +1022,16 @@ function applyTranslations() {
     sNavRules: tx('navRules'),
     sNavGames: tx('navGames'),
     sNavProg: tx('navProg'),
+    sNavAccount: uz('Kirish / Hisob', 'Кириш / Ҳисоб'),
     sNavTeacher: tx('navTeacher'),
     sReplayLabel: uz('Kirish animatsiyasi', 'Кириш анимацияси'),
     sResetLabel: uz('Natijalarni tozalash', 'Натижаларни тозалаш'),
     mNavHome: uz('Bosh', 'Бош'),
     mNavAlpha: tx('navAlpha'),
-    mNavRules: tx('navRules'),
-    mNavGames: tx('navGames'),
-    mNavProg: tx('navProg'),
+    mNavRules: uz('Qoida', 'Қоида'),
+    mNavGames: uz('Mashq', 'Машқ'),
+    mNavProg: uz('Natija', 'Натижа'),
+    mNavAccount: uz('Kirish', 'Кириш'),
     dashHeading: uz("O'rganishni davom ettirish", 'Ўрганишни давом эттириш'),
     alphaTitle: tx('alphaTitle'),
     alphaSub: tx('alphaSub'),
@@ -990,7 +1067,7 @@ function applyTranslations() {
   renderAyn();
   renderRightStats();
   gamesCtrl.render();
-  if (document.getElementById('view-natijam').classList.contains('active')) renderProgress();
+  renderProgress();
 }
 
 // Boot

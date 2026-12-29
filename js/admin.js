@@ -1,11 +1,13 @@
 import {
   isSupabaseConfigured,
   fetchAllProfilesCloud,
+  fetchAllSimpleAccounts,
+  resetSimplePasswordCloud,
   updateUserRoleCloud,
   deleteProfileCloud,
   fetchActivityLogsCloud,
   logCloudActivity,
-} from './supabase.js?v=14';
+} from './supabase.js?v=19';
 
 const USERS_KEY = 'nur_admin_users_v1';
 const LOGS_KEY = 'nur_admin_logs_v1';
@@ -74,18 +76,36 @@ export async function renderAdminPanel(container, showToast) {
 
   if (cloud) {
     const remoteUsers = await fetchAllProfilesCloud();
+    const simpleUsers = await fetchAllSimpleAccounts();
     const remoteLogs = await fetchActivityLogsCloud();
-    if (remoteUsers) {
+    if (remoteUsers || simpleUsers) {
       modeLabel = 'Supabase Cloud (Jonli)';
-      users = remoteUsers.map((p, idx) => ({
-        id: p.id,
-        code: p.user_code || `NUR-${1001 + idx}`,
-        name: p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim() || p.email || 'User',
-        email: p.email || '—',
-        role: p.role || 'student',
-        online: isRecentlyOnline(p),
-        lastSeen: p.last_seen_at,
-      }));
+      const combined = [];
+      (simpleUsers || []).forEach((p, idx) => {
+        combined.push({
+          id: p.id,
+          code: p.user_code || `NUR-${1001 + idx}`,
+          name: p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim() || 'Talaba',
+          email: 'Email siz (Oddiy kirish)',
+          role: p.role || 'student',
+          online: isRecentlyOnline(p),
+          lastSeen: p.last_seen_at,
+          isSimple: true,
+        });
+      });
+      (remoteUsers || []).forEach((p, idx) => {
+        combined.push({
+          id: p.id,
+          code: p.user_code || `NUR-${2001 + idx}`,
+          name: p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim() || p.email || 'User',
+          email: p.email || '—',
+          role: p.role || 'student',
+          online: isRecentlyOnline(p),
+          lastSeen: p.last_seen_at,
+          isSimple: false,
+        });
+      });
+      users = combined;
     }
     if (remoteLogs) {
       logs = remoteLogs.map((l) => ({
@@ -187,7 +207,8 @@ export async function renderAdminPanel(container, showToast) {
               <option value="teacher" ${u.role === 'teacher' ? 'selected' : ''}>Teacher</option>
               <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
             </select>
-            <button class="btn danger" data-del-user="${u.id}" style="padding:6px 10px;font-size:0.74rem;">O'chirish</button>
+            ${u.isSimple ? `<button class="btn soft" data-reset-pw="${u.code}" style="padding:6px 10px;font-size:0.74rem;min-height:32px;">🔑 Parol</button>` : ''}
+            <button class="btn danger" data-del-user="${u.id}" style="padding:6px 10px;font-size:0.74rem;min-height:32px;">O'chirish</button>
           </div>
         </div>
       `).join('')}
@@ -264,6 +285,16 @@ export async function renderAdminPanel(container, showToast) {
         }
       }
       renderAdminPanel(container, showToast);
+    };
+  });
+
+  container.querySelectorAll('[data-reset-pw]').forEach((btn) => {
+    btn.onclick = async () => {
+      const code = btn.dataset.resetPw;
+      const newPw = window.prompt(`${code} uchun yangi parol (kamida 4 belgi):`);
+      if (!newPw || newPw.length < 4) { showToast('Kamida 4 belgi kiriting'); return; }
+      const ok = await resetSimplePasswordCloud(code, newPw);
+      showToast(ok ? `${code} paroli yangilandi!` : 'Xatolik');
     };
   });
 
