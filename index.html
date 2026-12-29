@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=16" />
+  <link rel="stylesheet" href="./css/styles.css?v=19" />
 </head>
 <body>
   <div class="aurora-orb orb-1" aria-hidden="true"></div>
@@ -65,8 +65,9 @@
           <button class="side-item active" data-nav="dashboard">🏠 <span id="sNavHome">Bosh sahifa</span></button>
           <button class="side-item" data-nav="alifbo">ا ب <span id="sNavAlpha">Alifbo</span></button>
           <button class="side-item" data-nav="qoidalar">📖 <span id="sNavRules">Qoidalar</span></button>
-          <button class="side-item" data-nav="oyinlar">🎯 <span id="sNavGames">O'yinlar</span></button>
+          <button class="side-item" data-nav="oyinlar">✍️ <span id="sNavGames">Mashqlar</span></button>
           <button class="side-item" data-nav="natijam">⭐ <span id="sNavProg">Natijam</span></button>
+          <button class="side-item" data-nav="account">👤 <span id="sNavAccount">Kirish / Hisob</span></button>
           <button class="side-item" data-nav="teacher" id="sideTeacherBtn" style="display:none;">👩‍🏫 <span id="sNavTeacher">Ustoz</span></button>
           <button class="side-item" data-nav="admin" id="sideAdminBtn" style="display:none;">🛡️ <span>Admin</span></button>
         </nav>
@@ -97,9 +98,9 @@
               <button class="speed-btn" data-speed="1">1.0x</button>
             </div>
             <select class="pill-btn green" id="qoriSelect" title="Qori tanlash" style="width:auto;margin:0;padding:6px 10px;max-width:195px;">
-              <option value="husary">🎧 Al-Husoriy (So'zma-so'z)</option>
-              <option value="minshawy">🎧 Al-Minshaviy (So'zma-so'z)</option>
-              <option value="alafasy">🎧 Al-Afasiy (So'zma-so'z)</option>
+              <option value="husary">🎧 Al-Husoriy (Muallim)</option>
+              <option value="minshawy">🎧 Al-Minshaviy</option>
+              <option value="alafasy">🎧 Al-Afasiy</option>
               <option value="wbw">🎧 Qori Standart (So'zma-so'z)</option>
             </select>
             <button class="lang-switch-pill" id="langToggleBtn" title="Til / Yozuvni tanlang">
@@ -108,7 +109,7 @@
               <span class="lang-opt" id="langOptCyr">Кирилл</span>
             </button>
             <button class="pill-btn" id="themeToggleBtn">🌙</button>
-            <button class="pill-btn" id="cloudStatusBtn" data-nav="natijam">🗄 Mahalliy</button>
+            <button class="btn" id="cloudStatusBtn" data-nav="account" style="padding:7px 14px;min-height:36px;border-radius:999px;font-size:0.78rem;">👤 Kirish</button>
           </div>
         </div>
       </header>
@@ -171,7 +172,7 @@
           </div>
         </section>
 
-        <!-- VIEW 5: NATIJAM & SUPABASE ACCOUNT -->
+        <!-- VIEW 5: NATIJAM -->
         <section id="view-natijam" class="view">
           <div class="lms-card">
             <h1 class="card-title" id="progTitle">Mening natijam va Stikerlar</h1>
@@ -182,9 +183,13 @@
             <p class="card-sub" id="stickersSub">Har bir bo'limni tugatganda yangi stiker ochiladi.</p>
             <div class="sticker-grid" id="stickerGrid"></div>
           </div>
+        </section>
+
+        <!-- VIEW 5B: DEDICATED SIGN IN / ACCOUNT SECTION -->
+        <section id="view-account" class="view">
           <div class="lms-card">
-            <h2 class="card-title" id="syncTitle">Hisob va Supabase ulanishi</h2>
-            <p class="card-sub" id="authBoxDesc">Supabase loyihangizni ulang — natijalar, jonli holat va faoliyat tarixi sinxronlanadi.</p>
+            <h1 class="card-title" id="syncTitle">👤 Kirish va Ro'yxatdan o'tish</h1>
+            <p class="card-sub" id="authBoxDesc">Hisobingizga kiring — barcha natijalaringiz, stikerlar va darslaringiz bulutda saqlanadi.</p>
             <div id="authFormContainer"></div>
           </div>
         </section>
@@ -201,17 +206,26 @@
     <aside class="sidebar-right" id="rightStatSidebar"></aside>
   </div>
 
+  <!-- Mobile Letter Detail Popup Modal -->
+  <div class="letter-modal-backdrop" id="letterModal">
+    <div class="letter-modal-sheet">
+      <div class="letter-modal-handle"></div>
+      <div id="letterModalBody"></div>
+    </div>
+  </div>
+
   <!-- Mobile Bottom Navigation -->
   <nav class="bottom-nav" id="bottomNav">
     <button class="nav-btn active" data-nav="dashboard"><span class="ico">🏠</span><span id="mNavHome">Bosh</span></button>
     <button class="nav-btn" data-nav="alifbo"><span class="ico">ا ب</span><span id="mNavAlpha">Alifbo</span></button>
-    <button class="nav-btn" data-nav="qoidalar"><span class="ico">📖</span><span id="mNavRules">Qoidalar</span></button>
-    <button class="nav-btn" data-nav="oyinlar"><span class="ico">🎯</span><span id="mNavGames">O'yinlar</span></button>
-    <button class="nav-btn" data-nav="natijam"><span class="ico">⭐</span><span id="mNavProg">Natijam</span></button>
+    <button class="nav-btn" data-nav="qoidalar"><span class="ico">📖</span><span id="mNavRules">Qoida</span></button>
+    <button class="nav-btn" data-nav="oyinlar"><span class="ico">✍️</span><span id="mNavGames">Mashq</span></button>
+    <button class="nav-btn" data-nav="natijam"><span class="ico">⭐</span><span id="mNavProg">Natija</span></button>
+    <button class="nav-btn" data-nav="account"><span class="ico">👤</span><span id="mNavAccount">Kirish</span></button>
     <button class="nav-btn" data-nav="teacher" id="mobTeacherBtn" style="display:none;"><span class="ico">👩‍🏫</span><span>Ustoz</span></button>
     <button class="nav-btn" data-nav="admin" id="mobAdminBtn" style="display:none;"><span class="ico">🛡️</span><span>Admin</span></button>
   </nav>
 
-  <script type="module" src="./js/app.js?v=16"></script>
+  <script type="module" src="./js/app.js?v=20"></script>
 </body>
 </html>
