@@ -1,19 +1,19 @@
-// Audio engine with TRUE Word-by-Word (So'zma-so'z) playback for EVERY Qori reciter!
-// Uses QuranCDN QDC word-level millisecond segments for Al-Husary Muallim, Al-Minshawi,
-// and Al-Afasy, plus direct WBW MP3s and no-referrer TTS fallback for isolated harakat.
+// Synchronous Word-by-Word (So'zma-so'z) audio engine for EVERY Qori reciter!
+// Uses pre-baked millisecond timestamps from js/qori-segments.js so player.play()
+// runs synchronously inside the click gesture (never blocked on iOS Safari / mobile Chrome).
+import { QORI_SEGMENTS } from './qori-segments.js?v=16';
 
 const player = new Audio();
 let playbackRate = 0.85;
 let playToken = 0;
 let stopTimer = null;
 let cachedVoices = [];
-const chapterCache = new Map();
 
 export const QORI_READERS = [
-  { id: 'husary', qdcId: 12, nameLat: "Al-Husoriy (So'zma-so'z)", nameCyr: 'Ал-Ҳусорий (Сўзма-сўз)', base: 'https://everyayah.com/data/Husary_Muallim_128kbps/' },
-  { id: 'minshawy', qdcId: 9, nameLat: "Al-Minshaviy (So'zma-so'z)", nameCyr: 'Ал-Миншавий (Сўзма-сўз)', base: 'https://everyayah.com/data/Minshawy_Murattal_128kbps/' },
-  { id: 'alafasy', qdcId: 7, nameLat: "Al-Afasiy (So'zma-so'z)", nameCyr: 'Ал-Афасий (Сўзма-сўз)', base: 'https://everyayah.com/data/Alafasy_128kbps/' },
-  { id: 'wbw', qdcId: null, nameLat: "Qori Standart (So'zma-so'z)", nameCyr: 'Қори Стандарт (Сўзма-сўз)', base: '' },
+  { id: 'husary', nameLat: "Al-Husoriy (So'zma-so'z)", nameCyr: 'Ал-Ҳусорий (Сўзма-сўз)' },
+  { id: 'minshawy', nameLat: "Al-Minshaviy (So'zma-so'z)", nameCyr: 'Ал-Миншавий (Сўзма-сўз)' },
+  { id: 'alafasy', nameLat: "Al-Afasiy (So'zma-so'z)", nameCyr: 'Ал-Афасий (Сўзма-сўз)' },
+  { id: 'wbw', nameLat: "Qori Standart (So'zma-so'z)", nameCyr: 'Қори Стандарт (Сўзма-сўз)' },
 ];
 
 let activeQori = (typeof localStorage !== 'undefined' && localStorage.getItem('nur_qori_v2')) || 'husary';
@@ -27,6 +27,10 @@ export function setQori(id) {
 
 export function getQori() {
   return activeQori;
+}
+
+export function getLetterQuranExample(letterId) {
+  return QORI_SEGMENTS.letterExamples?.[String(letterId)] || null;
 }
 
 function refreshVoices() {
@@ -129,27 +133,40 @@ export function playUrlChain(urls, fallbackArabic, el, onDone) {
   tryNext();
 }
 
-async function getChapterSegments(qdcId, chapter) {
-  const key = `${qdcId}:${chapter}`;
-  if (chapterCache.has(key)) return chapterCache.get(key);
-  const res = await fetch(`https://api.qurancdn.com/api/qdc/audio/reciters/${qdcId}/audio_files?chapter=${chapter}&segments=true`);
-  if (!res.ok) throw new Error('QDC fetch failed');
-  const json = await res.json();
-  const af = json?.audio_files?.[0];
-  if (!af || !af.audio_url) throw new Error('No audio file');
-  chapterCache.set(key, af);
-  return af;
-}
+// Synchronous word-by-word playback using pre-baked timestamps for activeQori
+export function playQuranWord(wbwFile, arabicWord, el) {
+  const fallback = () => {
+    const urls = [];
+    if (wbwFile) urls.push(`https://audio.qurancdn.com/wbw/${wbwFile}`);
+    urls.push(...gttsUrls(arabicWord));
+    playUrlChain(urls, arabicWord, el);
+  };
 
-function playAudioSegment(audioUrl, startMs, endMs, token, onFallback) {
+  if (!wbwFile || activeQori === 'wbw') {
+    fallback();
+    return;
+  }
+
+  const seg = QORI_SEGMENTS.segments?.[activeQori]?.[wbwFile];
+  const ch = String(Number(String(wbwFile).slice(0, 3)));
+  const audioUrl = QORI_SEGMENTS.chapters?.[activeQori]?.[ch];
+  if (!seg || !audioUrl) {
+    fallback();
+    return;
+  }
+
+  const token = ++playToken;
+  markPlaying(el);
   resetPlayer();
-  const startSec = Math.max(0, startMs / 1000);
-  const endSec = Math.max(startSec + 0.15, (endMs + 45) / 1000);
 
-  const begin = () => {
+  const startSec = Math.max(0, seg[0] / 1000);
+  const endSec = Math.max(startSec + 0.16, (seg[1] + 55) / 1000);
+  const urlWithFragment = `${audioUrl}#t=${startSec.toFixed(3)},${endSec.toFixed(3)}`;
+
+  const armStop = () => {
     if (token !== playToken) return;
     try {
-      player.currentTime = startSec;
+      if (Math.abs(player.currentTime - startSec) > 0.2) player.currentTime = startSec;
       player.playbackRate = playbackRate;
     } catch {}
     player.ontimeupdate = () => {
@@ -159,65 +176,19 @@ function playAudioSegment(audioUrl, startMs, endMs, token, onFallback) {
         clearPlaying();
       }
     };
-    const p = player.play();
-    if (p && p.catch) p.catch(() => { if (token === playToken) onFallback(); });
-    const maxMs = Math.ceil(((endSec - startSec) / Math.max(0.5, playbackRate)) * 1000) + 450;
+    const maxMs = Math.ceil(((endSec - startSec) / Math.max(0.5, playbackRate)) * 1000) + 600;
     stopTimer = setTimeout(() => {
       if (token === playToken) { resetPlayer(); clearPlaying(); }
     }, maxMs);
   };
 
-  player.onerror = () => { if (token === playToken) onFallback(); };
-  if (player.src === audioUrl && player.readyState >= 1) {
-    begin();
-  } else {
-    player.src = audioUrl;
-    player.onloadedmetadata = begin;
-    player.load();
-  }
-}
-
-// Plays ANY Qur'an word word-by-word (so'zma-so'z) using the currently selected Qori!
-export async function playQuranWord(wbwFile, arabicWord, el) {
-  const reader = QORI_READERS.find((q) => q.id === activeQori);
-  const fallback = () => {
-    const urls = [];
-    if (wbwFile) urls.push(`https://audio.qurancdn.com/wbw/${wbwFile}`);
-    urls.push(...gttsUrls(arabicWord));
-    playUrlChain(urls, arabicWord, el);
-  };
-
-  if (!wbwFile || !reader || !reader.qdcId) {
-    fallback();
-    return;
-  }
-
-  const m = String(wbwFile).match(/^(\d{3})_(\d{3})_(\d{3})\.mp3$/);
-  if (!m) {
-    fallback();
-    return;
-  }
-
-  const chapter = Number(m[1]);
-  const ayah = Number(m[2]);
-  const wordPos = Number(m[3]);
-  const verseKey = `${chapter}:${ayah}`;
-  const token = ++playToken;
-  markPlaying(el);
-
-  try {
-    const af = await getChapterSegments(reader.qdcId, chapter);
-    if (token !== playToken) return;
-    const vt = (af.verse_timings || []).find((v) => v.verse_key === verseKey);
-    const seg = vt && (vt.segments || []).find((s) => Array.isArray(s) && Number(s[0]) === wordPos && s.length >= 3);
-    if (!seg) {
-      fallback();
-      return;
-    }
-    playAudioSegment(af.audio_url, Number(seg[1]), Number(seg[2]), token, fallback);
-  } catch {
-    if (token === playToken) fallback();
-  }
+  player.onerror = () => { if (token === playToken) fallback(); };
+  player.onloadedmetadata = armStop;
+  player.src = urlWithFragment;
+  player.playbackRate = playbackRate;
+  // Synchronous play() inside user tap gesture — never blocked by iOS/Chrome!
+  const p = player.play();
+  if (p && p.then) p.then(armStop).catch(() => { if (token === playToken) fallback(); });
 }
 
 export function playRuleExample(wbwFile, arabicWord, el) {

@@ -5,13 +5,13 @@ import {
   KALIMAHS,
   QURAN_AYN_WORDS,
   HARAKAT_SYLLABLES,
-} from './data.js?v=15';
-import { t, toScript } from './i18n.js?v=15';
-import { setSpeed, playLetter, playQuranWord, playRuleExample, playQoriSample, playArabic, QORI_READERS, setQori, getQori } from './audio.js?v=15';
-import { createGamesController } from './games.js?v=15';
-import { renderTeacherDashboard } from './teacher.js?v=15';
-import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=15';
-import { DEVELOPER_EMAIL } from './config.js?v=15';
+} from './data.js?v=16';
+import { t, toScript } from './i18n.js?v=16';
+import { setSpeed, playLetter, playQuranWord, playRuleExample, playQoriSample, playArabic, getLetterQuranExample, QORI_READERS, setQori, getQori } from './audio.js?v=16';
+import { createGamesController } from './games.js?v=16';
+import { renderTeacherDashboard } from './teacher.js?v=16';
+import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=16';
+import { DEVELOPER_EMAIL } from './config.js?v=16';
 import {
   isSupabaseConfigured,
   getRuntimeConfig,
@@ -25,7 +25,7 @@ import {
   syncProgressToCloud,
   fetchProgressFromCloud,
   logQuizAttempt,
-} from './supabase.js?v=15';
+} from './supabase.js?v=16';
 
 const STORAGE_KEY = 'nur_al_arabiyya_state_v4';
 const STICKERS = [
@@ -441,6 +441,7 @@ function renderLetterStudio() {
   const damma = l.id === 1 ? 'أُ' : l.ar + 'ُ';
   const sukun = l.id === 1 ? 'بَأْ' : 'أَ' + l.ar + 'ْ';
 
+  const qEx = getLetterQuranExample(l.id);
   const studio = document.getElementById('letterStudio');
   studio.innerHTML = `
     <div class="studio-layout">
@@ -453,6 +454,7 @@ function renderLetterStudio() {
           <button class="btn" id="stNameBtn">${tx('btnName')}</button>
           <button class="btn soft" id="stSoundBtn">${tx('btnSound')}</button>
         </div>
+        ${qEx ? `<button class="btn soft full" id="stQoriExBtn" style="margin-top:8px;">🎧 ${uz('Qori misoli:', 'Қори мисоли:')} <span class="arabic" style="font-size:1.25rem;margin-left:4px;">${qEx.ar}</span></button>` : ''}
         <button class="btn ${isLearned ? '' : 'soft'} full" id="stLearnedBtn" style="margin-top:10px;">
           ${isLearned ? tx('unmarkLearned') : tx('markLearned')}
         </button>
@@ -493,6 +495,8 @@ function renderLetterStudio() {
   studio.querySelector('#studioHeroPlay').onclick = (e) => playLetter(l, 'name', e.currentTarget);
   studio.querySelector('#stNameBtn').onclick = (e) => playLetter(l, 'name', e.currentTarget);
   studio.querySelector('#stSoundBtn').onclick = (e) => playLetter(l, 'sound', e.currentTarget);
+  const qoriExBtn = studio.querySelector('#stQoriExBtn');
+  if (qoriExBtn && qEx) qoriExBtn.onclick = () => playQuranWord(qEx.wbw, qEx.ar, qoriExBtn);
   studio.querySelectorAll('[data-h]').forEach((b) => { b.onclick = () => playArabic(b.dataset.h, b); });
   studio.querySelector('#stLearnedBtn').onclick = () => {
     if (state.seenLetters.includes(l.id)) state.seenLetters = state.seenLetters.filter((x) => x !== l.id);
