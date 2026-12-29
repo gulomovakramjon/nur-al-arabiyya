@@ -34,25 +34,33 @@ body.dark {
 
 /* Mobile layout polish (theme colors controlled strictly by body.dark vs light :root) */
 @media (max-width: 1023px) {
-  /* Clean, non-sticky mobile header so scrolling feels open and uncluttered */
+  /* Slim, distraction-free mobile header */
   .top-header {
     position: static;
     background: transparent !important;
     backdrop-filter: none;
     border-bottom: none;
-    padding: 14px 16px 4px;
+    padding: 8px 12px 2px;
   }
-  .top-header-inner { gap: 10px; }
+  .top-header-inner { gap: 6px; }
   .search-wrap { order: 2; max-width: none; min-width: 100%; }
-  .search-input { padding: 12px 16px 12px 40px; font-size: 0.92rem; border-radius: 16px; }
-  .search-icon { left: 14px !important; }
+  .search-input { padding: 8px 12px 8px 34px; font-size: 0.84rem; border-radius: 12px; }
+  .search-icon { left: 11px !important; font-size: 0.8rem; }
   .mobile-brand { display: none; }
-  .utility-pills { order: 1; width: 100%; justify-content: space-between; }
-  .speed-group { padding: 3px; border-radius: 14px; }
-  .speed-btn { padding: 7px 11px; font-size: 0.78rem; }
-  .pill-btn { padding: 8px 13px; font-size: 0.8rem; min-height: 38px; }
-  /* Age-inclusive larger touch targets & spacing on mobile */
-  .workspace { padding: 12px 16px 28px; }
+  .utility-pills { order: 1; width: 100%; justify-content: space-between; gap: 5px; }
+  .speed-group { padding: 2px; border-radius: 999px; }
+  .speed-btn { padding: 4px 7px; font-size: 0.7rem; }
+  .pill-btn { padding: 5px 9px; font-size: 0.72rem; min-height: 30px; }
+  .lang-switch-pill { padding: 2px 4px 2px 7px; font-size: 0.72rem; }
+  .lang-switch-pill .lang-opt { padding: 3px 7px; }
+  /* Hide inline letter studio below fold on mobile since popup modal opens immediately */
+  #letterStudio { display: none; }
+  /* Compact floating bottom dock on mobile */
+  .bottom-nav { bottom: 8px; left: 8px; right: 8px; padding: 5px 4px; }
+  .nav-btn { font-size: 0.62rem; padding: 4px 5px; gap: 1px; }
+  .nav-btn .ico { font-size: 1rem; }
+  /* Age-inclusive clear touch targets in main workspace */
+  .workspace { padding: 10px 14px 24px; }
   .lms-card { padding: 18px; border-radius: 24px; }
   .card-title { font-size: 1.18rem; }
   .card-sub { font-size: 0.9rem; line-height: 1.5; }
@@ -799,5 +807,40 @@ body.dark .side-item.active { color: #070a0f; }
 body.dark .speed-btn.active { color: #070a0f; }
 body.dark .sub-tab.active { color: #070a0f; }
 body.dark .alpha-tile .seen-dot { color: #070a0f; }
+/* Mobile Letter Detail Popup Modal */
+.letter-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  background: rgba(5, 10, 15, 0.72);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.letter-modal-backdrop.open { display: flex; }
+.letter-modal-sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--text);
+  border-top: 1px solid var(--border-top);
+  border-radius: 26px 26px 0 0;
+  padding: 12px 16px 26px;
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.4);
+  animation: modalSlideUp 0.22s ease;
+}
+.letter-modal-handle {
+  width: 42px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--muted);
+  opacity: 0.4;
+  margin: 0 auto 12px;
+}
+@keyframes modalSlideUp { from { transform: translateY(28px); opacity: 0.5; } to { transform: translateY(0); opacity: 1; } }
+
 .toast { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); background: #17201c; color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; z-index: 250; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
 .toast.show { opacity: 1; }
