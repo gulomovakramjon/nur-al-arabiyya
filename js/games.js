@@ -8,6 +8,7 @@ import {
   getHarakatDisplay,
   getHarakatRead,
 } from './data.js';
+import { toScript } from './i18n.js';
 import { playQuranWord, playArabic, playLetter, chime } from './audio.js';
 
 function shuffle(arr) {
@@ -19,9 +20,12 @@ function shuffle(arr) {
   return a;
 }
 
-export function createGamesController(container, onResult) {
+export function createGamesController(container, onResult, getLang = () => 'lat') {
   let activeGame = 'sukun';
   let streak = 0;
+
+  const uz = (lat, cyr) => (getLang() === 'lat' ? lat : cyr);
+  const sc = (str) => toScript(str, getLang());
 
   function render() {
     if (activeGame === 'sukun') renderSukun();
@@ -43,23 +47,23 @@ export function createGamesController(container, onResult) {
     container.innerHTML = `
       <div class="info-box" style="text-align:center;">
         <div style="font-size:0.8rem;color:var(--muted);margin-bottom:6px;">
-          ✅ Haqiqiy Qori audiosi — sukun to'g'ri talaffuz qilinadi
+          ✅ ${uz("Haqiqiy Qori audiosi — sukun to'g'ri talaffuz qilinadi", 'Ҳақиқий Қори аудиоси — сукун тўғри талаффуз қилинади')}
         </div>
-        <button class="btn full" id="gPlaySukun">🔊 So'zni tinglash</button>
+        <button class="btn full" id="gPlaySukun">🔊 ${uz("So'zni tinglash", 'Сўзни тинглаш')}</button>
         <div style="margin-top:8px;font-size:0.82rem;color:var(--muted);">
-          Bo'g'inlar: <span class="arabic" style="font-size:1.2rem;color:var(--green);">${target.parts.join(' • ')}</span>
+          ${uz("Bo'g'inlar:", 'Бўғинлар:')} <span class="arabic" style="font-size:1.2rem;color:var(--green);">${target.parts.join(' • ')}</span>
         </div>
       </div>
       <div class="grid-2" id="gChoices">
         ${choices.map((c, i) => `
           <button class="choice-btn" data-idx="${i}">
             <div class="arabic" style="font-size:1.8rem;">${c.ar}</div>
-            <div style="font-size:0.75rem;color:var(--muted);">${c.read}</div>
+            <div style="font-size:0.75rem;color:var(--muted);">${sc(c.read)}</div>
           </button>
         `).join('')}
       </div>
       <div id="gMsg" style="margin-top:10px;font-size:0.88rem;font-weight:600;"></div>
-      <button class="btn soft full" id="gNext" style="margin-top:10px;display:none;">Keyingi so'z →</button>
+      <button class="btn soft full" id="gNext" style="margin-top:10px;display:none;">${uz("Keyingi so'z →", 'Кейинги сўз →')}</button>
     `;
 
     const playBtn = container.querySelector('#gPlaySukun');
@@ -81,8 +85,8 @@ export function createGamesController(container, onResult) {
           container.querySelector(`[data-idx="${rightIdx}"]`)?.classList.add('correct');
         }
         container.querySelector('#gMsg').innerHTML = good
-          ? `✅ Barakalla! ${target.note}`
-          : `❌ To'g'risi: <b>${target.ar}</b> (${target.read}) — ${target.note}`;
+          ? `✅ ${uz('Barakalla!', 'Баракалла!')} ${sc(target.note)}`
+          : `❌ ${uz("To'g'risi:", 'Тўғриси:')} <b>${target.ar}</b> (${sc(target.read)}) — ${sc(target.note)}`;
         container.querySelector('#gNext').style.display = 'inline-flex';
       };
     });
@@ -96,13 +100,13 @@ export function createGamesController(container, onResult) {
     const choices = shuffle(HARAKAT_KEYS).map((hk) => ({
       hk,
       ar: getHarakatDisplay(letter, hk),
-      read: getHarakatRead(letter, hk),
-      label: HARAKAT_MARKS[hk].name,
+      read: sc(getHarakatRead(letter, hk)),
+      label: sc(HARAKAT_MARKS[hk].name),
     }));
 
     container.innerHTML = `
       <div class="info-box" style="text-align:center;">
-        <button class="btn full" id="gPlayH">🔊 Harakatni tinglash</button>
+        <button class="btn full" id="gPlayH">🔊 ${uz('Harakatni tinglash', 'Ҳаракатни тинглаш')}</button>
       </div>
       <div class="grid-3" id="gChoices">
         ${choices.map((c, i) => `
@@ -113,7 +117,7 @@ export function createGamesController(container, onResult) {
         `).join('')}
       </div>
       <div id="gMsg" style="margin-top:10px;font-size:0.88rem;font-weight:600;"></div>
-      <button class="btn soft full" id="gNext" style="margin-top:10px;display:none;">Keyingi →</button>
+      <button class="btn soft full" id="gNext" style="margin-top:10px;display:none;">${uz('Keyingi →', 'Кейинги →')}</button>
     `;
 
     const playBtn = container.querySelector('#gPlayH');
@@ -130,9 +134,13 @@ export function createGamesController(container, onResult) {
         chime(good);
         onResult('harakat', good, streak);
         btn.classList.add(good ? 'correct' : 'wrong');
+        if (!good) {
+          const rightIdx = choices.findIndex((c) => c.hk === targetKey);
+          container.querySelector(`[data-idx="${rightIdx}"]`)?.classList.add('correct');
+        }
         container.querySelector('#gMsg').textContent = good
-          ? `✅ To'g'ri! ${targetText} — ${chosen.read}`
-          : `❌ To'g'risi: ${targetText} (${getHarakatRead(letter, targetKey)})`;
+          ? `✅ ${uz("To'g'ri!", 'Тўғри!')} ${targetText} — ${chosen.read}`
+          : `❌ ${uz("To'g'risi:", 'Тўғриси:')} ${targetText} (${sc(getHarakatRead(letter, targetKey))})`;
         container.querySelector('#gNext').style.display = 'inline-flex';
       };
     });
@@ -143,15 +151,15 @@ export function createGamesController(container, onResult) {
     const item = RULES_QUIZ[Math.floor(Math.random() * RULES_QUIZ.length)];
     container.innerHTML = `
       <div class="info-box" style="text-align:center;">
-        <div style="font-size:0.85rem;margin-bottom:6px;">${item.q}</div>
+        <div style="font-size:0.85rem;margin-bottom:6px;">${sc(item.q)}</div>
         <div class="arabic" style="font-size:2.4rem;color:var(--green);margin-bottom:8px;">${item.ar}</div>
-        <button class="btn soft" id="gPlayR">🔊 Qori audiosini tinglash</button>
+        <button class="btn soft" id="gPlayR">🔊 ${uz('Qori audiosini tinglash', 'Қори аудиосини тинглаш')}</button>
       </div>
       <div style="display:grid;gap:8px;">
-        ${item.opts.map((opt, i) => `<button class="choice-btn" style="text-align:left;" data-idx="${i}">${opt}</button>`).join('')}
+        ${item.opts.map((opt, i) => `<button class="choice-btn" style="text-align:left;" data-idx="${i}">${sc(opt)}</button>`).join('')}
       </div>
       <div id="gMsg" style="margin-top:10px;font-size:0.88rem;font-weight:600;"></div>
-      <button class="btn soft full" id="gNext" style="margin-top:10px;display:none;">Keyingi savol →</button>
+      <button class="btn soft full" id="gNext" style="margin-top:10px;display:none;">${uz('Keyingi savol →', 'Кейинги савол →')}</button>
     `;
 
     const playBtn = container.querySelector('#gPlayR');
@@ -169,7 +177,7 @@ export function createGamesController(container, onResult) {
         onResult('rules', good, streak);
         btn.classList.add(good ? 'correct' : 'wrong');
         if (!good) container.querySelector(`[data-idx="${item.correct}"]`)?.classList.add('correct');
-        container.querySelector('#gMsg').textContent = item.explain;
+        container.querySelector('#gMsg').textContent = sc(item.explain);
         container.querySelector('#gNext').style.display = 'inline-flex';
       };
     });
@@ -182,18 +190,18 @@ export function createGamesController(container, onResult) {
     const choices = shuffle([target, pool[1], pool[2]]);
     container.innerHTML = `
       <div class="info-box" style="text-align:center;">
-        <button class="btn full" id="gPlayL">🔊 Harfni tinglash</button>
+        <button class="btn full" id="gPlayL">🔊 ${uz('Harfni tinglash', 'Ҳарфни тинглаш')}</button>
       </div>
       <div class="grid-3">
         ${choices.map((c, i) => `
           <button class="choice-btn" data-idx="${i}">
             <div class="arabic" style="font-size:2.3rem;">${c.ar}</div>
-            <div style="font-size:0.74rem;color:var(--muted);">${c.name}</div>
+            <div style="font-size:0.74rem;color:var(--muted);">${sc(c.name)}</div>
           </button>
         `).join('')}
       </div>
       <div id="gMsg" style="margin-top:10px;font-size:0.88rem;font-weight:600;"></div>
-      <button class="btn soft full" id="gNext" style="margin-top:10px;display:none;">Keyingi harf →</button>
+      <button class="btn soft full" id="gNext" style="margin-top:10px;display:none;">${uz('Keyingi harf →', 'Кейинги ҳарф →')}</button>
     `;
 
     const playBtn = container.querySelector('#gPlayL');
@@ -210,9 +218,13 @@ export function createGamesController(container, onResult) {
         chime(good);
         onResult('listen', good, streak);
         btn.classList.add(good ? 'correct' : 'wrong');
+        if (!good) {
+          const rightIdx = choices.findIndex((c) => c.id === target.id);
+          container.querySelector(`[data-idx="${rightIdx}"]`)?.classList.add('correct');
+        }
         container.querySelector('#gMsg').textContent = good
-          ? `✅ To'g'ri! Bu «${target.name}» (${target.ar})`
-          : `❌ To'g'risi: «${target.name}» (${target.ar})`;
+          ? `✅ ${uz("To'g'ri! Bu", 'Тўғри! Бу')} «${sc(target.name)}» (${target.ar})`
+          : `❌ ${uz("To'g'risi:", 'Тўғриси:')} «${sc(target.name)}» (${target.ar})`;
         container.querySelector('#gNext').style.display = 'inline-flex';
       };
     });

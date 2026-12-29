@@ -661,7 +661,7 @@ const gamesCtrl = createGamesController(document.getElementById('gameContainer')
   saveState();
   logQuizAttempt(gameType, good, streak);
   logActivity(state.userEmail || 'Student', 'quiz', `${gameType} (${good ? 'correct' : 'wrong'})`);
-});
+}, () => state.lang);
 
 document.querySelectorAll('[data-game]').forEach((btn) => {
   btn.onclick = () => {
@@ -962,6 +962,7 @@ function applyTranslations() {
   renderKalimahs();
   renderAyn();
   renderRightStats();
+  gamesCtrl.render();
   if (document.getElementById('view-natijam').classList.contains('active')) renderProgress();
 }
 
