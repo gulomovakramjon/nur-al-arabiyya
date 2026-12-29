@@ -174,6 +174,15 @@ export function playRuleExample(wbwFile, arabicWord, el) {
   playUrlChain(urls, arabicWord, el);
 }
 
+export function playQoriSample(el) {
+  const reader = QORI_READERS.find((q) => q.id === activeQori);
+  if (reader && reader.base) {
+    playUrlChain([`${reader.base}001001.mp3`, 'https://audio.qurancdn.com/wbw/001_001_001.mp3'], 'بِسْمِ اللَّهِ', el);
+  } else {
+    playUrlChain(['https://audio.qurancdn.com/wbw/001_001_001.mp3'], 'بِسْمِ', el);
+  }
+}
+
 export function playArabic(arabicText, el) {
   playUrlChain(gttsUrls(arabicText), arabicText, el);
 }

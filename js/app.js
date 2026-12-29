@@ -5,13 +5,13 @@ import {
   KALIMAHS,
   QURAN_AYN_WORDS,
   HARAKAT_SYLLABLES,
-} from './data.js';
-import { t, toScript } from './i18n.js';
-import { setSpeed, playLetter, playQuranWord, playRuleExample, playArabic, QORI_READERS, setQori, getQori } from './audio.js';
-import { createGamesController } from './games.js';
-import { renderTeacherDashboard } from './teacher.js';
-import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js';
-import { DEVELOPER_EMAIL } from './config.js';
+} from './data.js?v=13';
+import { t, toScript } from './i18n.js?v=13';
+import { setSpeed, playLetter, playQuranWord, playRuleExample, playQoriSample, playArabic, QORI_READERS, setQori, getQori } from './audio.js?v=13';
+import { createGamesController } from './games.js?v=13';
+import { renderTeacherDashboard } from './teacher.js?v=13';
+import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=13';
+import { DEVELOPER_EMAIL } from './config.js?v=13';
 import {
   isSupabaseConfigured,
   getRuntimeConfig,
@@ -25,7 +25,7 @@ import {
   syncProgressToCloud,
   fetchProgressFromCloud,
   logQuizAttempt,
-} from './supabase.js';
+} from './supabase.js?v=13';
 
 const STORAGE_KEY = 'nur_al_arabiyya_state_v4';
 const STICKERS = [
@@ -207,6 +207,7 @@ if (qoriSelect) {
     setQori(qoriSelect.value);
     const r = QORI_READERS.find((x) => x.id === qoriSelect.value);
     if (r) showToast(`🎧 ${uz(r.nameLat, r.nameCyr)}`);
+    playQoriSample(qoriSelect);
   };
 }
 

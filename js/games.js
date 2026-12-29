@@ -7,9 +7,9 @@ import {
   HARAKAT_KEYS,
   getHarakatDisplay,
   getHarakatRead,
-} from './data.js';
-import { toScript } from './i18n.js';
-import { playQuranWord, playArabic, playLetter, chime } from './audio.js';
+} from './data.js?v=13';
+import { toScript } from './i18n.js?v=13';
+import { playQuranWord, playRuleExample, playArabic, playLetter, chime } from './audio.js?v=13';
 
 function shuffle(arr) {
   const a = [...arr];
@@ -163,7 +163,7 @@ export function createGamesController(container, onResult, getLang = () => 'lat'
     `;
 
     const playBtn = container.querySelector('#gPlayR');
-    playBtn.onclick = () => playQuranWord(item.wbw, item.ar, playBtn);
+    playBtn.onclick = () => playRuleExample(item.wbw, item.ar, playBtn);
 
     let locked = false;
     container.querySelectorAll('.choice-btn').forEach((btn) => {
