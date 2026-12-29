@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, fetchTeacherStudents } from './supabase.js';
+import { isSupabaseConfigured, fetchTeacherStudents } from './supabase.js?v=14';
 
 const HW_KEY = 'al_manhaj_homeworks_v1';
 
@@ -21,14 +21,31 @@ export async function renderTeacherDashboard(container, localState, showToast) {
   const students = cloud ? await fetchTeacherStudents() : null;
   const homeworks = loadHomeworks();
 
+  // Hidden unique IDs & duplicate disambiguators (visible ONLY to Teacher & Admin)
+  const nameTotals = {};
+  (students || []).forEach((row) => {
+    const nm = (row.full_name || `${row.first_name || ''} ${row.last_name || ''}`.trim() || 'Talaba').toLowerCase();
+    nameTotals[nm] = (nameTotals[nm] || 0) + 1;
+  });
+  const nameSeen = {};
+
   const studentRows = students && students.length
-    ? students.map((row) => {
-        const name = row.full_name || row.email || 'Talaba';
+    ? students.map((row, idx) => {
+        const name = row.full_name || `${row.first_name || ''} ${row.last_name || ''}`.trim() || row.email || 'Talaba';
+        const key = name.toLowerCase();
+        nameSeen[key] = (nameSeen[key] || 0) + 1;
+        const dupNum = nameTotals[key] > 1 ? nameSeen[key] : null;
+        const code = row.user_code || `NUR-${1001 + idx}`;
         const p = Array.isArray(row.student_progress) ? (row.student_progress[0] || {}) : (row.student_progress || {});
         return `
-          <div class="info-box flex-between">
+          <div class="info-box flex-between tchr-student-row" data-search="${(name + ' ' + (row.email || '') + ' ' + code).toLowerCase()}">
             <div>
-              <strong><span style="color:${row.is_online ? '#10B981' : 'var(--muted)'};">●</span> ${name}</strong>
+              <strong>
+                <span style="color:${row.is_online ? '#10B981' : 'var(--muted)'};">●</span>
+                ${name}
+                ${dupNum ? `<span class="tag-pill" style="margin-left:4px;background:rgba(245,158,11,0.18);color:#f59e0b;">#${dupNum}</span>` : ''}
+                <span class="tag-pill" style="margin-left:4px;">${code}</span>
+              </strong>
               <div class="muted-sm">
                 Harflar: ${(p.seen_letters || []).length}/28 • Qoidalar: ${(p.learned_rules || []).length}/14 • Kalimalar: ${(p.completed_kalimahs || []).length}/8
               </div>
@@ -53,7 +70,10 @@ export async function renderTeacherDashboard(container, localState, showToast) {
     <div class="lms-card">
       <h2 class="card-title">👩‍🏫 Ustoz paneli</h2>
       <p class="card-sub">Guruh kodi: <code>NUR-01</code> • Talabalar natijasi va uy vazifalarini boshqaring.</p>
-      <div style="margin-bottom:8px;font-weight:700;font-size:0.86rem;">Talabalar ro'yxati</div>
+      <div class="flex-between" style="margin-bottom:8px;gap:8px;flex-wrap:wrap;">
+        <div style="font-weight:700;font-size:0.86rem;">Talabalar ro'yxati</div>
+        <input id="tchrSearchInput" placeholder="Ism, familiya yoki ID (NUR-...) qidirish..." style="max-width:250px;margin:0;" />
+      </div>
       ${studentRows}
     </div>
 
@@ -81,6 +101,16 @@ export async function renderTeacherDashboard(container, localState, showToast) {
       `).join('')}
     </div>
   `;
+
+  const tchrSearch = container.querySelector('#tchrSearchInput');
+  if (tchrSearch) {
+    tchrSearch.oninput = () => {
+      const q = tchrSearch.value.trim().toLowerCase();
+      container.querySelectorAll('.tchr-student-row').forEach((row) => {
+        row.style.display = !q || row.dataset.search.includes(q) ? 'flex' : 'none';
+      });
+    };
+  }
 
   container.querySelector('#addHwBtn').onclick = () => {
     const title = container.querySelector('#hwTitle').value.trim();

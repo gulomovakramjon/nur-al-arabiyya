@@ -5,13 +5,13 @@ import {
   KALIMAHS,
   QURAN_AYN_WORDS,
   HARAKAT_SYLLABLES,
-} from './data.js?v=13';
-import { t, toScript } from './i18n.js?v=13';
-import { setSpeed, playLetter, playQuranWord, playRuleExample, playQoriSample, playArabic, QORI_READERS, setQori, getQori } from './audio.js?v=13';
-import { createGamesController } from './games.js?v=13';
-import { renderTeacherDashboard } from './teacher.js?v=13';
-import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=13';
-import { DEVELOPER_EMAIL } from './config.js?v=13';
+} from './data.js?v=14';
+import { t, toScript } from './i18n.js?v=14';
+import { setSpeed, playLetter, playQuranWord, playRuleExample, playQoriSample, playArabic, QORI_READERS, setQori, getQori } from './audio.js?v=14';
+import { createGamesController } from './games.js?v=14';
+import { renderTeacherDashboard } from './teacher.js?v=14';
+import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=14';
+import { DEVELOPER_EMAIL } from './config.js?v=14';
 import {
   isSupabaseConfigured,
   getRuntimeConfig,
@@ -25,7 +25,7 @@ import {
   syncProgressToCloud,
   fetchProgressFromCloud,
   logQuizAttempt,
-} from './supabase.js?v=13';
+} from './supabase.js?v=14';
 
 const STORAGE_KEY = 'nur_al_arabiyya_state_v4';
 const STICKERS = [
@@ -872,15 +872,23 @@ async function renderProgress() {
     cloudBtn.textContent = `☁️ ${tx('loginStatus')}`;
     authBox.innerHTML = `
       <div class="info-box">
-        <label>Ism (ro'yxatdan o'tish uchun)</label>
-        <input id="authName" placeholder="Talaba ismi" />
+        <div class="grid-2">
+          <div>
+            <label>${uz('Ism', 'Исм')}</label>
+            <input id="authFirstName" placeholder="${uz('Masalan: Ali', 'Масалан: Али')}" />
+          </div>
+          <div>
+            <label>${uz('Familiya', 'Фамилия')}</label>
+            <input id="authLastName" placeholder="${uz('Masalan: Valiyev', 'Масалан: Валиев')}" />
+          </div>
+        </div>
         <label>Email</label>
         <input id="authEmail" type="email" placeholder="talaba@example.com" />
-        <label>Parol</label>
+        <label>${uz('Parol', 'Парол')}</label>
         <input id="authPass" type="password" placeholder="••••••" />
         <div class="grid-2">
-          <button class="btn" id="loginBtn">Kirish</button>
-          <button class="btn soft" id="signupBtn">Ro'yxatdan o'tish</button>
+          <button class="btn" id="loginBtn">${uz('Kirish', 'Кириш')}</button>
+          <button class="btn soft" id="signupBtn">${uz("Ro'yxatdan o'tish", 'Рўйхатдан ўтиш')}</button>
         </div>
       </div>
       <button class="btn danger full" id="disconnectSbBtn" style="margin-top:6px;">Supabase ulanishini uzish</button>
@@ -899,12 +907,16 @@ async function renderProgress() {
       }
     };
     authBox.querySelector('#signupBtn').onclick = async () => {
-      const res = await signUpWithEmail(
-        authBox.querySelector('#authEmail').value.trim(),
-        authBox.querySelector('#authPass').value,
-        authBox.querySelector('#authName').value.trim()
-      );
-      showToast(res.error ? res.error.message : "Ro'yxatdan o'tildi!");
+      const fn = authBox.querySelector('#authFirstName').value.trim();
+      const ln = authBox.querySelector('#authLastName').value.trim();
+      const em = authBox.querySelector('#authEmail').value.trim();
+      const pw = authBox.querySelector('#authPass').value;
+      if (!fn || !ln) {
+        showToast(uz('Ism va familiyangizni kiriting', 'Исм ва фамилиянгизни киритинг'));
+        return;
+      }
+      const res = await signUpWithEmail(em, pw, fn, ln);
+      showToast(res.error ? res.error.message : uz("Ro'yxatdan o'tildi!", 'Рўйхатдан ўтилди!'));
       if (!res.error) renderProgress();
     };
     authBox.querySelector('#disconnectSbBtn').onclick = () => {

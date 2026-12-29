@@ -5,7 +5,7 @@ import {
   deleteProfileCloud,
   fetchActivityLogsCloud,
   logCloudActivity,
-} from './supabase.js';
+} from './supabase.js?v=14';
 
 const USERS_KEY = 'nur_admin_users_v1';
 const LOGS_KEY = 'nur_admin_logs_v1';
@@ -77,9 +77,10 @@ export async function renderAdminPanel(container, showToast) {
     const remoteLogs = await fetchActivityLogsCloud();
     if (remoteUsers) {
       modeLabel = 'Supabase Cloud (Jonli)';
-      users = remoteUsers.map((p) => ({
+      users = remoteUsers.map((p, idx) => ({
         id: p.id,
-        name: p.full_name || p.email || 'User',
+        code: p.user_code || `NUR-${1001 + idx}`,
+        name: p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim() || p.email || 'User',
         email: p.email || '—',
         role: p.role || 'student',
         online: isRecentlyOnline(p),
@@ -107,6 +108,23 @@ export async function renderAdminPanel(container, showToast) {
   const liveCount = users.filter((u) => u.online).length;
   const adminCount = users.filter((u) => u.role === 'admin').length;
   const teacherCount = users.filter((u) => u.role === 'teacher').length;
+
+  // Compute hidden duplicate numbers (#1, #2...) for identical full names (visible ONLY to Admin & Teacher)
+  const nameTotals = {};
+  users.forEach((u) => {
+    const key = (u.name || '').trim().toLowerCase();
+    nameTotals[key] = (nameTotals[key] || 0) + 1;
+  });
+  const nameSeen = {};
+  users = users.map((u, i) => {
+    const key = (u.name || '').trim().toLowerCase();
+    nameSeen[key] = (nameSeen[key] || 0) + 1;
+    return {
+      ...u,
+      code: u.code || `NUR-${1001 + i}`,
+      dupNum: nameTotals[key] > 1 ? nameSeen[key] : null,
+    };
+  });
 
   container.innerHTML = `
     <div class="lms-card">
@@ -146,12 +164,21 @@ export async function renderAdminPanel(container, showToast) {
     </div>` : ''}
 
     <div class="lms-card">
-      <h3 class="card-title">👥 Foydalanuvchilar (${users.length})</h3>
+      <div class="flex-between" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+        <h3 class="card-title" style="margin:0;">👥 Foydalanuvchilar (${users.length})</h3>
+        <input id="admSearchInput" placeholder="Ism, familiya yoki ID (NUR-...) qidirish..." style="max-width:260px;margin:0;" />
+      </div>
       ${users.length === 0 ? `<div class="info-box">Hozircha ro'yxatdan o'tgan foydalanuvchi yo'q.</div>` : ''}
+      <div id="admUsersList">
       ${users.map((u) => `
-        <div class="info-box flex-between" style="flex-wrap:wrap;gap:8px;">
+        <div class="info-box flex-between adm-user-row" data-search="${(u.name + ' ' + u.email + ' ' + u.code).toLowerCase()}" style="flex-wrap:wrap;gap:8px;">
           <div>
-            <strong><span style="color:${u.online ? '#10B981' : 'var(--muted)'};">●</span> ${u.name}</strong>
+            <strong>
+              <span style="color:${u.online ? '#10B981' : 'var(--muted)'};">●</span>
+              ${u.name}
+              ${u.dupNum ? `<span class="tag-pill" style="margin-left:4px;background:rgba(245,158,11,0.18);color:#f59e0b;">#${u.dupNum}</span>` : ''}
+              <span class="tag-pill" style="margin-left:4px;">${u.code}</span>
+            </strong>
             <div class="muted-sm">${u.email} • ${u.online ? 'Jonli' : 'Oflayn · ' + fmtTime(u.lastSeen)}</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
@@ -164,6 +191,7 @@ export async function renderAdminPanel(container, showToast) {
           </div>
         </div>
       `).join('')}
+      </div>
     </div>
 
     <div class="lms-card">
@@ -183,6 +211,16 @@ export async function renderAdminPanel(container, showToast) {
   `;
 
   container.querySelector('#admRefreshBtn').onclick = () => renderAdminPanel(container, showToast);
+
+  const admSearch = container.querySelector('#admSearchInput');
+  if (admSearch) {
+    admSearch.oninput = () => {
+      const q = admSearch.value.trim().toLowerCase();
+      container.querySelectorAll('.adm-user-row').forEach((row) => {
+        row.style.display = !q || row.dataset.search.includes(q) ? 'flex' : 'none';
+      });
+    };
+  }
 
   const addBtn = container.querySelector('#admAddBtn');
   if (addBtn) {

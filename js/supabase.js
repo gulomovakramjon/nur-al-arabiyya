@@ -104,25 +104,30 @@ export async function signInWithEmail(email, password) {
   return res;
 }
 
-export async function signUpWithEmail(email, password, fullName) {
+export async function signUpWithEmail(email, password, firstName, lastName) {
   const sb = await getSupabase();
   if (!sb) return { error: { message: 'Supabase ulanmagan (mahalliy rejim)' } };
+  const fn = (firstName || '').trim();
+  const ln = (lastName || '').trim();
+  const fullName = `${fn} ${ln}`.trim() || email.split('@')[0];
   const isDev = email.trim().toLowerCase() === DEVELOPER_EMAIL.toLowerCase();
   const res = await sb.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName || email.split('@')[0] } },
+    options: { data: { first_name: fn, last_name: ln, full_name: fullName } },
   });
   if (res.data?.user && !res.error) {
     await sb.from('profiles').upsert({
       id: res.data.user.id,
       email,
-      full_name: fullName || email.split('@')[0],
+      first_name: fn,
+      last_name: ln,
+      full_name: fullName,
       role: isDev ? 'admin' : 'student',
       is_online: true,
       last_seen_at: new Date().toISOString(),
     });
-    await logCloudActivity('login', 'Account created & signed in');
+    await logCloudActivity('login', `Account created: ${fullName}`);
     startPresenceHeartbeat();
   }
   return res;
@@ -241,8 +246,8 @@ export async function fetchTeacherStudents() {
   if (!sb) return null;
   const { data, error } = await sb
     .from('profiles')
-    .select('id, full_name, email, role, is_online, last_seen_at, student_progress(seen_letters, learned_rules, completed_kalimahs, total_correct, best_streak)')
+    .select('id, user_code, first_name, last_name, full_name, email, role, is_online, last_seen_at, student_progress(seen_letters, learned_rules, completed_kalimahs, total_correct, best_streak)')
     .eq('role', 'student')
-    .order('last_seen_at', { ascending: false });
+    .order('created_at', { ascending: true });
   return error ? null : data;
 }
