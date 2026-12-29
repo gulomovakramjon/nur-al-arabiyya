@@ -7,6 +7,27 @@ let playbackRate = 0.85;
 let playToken = 0;
 let cachedVoices = [];
 
+// Most respected & accurately pronounced Qorilar used in Uzbekistan for Tajwid
+export const QORI_READERS = [
+  { id: 'wbw', nameLat: "Qori (So'zma-so'z)", nameCyr: 'Қори (Сўзма-сўз)', base: '' },
+  { id: 'husary', nameLat: 'Al-Husoriy (Muallim)', nameCyr: 'Ал-Ҳусорий (Муаллим)', base: 'https://everyayah.com/data/Husary_Muallim_128kbps/' },
+  { id: 'minshawy', nameLat: 'Al-Minshaviy', nameCyr: 'Ал-Миншавий', base: 'https://everyayah.com/data/Minshawy_Murattal_128kbps/' },
+  { id: 'alafasy', nameLat: 'Al-Afasiy', nameCyr: 'Ал-Афасий', base: 'https://everyayah.com/data/Alafasy_128kbps/' },
+];
+
+let activeQori = (typeof localStorage !== 'undefined' && localStorage.getItem('nur_qori_v1')) || 'wbw';
+
+export function setQori(id) {
+  if (QORI_READERS.some((q) => q.id === id)) {
+    activeQori = id;
+    try { localStorage.setItem('nur_qori_v1', id); } catch {}
+  }
+}
+
+export function getQori() {
+  return activeQori;
+}
+
 function refreshVoices() {
   if ('speechSynthesis' in window) {
     try {
@@ -134,6 +155,20 @@ export function playLetter(letter, kind, el) {
 // Primary fix for sukun words: use real Qari WBW recording from quran.com CDN
 export function playQuranWord(wbwFile, arabicWord, el) {
   const urls = [];
+  if (wbwFile) urls.push(`https://audio.qurancdn.com/wbw/${wbwFile}`);
+  urls.push(...gttsUrls(arabicWord));
+  playUrlChain(urls, arabicWord, el);
+}
+
+// Plays either exact word-by-word Qori OR the selected master Qori's ayah recording
+// (Al-Husoriy Muallim / Al-Minshaviy / Al-Afasiy) from EveryAyah CDN
+export function playRuleExample(wbwFile, arabicWord, el) {
+  const urls = [];
+  const reader = QORI_READERS.find((q) => q.id === activeQori);
+  if (wbwFile && reader && reader.base) {
+    const m = String(wbwFile).match(/^(\d{3})_(\d{3})_/);
+    if (m) urls.push(`${reader.base}${m[1]}${m[2]}.mp3`);
+  }
   if (wbwFile) urls.push(`https://audio.qurancdn.com/wbw/${wbwFile}`);
   urls.push(...gttsUrls(arabicWord));
   playUrlChain(urls, arabicWord, el);

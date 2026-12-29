@@ -7,7 +7,7 @@ import {
   HARAKAT_SYLLABLES,
 } from './data.js';
 import { t, toScript } from './i18n.js';
-import { setSpeed, playLetter, playQuranWord, playArabic } from './audio.js';
+import { setSpeed, playLetter, playQuranWord, playRuleExample, playArabic, QORI_READERS, setQori, getQori } from './audio.js';
 import { createGamesController } from './games.js';
 import { renderTeacherDashboard } from './teacher.js';
 import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js';
@@ -199,6 +199,16 @@ document.querySelectorAll('.speed-btn[data-speed]').forEach((btn) => {
     showToast(`${uz('Audio tezligi:', 'Аудио тезлиги:')} ${rate}x`);
   };
 });
+
+const qoriSelect = document.getElementById('qoriSelect');
+if (qoriSelect) {
+  qoriSelect.value = getQori();
+  qoriSelect.onchange = () => {
+    setQori(qoriSelect.value);
+    const r = QORI_READERS.find((x) => x.id === qoriSelect.value);
+    if (r) showToast(`🎧 ${uz(r.nameLat, r.nameCyr)}`);
+  };
+}
 
 document.getElementById('resetProgressBtn').onclick = () => {
   const keep = { lang: state.lang, darkMode: state.darkMode, devUnlocked: state.devUnlocked, userEmail: state.userEmail, onboarded: true };
@@ -566,7 +576,7 @@ function renderRules() {
   `;
   pane.querySelectorAll('.rule-header').forEach((hdr) => { hdr.onclick = () => hdr.parentElement.classList.toggle('open'); });
   pane.querySelectorAll('.example-chip').forEach((chip) => {
-    chip.onclick = (e) => { e.stopPropagation(); playQuranWord(chip.dataset.wbw, chip.dataset.ar, chip); };
+    chip.onclick = (e) => { e.stopPropagation(); playRuleExample(chip.dataset.wbw, chip.dataset.ar, chip); };
   });
   pane.querySelectorAll('[data-yt-toggle]').forEach((btn) => {
     btn.onclick = (e) => {
@@ -648,7 +658,7 @@ function renderAyn() {
     </div>
   `;
   pane.querySelectorAll('.example-chip').forEach((chip) => {
-    chip.onclick = () => playQuranWord(chip.dataset.wbw, chip.dataset.ar, chip);
+    chip.onclick = () => playRuleExample(chip.dataset.wbw, chip.dataset.ar, chip);
   });
 }
 
