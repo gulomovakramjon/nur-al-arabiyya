@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="referrer" content="no-referrer" />
   <title>Nur al-Arabiyya — Muallim As-Soniy</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/favicon.png" />
+  <meta property="og:image" content="./assets/logo-full.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=19" />
+  <link rel="stylesheet" href="./css/styles.css?v=21" />
 </head>
 <body>
   <div class="aurora-orb orb-1" aria-hidden="true"></div>
@@ -53,7 +56,7 @@
     <aside class="sidebar-left">
       <div>
         <button class="brand-btn" data-nav="dashboard">
-          <div class="brand-mark">ا</div>
+          <div class="brand-mark"><img src="./assets/logo-mark.png" alt="Nur al-Arabiyya" /></div>
           <div>
             <div class="brand-name" id="sideBrandName">Nur al-Arabiyya</div>
             <div class="brand-sub" id="sideBrandSub">Muallim As-Soniy</div>
@@ -85,7 +88,7 @@
       <header class="top-header">
         <div class="top-header-inner">
           <div class="search-wrap" id="searchWrap">
-            <button class="mobile-brand" data-nav="dashboard">ا</button>
+            <button class="mobile-brand" data-nav="dashboard" aria-label="Nur al-Arabiyya"><img src="./assets/logo-mark.png" alt="Nur al-Arabiyya" /></button>
             <span class="search-icon">🔍</span>
             <input type="text" class="search-input" id="searchInput" placeholder="Harf, qoida yoki kalima qidiring..." />
             <div class="search-dropdown" id="searchDropdown"></div>
@@ -188,8 +191,13 @@
         <!-- VIEW 5B: DEDICATED SIGN IN / ACCOUNT SECTION -->
         <section id="view-account" class="view">
           <div class="lms-card">
-            <h1 class="card-title" id="syncTitle">👤 Kirish va Ro'yxatdan o'tish</h1>
-            <p class="card-sub" id="authBoxDesc">Hisobingizga kiring — barcha natijalaringiz, stikerlar va darslaringiz bulutda saqlanadi.</p>
+            <div class="account-brand-head">
+              <img src="./assets/logo-mark.png" alt="Nur al-Arabiyya" class="account-brand-logo" />
+              <div>
+                <h1 class="card-title" id="syncTitle" style="margin-bottom:2px;">👤 Kirish va Ro'yxatdan o'tish</h1>
+                <p class="card-sub" id="authBoxDesc" style="margin-bottom:0;">Hisobingizga kiring — barcha natijalaringiz, stikerlar va darslaringiz bulutda saqlanadi.</p>
+              </div>
+            </div>
             <div id="authFormContainer"></div>
           </div>
         </section>
