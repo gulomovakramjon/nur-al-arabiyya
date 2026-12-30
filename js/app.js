@@ -998,7 +998,7 @@ async function renderProgress() {
   const user = await getCurrentUser();
   if (user) {
     const profile = await getCurrentProfile();
-    cloudRole = profile?.role || (user.email.toLowerCase() === DEVELOPER_EMAIL.toLowerCase() ? 'admin' : 'student');
+    cloudRole = profile?.role || (user.email.toLowerCase() === DEVELOPER_EMAIL.toLowerCase() ? 'developer' : 'student');
     state.userEmail = user.email;
     updateRoleNav();
     startPresenceHeartbeat();
@@ -1028,34 +1028,60 @@ async function renderProgress() {
     cloudBtn.textContent = `👤 ${tx('loginStatus')}`;
     authBox.innerHTML = `
       <div class="info-box" style="padding:18px;">
-        <p class="muted-sm" style="margin-bottom:12px;font-size:0.86rem;">
-          ${uz("Email kerak emas! Faqat ism, familiya va oddiy parol kiriting (kamida 4 ta belgi).", 'Email керак эмас! Фақат исм, фамилия ва оддий парол киритинг (камида 4 та белги).')}
-        </p>
-        <label style="font-size:0.86rem;">${uz('Ismingiz', 'Исмингиз')}</label>
-        <input id="simpleFirst" placeholder="${uz('Masalan: Fotima', 'Масалан: Фотима')}" style="font-size:1rem;padding:12px;" />
-        <label style="font-size:0.86rem;">${uz('Familiyangiz', 'Фамилиянгиз')}</label>
-        <input id="simpleLast" placeholder="${uz('Masalan: Karimova', 'Масалан: Каримова')}" style="font-size:1rem;padding:12px;" />
-        <label style="font-size:0.86rem;">${uz('Parol (eslab qolish oson, kamida 4 belgi)', 'Парол (эслаб қолиш осон, камида 4 белги)')}</label>
-        <input id="simplePass" type="password" placeholder="••••" style="font-size:1rem;padding:12px;" />
-        <div class="grid-2" style="margin-top:10px;">
-          <button class="btn" id="simpleLoginBtn">${uz('Kirish', 'Кириш')}</button>
-          <button class="btn soft" id="simpleRegBtn">${uz("Ro'yxatdan o'tish", 'Рўйхатдан ўтиш')}</button>
+        <div id="studentAuthPane">
+          <p class="muted-sm" style="margin-bottom:12px;font-size:0.86rem;">
+            ${uz("Email kerak emas! Faqat ism, familiya va oddiy parol kiriting (kamida 4 ta belgi).", 'Email керак эмас! Фақат исм, фамилия ва оддий парол киритинг (камида 4 та белги).')}
+          </p>
+          <label style="font-size:0.86rem;">${uz('Ismingiz', 'Исмингиз')}</label>
+          <input id="simpleFirst" placeholder="${uz('Masalan: Fotima', 'Масалан: Фотима')}" style="font-size:1rem;padding:12px;" />
+          <label style="font-size:0.86rem;">${uz('Familiyangiz', 'Фамилиянгиз')}</label>
+          <input id="simpleLast" placeholder="${uz('Masalan: Karimova', 'Масалан: Каримова')}" style="font-size:1rem;padding:12px;" />
+          <label style="font-size:0.86rem;">${uz('Parol (kamida 4 belgi)', 'Парол (камида 4 белги)')}</label>
+          <input id="simplePass" type="password" placeholder="••••" style="font-size:1rem;padding:12px;" />
+          <div class="grid-2" style="margin-top:10px;">
+            <button class="btn" id="simpleLoginBtn">${uz('Kirish', 'Кириш')}</button>
+            <button class="btn soft" id="simpleRegBtn">${uz("Ro'yxatdan o'tish", 'Рўйхатдан ўтиш')}</button>
+          </div>
+          <p class="muted-sm" style="margin-top:12px;text-align:center;">
+            ${uz("Parolingizni unutdingizmi? Ustozingizga murojaat qiling — darhol tiklab beradi.", 'Паролингизни унутдингизми? Устозингизга мурожаат қилинг — дарҳол тиклаб беради.')}
+          </p>
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);text-align:center;">
+            <button type="button" class="pill-btn" id="switchToStaffBtn" style="font-weight:700;">
+              👩‍🏫 ${uz("Ustoz yoki Adminmisiz? Shu yerga bosing →", 'Устоз ёки Админмисиз? Шу ерга босинг →')}
+            </button>
+          </div>
         </div>
-        <p class="muted-sm" style="margin-top:12px;text-align:center;">
-          ${uz("Parolingizni unutdingizmi? Ustozingizga murojaat qiling — darhol tiklab beradi.", 'Паролингизни унутдингизми? Устозингизга мурожаат қилинг — дарҳол тиклаб беради.')}
-        </p>
-      </div>
-      <details style="margin-top:10px;">
-        <summary class="muted-sm" style="cursor:pointer;font-weight:700;">🛡️ ${uz('Ustoz / Admin kirishi (Email bilan)', 'Устоз / Админ кириши (Email билан)')}</summary>
-        <div class="info-box" style="margin-top:8px;">
+
+        <div id="staffAuthPane" style="display:none;">
+          <div class="flex-between" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+            <strong>🛠️ ${uz('Ustoz / Dasturchi (Email bilan)', 'Устоз / Дастурчи (Email билан)')}</strong>
+            <button type="button" class="pill-btn" id="switchToStudentBtn">← ${uz('Ortga', 'Ортга')}</button>
+          </div>
+          <div class="grid-2">
+            <div><label>${uz('Ism', 'Исм')}</label><input id="staffFirst" placeholder="${uz('Masalan: Zulayxo', 'Масалан: Зулайхо')}" /></div>
+            <div><label>${uz('Familiya', 'Фамилия')}</label><input id="staffLast" placeholder="${uz('Masalan: Zokirjonova', 'Масалан: Зокиржонова')}" /></div>
+          </div>
           <label>Email</label>
           <input id="authEmail" type="email" placeholder="ustoz@example.com" />
-          <label>${uz('Parol', 'Парол')}</label>
+          <label>${uz('Parol (kamida 6 belgi)', 'Парол (камида 6 белги)')}</label>
           <input id="authPass" type="password" placeholder="••••••" />
-          <button class="btn soft full" id="loginBtn">${uz('Ustoz / Admin kirishi', 'Устоз / Админ кириши')}</button>
+          <div class="grid-2" style="margin-top:10px;">
+            <button class="btn" id="loginBtn">${uz('Kirish', 'Кириш')}</button>
+            <button class="btn soft" id="staffSignupBtn">${uz("Ro'yxatdan o'tish", 'Рўйхатдан ўтиш')}</button>
+          </div>
         </div>
-      </details>
+      </div>
     `;
+    const studentPane = authBox.querySelector('#studentAuthPane');
+    const staffPane = authBox.querySelector('#staffAuthPane');
+    authBox.querySelector('#switchToStaffBtn').onclick = () => {
+      studentPane.style.display = 'none';
+      staffPane.style.display = 'block';
+    };
+    authBox.querySelector('#switchToStudentBtn').onclick = () => {
+      staffPane.style.display = 'none';
+      studentPane.style.display = 'block';
+    };
     authBox.querySelector('#simpleRegBtn').onclick = async () => {
       const fn = authBox.querySelector('#simpleFirst').value.trim();
       const ln = authBox.querySelector('#simpleLast').value.trim();
@@ -1092,7 +1118,23 @@ async function renderProgress() {
       else {
         const remote = await fetchProgressFromCloud();
         if (remote) { state = { ...state, ...remote }; saveState(); }
-        showToast('Xush kelibsiz!');
+        showToast(uz('Xush kelibsiz!', 'Хуш келибсиз!'));
+        renderProgress();
+      }
+    };
+    authBox.querySelector('#staffSignupBtn').onclick = async () => {
+      const fn = authBox.querySelector('#staffFirst').value.trim();
+      const ln = authBox.querySelector('#staffLast').value.trim();
+      const em = authBox.querySelector('#authEmail').value.trim();
+      const pw = authBox.querySelector('#authPass').value;
+      if (!em || !pw || pw.length < 6) {
+        showToast(uz('Email va kamida 6 belgili parol kiriting', 'Email ва камида 6 белгили парол киритинг'));
+        return;
+      }
+      const res = await signUpWithEmail(em, pw, fn, ln);
+      if (res.error) showToast(res.error.message);
+      else {
+        showToast(uz("Hisob yaratildi! Endi kirishingiz mumkin.", 'Ҳисоб яратилди! Энди киришингиз мумкин.'));
         renderProgress();
       }
     };
