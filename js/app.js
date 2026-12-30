@@ -29,7 +29,7 @@ import {
   syncProgressToCloud,
   fetchProgressFromCloud,
   logQuizAttempt,
-} from './supabase.js?v=26';
+} from './supabase.js?v=28';
 
 const STORAGE_KEY = 'nur_al_arabiyya_state_v4';
 const STICKERS = [

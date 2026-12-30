@@ -89,12 +89,15 @@ export async function signInWithEmail(email, password) {
   if (!sb) return { error: { message: 'Supabase ulanmagan (mahalliy rejim)' } };
   const res = await sb.auth.signInWithPassword({ email, password });
   if (res.data?.user && !res.error) {
-    const isDev = email.trim().toLowerCase() === DEVELOPER_EMAIL.toLowerCase();
+    const em = email.trim().toLowerCase();
+    const isDev = [DEVELOPER_EMAIL.toLowerCase(), 'gulomovakramjon@gmail.com', 'gulomovakramjon@gmial.com'].includes(em);
+    const { data: existing } = await sb.from('profiles').select('role').eq('id', res.data.user.id).maybeSingle();
+    const finalRole = isDev ? 'developer' : (existing?.role || 'student');
     await sb.from('profiles').upsert({
       id: res.data.user.id,
       email: res.data.user.email,
       full_name: res.data.user.user_metadata?.full_name || email.split('@')[0],
-      role: isDev ? 'developer' : 'student',
+      role: finalRole,
       is_online: true,
       last_seen_at: new Date().toISOString(),
     }, { onConflict: 'id' });
