@@ -1,4 +1,8 @@
-import { isSupabaseConfigured, fetchTeacherStudents, fetchAllSimpleAccounts, fetchActivityLogsCloud, resetSimplePasswordCloud } from './supabase.js?v=25';
+import { isSupabaseConfigured, fetchTeacherStudents, fetchAllSimpleAccounts, fetchActivityLogsCloud, resetSimplePasswordCloud } from './supabase.js?v=29';
+
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
 
 const HW_KEY = 'al_manhaj_homeworks_v1';
 
@@ -58,9 +62,9 @@ export async function renderTeacherDashboard(container, localState, showToast) {
             <div>
               <strong>
                 <span style="color:${row.is_online ? '#10B981' : 'var(--muted)'};">●</span>
-                ${name}
+                ${escHtml(name)}
                 ${dupNum ? `<span class="tag-pill" style="margin-left:4px;background:rgba(245,158,11,0.18);color:#f59e0b;">#${dupNum}</span>` : ''}
-                <span class="tag-pill" style="margin-left:4px;">${code}</span>
+                <span class="tag-pill" style="margin-left:4px;">${escHtml(code)}</span>
               </strong>
               <div class="muted-sm">
                 Harflar: ${(p.seen_letters || []).length}/28 • Qoidalar: ${(p.learned_rules || []).length}/14 • Kalimalar: ${(p.completed_kalimahs || []).length}/8
@@ -101,9 +105,9 @@ export async function renderTeacherDashboard(container, localState, showToast) {
       ${recentLogs.length === 0 ? `<div class="info-box">Hozircha faoliyat qayd etilmagan.</div>` : recentLogs.slice(0, 15).map((l) => `
         <div class="info-box flex-between" style="gap:8px;">
           <div>
-            <strong>${l.user_name || 'Talaba'}</strong>
-            <span class="tag-pill" style="margin-left:6px;">${l.event_type}</span>
-            <div class="muted-sm">${l.details || ''}</div>
+            <strong>${escHtml(l.user_name || 'Talaba')}</strong>
+            <span class="tag-pill" style="margin-left:6px;">${escHtml(l.event_type)}</span>
+            <div class="muted-sm">${escHtml(l.details || '')}</div>
           </div>
           <small class="muted-sm" style="white-space:nowrap;">${new Date(l.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
         </div>
@@ -126,8 +130,8 @@ export async function renderTeacherDashboard(container, localState, showToast) {
       ${homeworks.map((hw, i) => `
         <div class="info-box flex-between" style="gap:8px;">
           <div>
-            <strong>${hw.title}</strong>
-            <div class="muted-sm">${hw.lesson || ''} ${hw.due ? '• ' + hw.due : ''}</div>
+            <strong>${escHtml(hw.title)}</strong>
+            <div class="muted-sm">${escHtml(hw.lesson || '')} ${hw.due ? '• ' + escHtml(hw.due) : ''}</div>
           </div>
           <button class="btn danger" data-del="${i}" style="padding:6px 10px;font-size:0.74rem;">O'chirish</button>
         </div>

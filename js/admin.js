@@ -10,7 +10,11 @@ import {
   deleteProfileCloud,
   fetchActivityLogsCloud,
   logCloudActivity,
-} from './supabase.js?v=26';
+} from './supabase.js?v=29';
+
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
 
 let liveRefreshTimer = null;
 
@@ -221,11 +225,11 @@ export async function renderAdminPanel(container, showToast) {
           <div class="info-box flex-between" style="flex-wrap:wrap;gap:8px;">
             <div>
               <strong>
-                <span style="color:#10B981;">●</span> ${u.name}
-                <span class="tag-pill" style="margin-left:4px;">${u.code}</span>
+                <span style="color:#10B981;">●</span> ${escHtml(u.name)}
+                <span class="tag-pill" style="margin-left:4px;">${escHtml(u.code)}</span>
                 <span class="tag-pill" style="margin-left:4px;">${roleLabel(u.role)}</span>
               </strong>
-              <div class="muted-sm">Bo'lim: <strong>${VIEW_LABELS[u.currentView] || u.currentView || 'Bosh sahifa'}</strong> • Faol: ${fmtAgo(u.lastSeen)}</div>
+              <div class="muted-sm">Bo'lim: <strong>${escHtml(VIEW_LABELS[u.currentView] || u.currentView || 'Bosh sahifa')}</strong> • Faol: ${fmtAgo(u.lastSeen)}</div>
             </div>
           </div>
         `).join('')}
@@ -270,12 +274,12 @@ export async function renderAdminPanel(container, showToast) {
           <div>
             <strong>
               <span style="color:${u.online ? '#10B981' : 'var(--muted)'};">●</span>
-              ${u.name}
+              ${escHtml(u.name)}
               ${u.dupNum ? `<span class="tag-pill" style="margin-left:4px;background:rgba(245,158,11,0.18);color:#f59e0b;">#${u.dupNum}</span>` : ''}
-              <span class="tag-pill" style="margin-left:4px;">${u.code}</span>
+              <span class="tag-pill" style="margin-left:4px;">${escHtml(u.code)}</span>
               <span class="tag-pill" style="margin-left:4px;">${roleLabel(u.role)}</span>
             </strong>
-            <div class="muted-sm">${u.email} • ${u.online ? 'Jonli' : 'Oflayn · ' + fmtTime(u.lastSeen)}</div>
+            <div class="muted-sm">${escHtml(u.email)} • ${u.online ? 'Jonli' : 'Oflayn · ' + fmtTime(u.lastSeen)}</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <select data-role="${u.id}" data-simple="${u.isSimple ? '1' : '0'}" style="width:auto;margin:0;padding:6px 10px;font-size:0.76rem;">
@@ -297,9 +301,9 @@ export async function renderAdminPanel(container, showToast) {
       ${logs.slice(0, 25).map((l) => `
         <div class="info-box flex-between" style="gap:8px;">
           <div>
-            <strong>${l.user}</strong>
-            <span class="tag-pill" style="margin-left:6px;">${l.event}</span>
-            <div class="muted-sm">${l.details || ''}</div>
+            <strong>${escHtml(l.user)}</strong>
+            <span class="tag-pill" style="margin-left:6px;">${escHtml(l.event)}</span>
+            <div class="muted-sm">${escHtml(l.details || '')}</div>
           </div>
           <small class="muted-sm" style="white-space:nowrap;">${fmtTime(l.time)}</small>
         </div>

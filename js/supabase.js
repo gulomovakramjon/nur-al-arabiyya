@@ -133,7 +133,7 @@ export async function loginSimpleAccount(firstName, lastName, password) {
   return { account: data };
 }
 
-export async function syncSimpleAccountProgress(accountId, state) {
+export async function syncSimpleAccountProgress(accountId, state, sessionToken) {
   const sb = await getSupabase();
   if (!sb || !accountId) return false;
   const { error } = await sb.rpc('sync_simple_progress', {
@@ -144,17 +144,19 @@ export async function syncSimpleAccountProgress(accountId, state) {
     p_unlocked_stickers: state.stickers || [],
     p_total_correct: state.totalCorrect || 0,
     p_best_streak: state.bestStreak || 0,
+    p_session_token: sessionToken || null,
   });
   return !error;
 }
 
-export async function heartbeatSimpleAccount(accountId, isOnline = true, currentView = 'dashboard') {
+export async function heartbeatSimpleAccount(accountId, isOnline = true, currentView = 'dashboard', sessionToken = null) {
   const sb = await getSupabase();
   if (!sb || !accountId) return false;
   const { error } = await sb.rpc('heartbeat_simple_account', {
     p_account_id: accountId,
     p_is_online: isOnline,
     p_current_view: currentView,
+    p_session_token: sessionToken || null,
   });
   return !error;
 }

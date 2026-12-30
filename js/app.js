@@ -9,8 +9,8 @@ import {
 import { t, toScript } from './i18n.js?v=19';
 import { setSpeed, playLetter, playQuranWord, playRuleExample, playQoriSample, playKalimahAudio, playArabic, getLetterQuranExample, QORI_READERS, setQori, getQori } from './audio.js?v=24';
 import { createGamesController } from './games.js?v=24';
-import { renderTeacherDashboard } from './teacher.js?v=25';
-import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=26';
+import { renderTeacherDashboard } from './teacher.js?v=29';
+import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=29';
 import { DEVELOPER_EMAIL } from './config.js?v=19';
 import {
   isSupabaseConfigured,
@@ -29,7 +29,7 @@ import {
   syncProgressToCloud,
   fetchProgressFromCloud,
   logQuizAttempt,
-} from './supabase.js?v=28';
+} from './supabase.js?v=29';
 
 const STORAGE_KEY = 'nur_al_arabiyya_state_v4';
 const STICKERS = [
@@ -125,7 +125,7 @@ function saveState() {
     }
   });
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  if (state.simpleAccount?.id) syncSimpleAccountProgress(state.simpleAccount.id, state);
+  if (state.simpleAccount?.id) syncSimpleAccountProgress(state.simpleAccount.id, state, state.simpleAccount.session_token);
   syncProgressToCloud(state);
   renderRightStats();
   renderDashboardCards();
@@ -307,7 +307,7 @@ document.getElementById('resetProgressBtn').onclick = () => {
 let currentActiveView = 'dashboard';
 function pingSimplePresence(isOnline = true) {
   if (state.simpleAccount?.id) {
-    heartbeatSimpleAccount(state.simpleAccount.id, isOnline, currentActiveView);
+    heartbeatSimpleAccount(state.simpleAccount.id, isOnline, currentActiveView, state.simpleAccount.session_token);
   }
 }
 setInterval(() => pingSimplePresence(true), 20000);
@@ -981,7 +981,7 @@ async function renderProgress() {
       </div>
     `;
     authBox.querySelector('#syncSimpleBtn').onclick = async () => {
-      const ok = await syncSimpleAccountProgress(acc.id, state);
+      const ok = await syncSimpleAccountProgress(acc.id, state, acc.session_token);
       showToast(ok ? uz('Saqlandi!', 'Сақланди!') : uz('Xatolik', 'Хатолик'));
     };
     authBox.querySelector('#logoutSimpleBtn').onclick = () => {
