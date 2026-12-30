@@ -105,6 +105,10 @@
               <span class="lang-opt active" id="langOptLat">Lotin</span>
               <span class="lang-opt" id="langOptCyr">Кирилл</span>
             </button>
+            <button class="pill-btn" id="supportIconBtn" title="Adminga yozish / Xabarlar" style="position:relative;">
+              💬
+              <span id="supportBadge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#e11d48;color:#fff;font-size:0.64rem;font-weight:800;line-height:17px;text-align:center;">0</span>
+            </button>
             <button class="pill-btn" id="themeToggleBtn">🌙</button>
             <button class="btn" id="cloudStatusBtn" data-nav="account" style="padding:7px 14px;min-height:36px;border-radius:999px;font-size:0.78rem;">👤 Kirish</button>
           </div>
@@ -216,6 +220,24 @@
     </div>
   </div>
 
+  <!-- Support / Forgot-Password Chat Modal -->
+  <div class="letter-modal-backdrop" id="supportChatModal">
+    <div class="letter-modal-sheet" style="max-width:460px;">
+      <div class="letter-modal-handle"></div>
+      <div class="flex-between" style="margin-bottom:10px;">
+        <h3 style="font-size:1.05rem;font-weight:800;margin:0;" id="supportChatTitle">💬 Adminga xabar yozish</h3>
+        <button class="pill-btn" id="closeSupportModalBtn">✕</button>
+      </div>
+      <p class="muted-sm" style="margin-bottom:10px;" id="supportChatSub">Parolingizni unutdingizmi yoki yordam kerakmi? Xabar qoldiring — admin javob beradi.</p>
+      <div id="supportChatList" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+      <input id="supportSenderName" placeholder="Ismingiz va familiyangiz" style="margin-bottom:8px;" />
+      <div style="display:flex;gap:8px;">
+        <input id="supportMsgInput" placeholder="Xabaringizni yozing..." style="margin:0;flex:1;" />
+        <button class="btn" id="supportSendBtn" style="padding:0 16px;">Yuborish</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Mobile Bottom Navigation -->
   <nav class="bottom-nav" id="bottomNav">
     <button class="nav-btn active" data-nav="dashboard"><span class="ico">🏠</span><span id="mNavHome">Bosh</span></button>
@@ -228,6 +250,6 @@
     <button class="nav-btn" data-nav="admin" id="mobAdminBtn" style="display:none;"><span class="ico">🛠️</span><span>Dasturchi</span></button>
   </nav>
 
-  <script type="module" src="./js/app.js?v=29"></script>
+  <script type="module" src="./js/app.js?v=30"></script>
 </body>
 </html>
