@@ -145,6 +145,17 @@ export async function syncSimpleAccountProgress(accountId, state) {
   return !error;
 }
 
+export async function heartbeatSimpleAccount(accountId, isOnline = true, currentView = 'dashboard') {
+  const sb = await getSupabase();
+  if (!sb || !accountId) return false;
+  const { error } = await sb.rpc('heartbeat_simple_account', {
+    p_account_id: accountId,
+    p_is_online: isOnline,
+    p_current_view: currentView,
+  });
+  return !error;
+}
+
 export async function fetchAllSimpleAccounts() {
   const sb = await getSupabase();
   if (!sb) return null;

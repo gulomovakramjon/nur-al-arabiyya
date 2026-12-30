@@ -10,7 +10,7 @@ import { t, toScript } from './i18n.js?v=19';
 import { setSpeed, playLetter, playQuranWord, playRuleExample, playQoriSample, playKalimahAudio, playArabic, getLetterQuranExample, QORI_READERS, setQori, getQori } from './audio.js?v=24';
 import { createGamesController } from './games.js?v=24';
 import { renderTeacherDashboard } from './teacher.js?v=25';
-import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=25';
+import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=26';
 import { DEVELOPER_EMAIL } from './config.js?v=19';
 import {
   isSupabaseConfigured,
@@ -19,6 +19,7 @@ import {
   registerSimpleAccount,
   loginSimpleAccount,
   syncSimpleAccountProgress,
+  heartbeatSimpleAccount,
   signInWithEmail,
   signUpWithEmail,
   signOut,
@@ -28,7 +29,7 @@ import {
   syncProgressToCloud,
   fetchProgressFromCloud,
   logQuizAttempt,
-} from './supabase.js?v=25';
+} from './supabase.js?v=26';
 
 const STORAGE_KEY = 'nur_al_arabiyya_state_v4';
 const STICKERS = [
@@ -302,11 +303,23 @@ document.getElementById('resetProgressBtn').onclick = () => {
   showToast(uz('Natijalar tozalandi', 'Натижалар тозаланди'));
 };
 
-// ================= NAVIGATION =================
+// ================= NAVIGATION & REAL-TIME PRESENCE =================
+let currentActiveView = 'dashboard';
+function pingSimplePresence(isOnline = true) {
+  if (state.simpleAccount?.id) {
+    heartbeatSimpleAccount(state.simpleAccount.id, isOnline, currentActiveView);
+  }
+}
+setInterval(() => pingSimplePresence(true), 20000);
+window.addEventListener('beforeunload', () => pingSimplePresence(false));
+
 function switchView(name) {
   const role = getCurrentRole();
-  if (name === 'admin' && role !== 'admin') { showToast('Admin access required'); return; }
-  if (name === 'teacher' && role !== 'teacher' && role !== 'admin') { showToast('Teacher access required'); return; }
+  if (name === 'admin' && role !== 'developer') { showToast('Dasturchi ruxsati kerak'); return; }
+  if (name === 'teacher' && role !== 'teacher' && role !== 'developer') { showToast('Ustoz ruxsati kerak'); return; }
+
+  currentActiveView = name;
+  pingSimplePresence(true);
 
   document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
   document.getElementById(`view-${name}`)?.classList.add('active');

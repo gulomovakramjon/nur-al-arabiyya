@@ -10,7 +10,29 @@ import {
   deleteProfileCloud,
   fetchActivityLogsCloud,
   logCloudActivity,
-} from './supabase.js?v=25';
+} from './supabase.js?v=26';
+
+let liveRefreshTimer = null;
+
+const VIEW_LABELS = {
+  dashboard: '🏠 Bosh sahifa',
+  alifbo: 'ا ب Alifbo',
+  qoidalar: '📖 Qoidalar',
+  oyinlar: '✍️ Mashqlar',
+  natijam: '⭐ Natijam',
+  account: '👤 Hisob',
+  teacher: '👩‍🏫 Ustoz paneli',
+  admin: '🛠️ Dasturchi paneli',
+};
+
+function fmtAgo(iso) {
+  if (!iso) return 'hozirgina';
+  const sec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (sec < 15) return 'hozirgina';
+  if (sec < 60) return `${sec} soniya oldin`;
+  const min = Math.floor(sec / 60);
+  return `${min} daqiqa oldin`;
+}
 
 const USERS_KEY = 'nur_admin_users_v1';
 const LOGS_KEY = 'nur_admin_logs_v1';
@@ -81,10 +103,14 @@ function fmtTime(iso) {
 function isRecentlyOnline(profile) {
   if (!profile.is_online) return false;
   if (!profile.last_seen_at) return true;
-  return Date.now() - new Date(profile.last_seen_at).getTime() < 5 * 60 * 1000;
+  return Date.now() - new Date(profile.last_seen_at).getTime() < 2 * 60 * 1000;
 }
 
 export async function renderAdminPanel(container, showToast) {
+  if (liveRefreshTimer) {
+    clearInterval(liveRefreshTimer);
+    liveRefreshTimer = null;
+  }
   const cloud = isSupabaseConfigured();
   let users = [];
   let logs = [];
@@ -106,6 +132,7 @@ export async function renderAdminPanel(container, showToast) {
           role: normalizeRole(p.role),
           online: isRecentlyOnline(p),
           lastSeen: p.last_seen_at,
+          currentView: p.current_view || 'dashboard',
           isSimple: true,
         });
       });
@@ -118,6 +145,7 @@ export async function renderAdminPanel(container, showToast) {
           role: normalizeRole(p.role),
           online: isRecentlyOnline(p),
           lastSeen: p.last_seen_at,
+          currentView: p.current_view || 'dashboard',
           isSimple: false,
         });
       });
@@ -139,7 +167,8 @@ export async function renderAdminPanel(container, showToast) {
     logs = loadActivityLogs();
   }
 
-  const liveCount = users.filter((u) => u.online).length;
+  const liveUsers = users.filter((u) => u.online);
+  const liveCount = liveUsers.length;
   const studentCount = users.filter((u) => u.role === 'student').length;
   const teacherCount = users.filter((u) => u.role === 'teacher').length;
   const devCount = users.filter((u) => u.role === 'developer').length;
@@ -176,6 +205,30 @@ export async function renderAdminPanel(container, showToast) {
         <div class="stat-pill"><strong>${teacherCount}</strong><small>👩‍🏫 Ustoz</small></div>
         <div class="stat-pill"><strong>${devCount}</strong><small>🛠️ Dasturchi</small></div>
       </div>
+    </div>
+
+    <div class="lms-card" style="border:1.5px solid rgba(16,185,129,0.4);">
+      <div class="flex-between" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <div>
+          <h3 class="card-title" style="margin:0;">🟢 Jonli foydalanuvchilar (Real-time: ${liveCount})</h3>
+          <p class="muted-sm" style="margin-top:2px;">Har 10 soniyada avtomatik yangilanadi • Hozir platformada faol bo'lganlar</p>
+        </div>
+        <span class="tag-pill" style="background:rgba(16,185,129,0.16);color:#10B981;">● LIVE</span>
+      </div>
+      ${liveUsers.length === 0
+        ? `<div class="info-box">Hozircha boshqa faol foydalanuvchi yo'q. Foydalanuvchilar tizimga kirishi bilan bu yerda jonli ko'rinadi.</div>`
+        : liveUsers.map((u) => `
+          <div class="info-box flex-between" style="flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong>
+                <span style="color:#10B981;">●</span> ${u.name}
+                <span class="tag-pill" style="margin-left:4px;">${u.code}</span>
+                <span class="tag-pill" style="margin-left:4px;">${roleLabel(u.role)}</span>
+              </strong>
+              <div class="muted-sm">Bo'lim: <strong>${VIEW_LABELS[u.currentView] || u.currentView || 'Bosh sahifa'}</strong> • Faol: ${fmtAgo(u.lastSeen)}</div>
+            </div>
+          </div>
+        `).join('')}
     </div>
 
     <div class="lms-card">
@@ -255,6 +308,21 @@ export async function renderAdminPanel(container, showToast) {
   `;
 
   container.querySelector('#admRefreshBtn').onclick = () => renderAdminPanel(container, showToast);
+
+  // Auto-refresh real-time online users every 10s while Developer panel is active
+  if (cloud) {
+    liveRefreshTimer = setInterval(() => {
+      const adminView = document.getElementById('view-admin');
+      if (!adminView || !adminView.classList.contains('active')) {
+        clearInterval(liveRefreshTimer);
+        liveRefreshTimer = null;
+        return;
+      }
+      const activeEl = document.activeElement;
+      if (activeEl && container.contains(activeEl) && ['INPUT', 'SELECT', 'TEXTAREA'].includes(activeEl.tagName)) return;
+      renderAdminPanel(container, showToast);
+    }, 10000);
+  }
 
   let activeFilter = 'all';
   const applyFilters = () => {
