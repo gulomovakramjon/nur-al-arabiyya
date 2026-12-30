@@ -9,8 +9,8 @@ import {
 import { t, toScript } from './i18n.js?v=19';
 import { setSpeed, playLetter, playQuranWord, playRuleExample, playQoriSample, playKalimahAudio, playArabic, getLetterQuranExample, QORI_READERS, setQori, getQori } from './audio.js?v=24';
 import { createGamesController } from './games.js?v=24';
-import { renderTeacherDashboard } from './teacher.js?v=19';
-import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=19';
+import { renderTeacherDashboard } from './teacher.js?v=25';
+import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=25';
 import { DEVELOPER_EMAIL } from './config.js?v=19';
 import {
   isSupabaseConfigured,
@@ -28,7 +28,7 @@ import {
   syncProgressToCloud,
   fetchProgressFromCloud,
   logQuizAttempt,
-} from './supabase.js?v=19';
+} from './supabase.js?v=25';
 
 const STORAGE_KEY = 'nur_al_arabiyya_state_v4';
 const STICKERS = [
@@ -130,29 +130,31 @@ function saveState() {
   renderDashboardCards();
 }
 
-// ================= ROLE & DEVELOPER-ONLY ACCESS =================
+// ================= 3-TIER ROLE ACCESS (User / Teacher / Developer) =================
 function getCurrentRole() {
-  if (cloudRole) return cloudRole;
-  if (state.devUnlocked) return 'admin';
-  if (state.userEmail && state.userEmail.toLowerCase() === DEVELOPER_EMAIL.toLowerCase()) return 'admin';
+  const norm = (r) => (r === 'admin' || r === 'developer' ? 'developer' : r === 'teacher' ? 'teacher' : 'student');
+  if (cloudRole) return norm(cloudRole);
+  if (state.simpleAccount?.role) return norm(state.simpleAccount.role);
+  if (state.devUnlocked) return 'developer';
+  if (state.userEmail && state.userEmail.toLowerCase() === DEVELOPER_EMAIL.toLowerCase()) return 'developer';
   if (state.userEmail) {
     const match = loadAdminUsers().find((u) => u.email.toLowerCase() === state.userEmail.toLowerCase());
-    if (match) return match.role;
+    if (match) return norm(match.role);
   }
   return 'student';
 }
 
 function updateRoleNav() {
   const role = getCurrentRole();
-  const showTeacher = role === 'teacher' || role === 'admin';
-  const showAdmin = role === 'admin';
+  const showTeacher = role === 'teacher' || role === 'developer';
+  const showDeveloper = role === 'developer';
   ['sideTeacherBtn', 'mobTeacherBtn'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.style.display = showTeacher ? 'flex' : 'none';
   });
   ['sideAdminBtn', 'mobAdminBtn'].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) el.style.display = showAdmin ? 'flex' : 'none';
+    if (el) el.style.display = showDeveloper ? 'flex' : 'none';
   });
 }
 

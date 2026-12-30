@@ -2,19 +2,35 @@ import {
   isSupabaseConfigured,
   fetchAllProfilesCloud,
   fetchAllSimpleAccounts,
+  createSimpleAccountAdminCloud,
+  updateSimpleRoleCloud,
+  deleteSimpleAccountCloud,
   resetSimplePasswordCloud,
   updateUserRoleCloud,
   deleteProfileCloud,
   fetchActivityLogsCloud,
   logCloudActivity,
-} from './supabase.js?v=19';
+} from './supabase.js?v=25';
 
 const USERS_KEY = 'nur_admin_users_v1';
 const LOGS_KEY = 'nur_admin_logs_v1';
 
 const DEFAULT_USERS = [
-  { id: 'u-admin-1', name: 'Akramjon (Owner)', email: 'gulomovakramjon308@gmail.com', role: 'admin', online: true, lastSeen: new Date().toISOString() },
+  { id: 'u-dev-1', name: 'Akramjon (Dasturchi)', email: 'gulomovakramjon308@gmail.com', role: 'developer', online: true, lastSeen: new Date().toISOString() },
 ];
+
+function normalizeRole(r) {
+  if (r === 'admin' || r === 'developer') return 'developer';
+  if (r === 'teacher') return 'teacher';
+  return 'student';
+}
+
+function roleLabel(r) {
+  const n = normalizeRole(r);
+  if (n === 'developer') return '🛠️ Dasturchi';
+  if (n === 'teacher') return '👩‍🏫 Ustoz';
+  return '👤 Foydalanuvchi';
+}
 
 export function loadAdminUsers() {
   try {
@@ -85,9 +101,9 @@ export async function renderAdminPanel(container, showToast) {
         combined.push({
           id: p.id,
           code: p.user_code || `NUR-${1001 + idx}`,
-          name: p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim() || 'Talaba',
-          email: 'Email siz (Oddiy kirish)',
-          role: p.role || 'student',
+          name: p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim() || 'Foydalanuvchi',
+          email: 'Oddiy kirish (Ism + Parol)',
+          role: normalizeRole(p.role),
           online: isRecentlyOnline(p),
           lastSeen: p.last_seen_at,
           isSimple: true,
@@ -97,9 +113,9 @@ export async function renderAdminPanel(container, showToast) {
         combined.push({
           id: p.id,
           code: p.user_code || `NUR-${2001 + idx}`,
-          name: p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim() || p.email || 'User',
+          name: p.full_name || `${p.first_name || ''} ${p.last_name || ''}`.trim() || p.email || 'Foydalanuvchi',
           email: p.email || '—',
-          role: p.role || 'student',
+          role: normalizeRole(p.role),
           online: isRecentlyOnline(p),
           lastSeen: p.last_seen_at,
           isSimple: false,
@@ -110,7 +126,7 @@ export async function renderAdminPanel(container, showToast) {
     if (remoteLogs) {
       logs = remoteLogs.map((l) => ({
         id: l.id,
-        user: l.user_name || 'User',
+        user: l.user_name || 'Foydalanuvchi',
         event: l.event_type,
         details: l.details,
         time: l.created_at,
@@ -118,18 +134,17 @@ export async function renderAdminPanel(container, showToast) {
     }
   }
 
-  if (!cloud || users.length === 0) {
-    if (!cloud) {
-      users = loadAdminUsers();
-      logs = loadActivityLogs();
-    }
+  if (!cloud) {
+    users = loadAdminUsers().map((u) => ({ ...u, role: normalizeRole(u.role) }));
+    logs = loadActivityLogs();
   }
 
   const liveCount = users.filter((u) => u.online).length;
-  const adminCount = users.filter((u) => u.role === 'admin').length;
+  const studentCount = users.filter((u) => u.role === 'student').length;
   const teacherCount = users.filter((u) => u.role === 'teacher').length;
+  const devCount = users.filter((u) => u.role === 'developer').length;
 
-  // Compute hidden duplicate numbers (#1, #2...) for identical full names (visible ONLY to Admin & Teacher)
+  // Hidden duplicate numbers (#1, #2...) for identical full names (visible ONLY to Developer & Teacher)
   const nameTotals = {};
   users.forEach((u) => {
     const key = (u.name || '').trim().toLowerCase();
@@ -148,67 +163,75 @@ export async function renderAdminPanel(container, showToast) {
 
   container.innerHTML = `
     <div class="lms-card">
-      <div class="flex-between" style="margin-bottom:12px;">
+      <div class="flex-between" style="margin-bottom:12px;flex-wrap:wrap;gap:8px;">
         <div>
-          <h2 class="card-title">🛡️ Admin Panel</h2>
-          <p class="card-sub" style="margin-bottom:0;">Manba: <strong>${modeLabel}</strong></p>
+          <h2 class="card-title">🛠️ Dasturchi boshqaruv paneli</h2>
+          <p class="card-sub" style="margin-bottom:0;">To'liq nazorat • 3 daraja: Foydalanuvchi, Ustoz, Dasturchi • <strong>${modeLabel}</strong></p>
         </div>
         <button class="btn soft" id="admRefreshBtn">↻ Yangilash</button>
       </div>
       <div class="grid-4">
-        <div class="stat-pill"><strong>${users.length}</strong><small>Jami</small></div>
-        <div class="stat-pill"><strong style="color:#0F6E4A;">● ${liveCount}</strong><small>Jonli</small></div>
-        <div class="stat-pill"><strong>${adminCount}</strong><small>Adminlar</small></div>
-        <div class="stat-pill"><strong>${teacherCount}</strong><small>Ustozlar</small></div>
+        <div class="stat-pill"><strong style="color:#0F6E4A;">● ${liveCount}</strong><small>Jonli (${users.length} jami)</small></div>
+        <div class="stat-pill"><strong>${studentCount}</strong><small>👤 Foydalanuvchi</small></div>
+        <div class="stat-pill"><strong>${teacherCount}</strong><small>👩‍🏫 Ustoz</small></div>
+        <div class="stat-pill"><strong>${devCount}</strong><small>🛠️ Dasturchi</small></div>
       </div>
     </div>
 
-    ${!cloud ? `
     <div class="lms-card">
-      <h3 class="card-title">➕ Foydalanuvchi / Admin qo'shish (Mahalliy)</h3>
+      <h3 class="card-title">➕ Yangi hisob qo'shish</h3>
+      <p class="card-sub">Yangi foydalanuvchi, ustoz yoki dasturchi qo'shing (avtomatik <code>NUR-XXXX</code> ID beriladi).</p>
       <div class="grid-2">
-        <div><label for="admName">Ism</label><input id="admName" placeholder="Amina Yusupova" /></div>
-        <div><label for="admEmail">Email</label><input id="admEmail" type="email" placeholder="amina@example.com" /></div>
+        <div><label for="admFirstName">Ism</label><input id="admFirstName" placeholder="Masalan: Zulayxo" /></div>
+        <div><label for="admLastName">Familiya</label><input id="admLastName" placeholder="Masalan: Karimova" /></div>
       </div>
       <div class="grid-2" style="align-items:end;">
+        <div><label for="admPassword">Parol (kamida 4 belgi)</label><input id="admPassword" type="password" placeholder="••••" /></div>
         <div>
-          <label for="admRole">Rol</label>
+          <label for="admRole">Rol (Daraja)</label>
           <select id="admRole">
-            <option value="student">Student</option>
-            <option value="teacher">Teacher</option>
-            <option value="admin">Admin</option>
+            <option value="student">👤 Foydalanuvchi (Oddiy)</option>
+            <option value="teacher">👩‍🏫 Ustoz (Talabalar nazorati)</option>
+            <option value="developer">🛠️ Dasturchi (To'liq boshqaruv)</option>
           </select>
         </div>
-        <button class="btn full" id="admAddBtn" style="margin-bottom:8px;">Qo'shish</button>
       </div>
-    </div>` : ''}
+      <button class="btn full" id="admAddBtn" style="margin-top:6px;">Hisob yaratish</button>
+    </div>
 
     <div class="lms-card">
       <div class="flex-between" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;">
-        <h3 class="card-title" style="margin:0;">👥 Foydalanuvchilar (${users.length})</h3>
+        <h3 class="card-title" style="margin:0;">👥 Barcha hisoblar (${users.length})</h3>
         <input id="admSearchInput" placeholder="Ism, familiya yoki ID (NUR-...) qidirish..." style="max-width:260px;margin:0;" />
       </div>
-      ${users.length === 0 ? `<div class="info-box">Hozircha ro'yxatdan o'tgan foydalanuvchi yo'q.</div>` : ''}
+      <div class="game-tabs" style="margin-bottom:12px;">
+        <button class="pill-btn green" data-role-filter="all">Barchasi (${users.length})</button>
+        <button class="pill-btn" data-role-filter="student">👤 Foydalanuvchi (${studentCount})</button>
+        <button class="pill-btn" data-role-filter="teacher">👩‍🏫 Ustoz (${teacherCount})</button>
+        <button class="pill-btn" data-role-filter="developer">🛠️ Dasturchi (${devCount})</button>
+      </div>
+      ${users.length === 0 ? `<div class="info-box">Hozircha ro'yxatdan o'tgan hisob yo'q.</div>` : ''}
       <div id="admUsersList">
       ${users.map((u) => `
-        <div class="info-box flex-between adm-user-row" data-search="${(u.name + ' ' + u.email + ' ' + u.code).toLowerCase()}" style="flex-wrap:wrap;gap:8px;">
+        <div class="info-box flex-between adm-user-row" data-role-type="${u.role}" data-search="${(u.name + ' ' + u.email + ' ' + u.code).toLowerCase()}" style="flex-wrap:wrap;gap:8px;">
           <div>
             <strong>
               <span style="color:${u.online ? '#10B981' : 'var(--muted)'};">●</span>
               ${u.name}
               ${u.dupNum ? `<span class="tag-pill" style="margin-left:4px;background:rgba(245,158,11,0.18);color:#f59e0b;">#${u.dupNum}</span>` : ''}
               <span class="tag-pill" style="margin-left:4px;">${u.code}</span>
+              <span class="tag-pill" style="margin-left:4px;">${roleLabel(u.role)}</span>
             </strong>
             <div class="muted-sm">${u.email} • ${u.online ? 'Jonli' : 'Oflayn · ' + fmtTime(u.lastSeen)}</div>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <select data-role="${u.id}" style="width:auto;margin:0;padding:6px 10px;font-size:0.76rem;">
-              <option value="student" ${u.role === 'student' ? 'selected' : ''}>Student</option>
-              <option value="teacher" ${u.role === 'teacher' ? 'selected' : ''}>Teacher</option>
-              <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <select data-role="${u.id}" data-simple="${u.isSimple ? '1' : '0'}" style="width:auto;margin:0;padding:6px 10px;font-size:0.76rem;">
+              <option value="student" ${u.role === 'student' ? 'selected' : ''}>👤 Foydalanuvchi</option>
+              <option value="teacher" ${u.role === 'teacher' ? 'selected' : ''}>👩‍🏫 Ustoz</option>
+              <option value="developer" ${u.role === 'developer' ? 'selected' : ''}>🛠️ Dasturchi</option>
             </select>
             ${u.isSimple ? `<button class="btn soft" data-reset-pw="${u.code}" style="padding:6px 10px;font-size:0.74rem;min-height:32px;">🔑 Parol</button>` : ''}
-            <button class="btn danger" data-del-user="${u.id}" style="padding:6px 10px;font-size:0.74rem;min-height:32px;">O'chirish</button>
+            <button class="btn danger" data-del-user="${u.id}" data-simple="${u.isSimple ? '1' : '0'}" style="padding:6px 10px;font-size:0.74rem;min-height:32px;">O'chirish</button>
           </div>
         </div>
       `).join('')}
@@ -216,9 +239,9 @@ export async function renderAdminPanel(container, showToast) {
     </div>
 
     <div class="lms-card">
-      <h3 class="card-title">📋 Faoliyat tarixi (${logs.length})</h3>
+      <h3 class="card-title">📋 Platforma faoliyat tarixi (${logs.length})</h3>
       ${logs.length === 0 ? `<div class="info-box">Hozircha faoliyat qayd etilmagan.</div>` : ''}
-      ${logs.slice(0, 20).map((l) => `
+      ${logs.slice(0, 25).map((l) => `
         <div class="info-box flex-between" style="gap:8px;">
           <div>
             <strong>${l.user}</strong>
@@ -233,31 +256,49 @@ export async function renderAdminPanel(container, showToast) {
 
   container.querySelector('#admRefreshBtn').onclick = () => renderAdminPanel(container, showToast);
 
-  const admSearch = container.querySelector('#admSearchInput');
-  if (admSearch) {
-    admSearch.oninput = () => {
-      const q = admSearch.value.trim().toLowerCase();
-      container.querySelectorAll('.adm-user-row').forEach((row) => {
-        row.style.display = !q || row.dataset.search.includes(q) ? 'flex' : 'none';
-      });
+  let activeFilter = 'all';
+  const applyFilters = () => {
+    const q = (container.querySelector('#admSearchInput')?.value || '').trim().toLowerCase();
+    container.querySelectorAll('.adm-user-row').forEach((row) => {
+      const matchRole = activeFilter === 'all' || row.dataset.roleType === activeFilter;
+      const matchSearch = !q || row.dataset.search.includes(q);
+      row.style.display = matchRole && matchSearch ? 'flex' : 'none';
+    });
+  };
+
+  container.querySelectorAll('[data-role-filter]').forEach((btn) => {
+    btn.onclick = () => {
+      activeFilter = btn.dataset.roleFilter;
+      container.querySelectorAll('[data-role-filter]').forEach((b) => b.classList.toggle('green', b === btn));
+      applyFilters();
     };
-  }
+  });
+
+  const admSearch = container.querySelector('#admSearchInput');
+  if (admSearch) admSearch.oninput = applyFilters;
 
   const addBtn = container.querySelector('#admAddBtn');
   if (addBtn) {
-    addBtn.onclick = () => {
-      const name = container.querySelector('#admName').value.trim();
-      const email = container.querySelector('#admEmail').value.trim();
+    addBtn.onclick = async () => {
+      const fn = container.querySelector('#admFirstName').value.trim();
+      const ln = container.querySelector('#admLastName').value.trim();
+      const pw = container.querySelector('#admPassword').value;
       const role = container.querySelector('#admRole').value;
-      if (!name || !email) {
-        showToast('Ism va email kiriting');
-        return;
+      if (!fn || !ln) { showToast('Ism va familiyani kiriting'); return; }
+      if (!pw || pw.length < 4) { showToast('Parol kamida 4 ta belgi bo\'lsin'); return; }
+
+      if (cloud) {
+        const res = await createSimpleAccountAdminCloud(fn, ln, pw, role);
+        if (res.error) { showToast(res.error); return; }
+        await logCloudActivity('user_add', `Created ${fn} ${ln} (${role}) [${res.account?.user_code || ''}]`);
+        showToast(`${fn} ${ln} qo'shildi (${res.account?.user_code || ''})`);
+      } else {
+        const list = loadAdminUsers();
+        list.unshift({ id: 'u-' + Date.now(), name: `${fn} ${ln}`, email: 'Mahalliy hisob', role, online: false, lastSeen: new Date().toISOString() });
+        saveAdminUsers(list);
+        logActivity('Dasturchi', 'user_add', `Added ${fn} ${ln} (${role})`);
+        showToast(`${fn} ${ln} qo'shildi`);
       }
-      const list = loadAdminUsers();
-      list.unshift({ id: 'u-' + Date.now(), name, email, role, online: false, lastSeen: new Date().toISOString() });
-      saveAdminUsers(list);
-      logActivity('Admin', 'user_add', `Added ${name} (${role})`);
-      showToast(`${name} qo'shildi`);
       renderAdminPanel(container, showToast);
     };
   }
@@ -265,12 +306,13 @@ export async function renderAdminPanel(container, showToast) {
   container.querySelectorAll('[data-role]').forEach((sel) => {
     sel.onchange = async () => {
       const id = sel.dataset.role;
+      const isSimple = sel.dataset.simple === '1';
       const newRole = sel.value;
       if (cloud) {
-        const ok = await updateUserRoleCloud(id, newRole);
+        const ok = isSimple ? await updateSimpleRoleCloud(id, newRole) : await updateUserRoleCloud(id, newRole);
         if (ok) {
           await logCloudActivity('role_change', `Changed role to ${newRole}`);
-          showToast(`Rol yangilandi: ${newRole}`);
+          showToast(`Rol yangilandi: ${roleLabel(newRole)}`);
         } else {
           showToast('Rolni o\'zgartirishda xatolik');
         }
@@ -280,8 +322,8 @@ export async function renderAdminPanel(container, showToast) {
         if (target) {
           target.role = newRole;
           saveAdminUsers(list);
-          logActivity('Admin', 'role_change', `${target.name} → ${newRole}`);
-          showToast(`${target.name}: ${newRole}`);
+          logActivity('Dasturchi', 'role_change', `${target.name} → ${newRole}`);
+          showToast(`${target.name}: ${roleLabel(newRole)}`);
         }
       }
       renderAdminPanel(container, showToast);
@@ -301,13 +343,15 @@ export async function renderAdminPanel(container, showToast) {
   container.querySelectorAll('[data-del-user]').forEach((btn) => {
     btn.onclick = async () => {
       const id = btn.dataset.delUser;
+      const isSimple = btn.dataset.simple === '1';
+      if (!window.confirm('Ushbu hisobni o\'chirishni tasdiqlaysizmi?')) return;
       if (cloud) {
-        const ok = await deleteProfileCloud(id);
+        const ok = isSimple ? await deleteSimpleAccountCloud(id) : await deleteProfileCloud(id);
         showToast(ok ? 'O\'chirildi' : 'Xatolik');
       } else {
         const list = loadAdminUsers().filter((u) => u.id !== id);
         saveAdminUsers(list);
-        logActivity('Admin', 'user_delete', `Deleted user ${id}`);
+        logActivity('Dasturchi', 'user_delete', `Deleted user ${id}`);
         showToast('O\'chirildi');
       }
       renderAdminPanel(container, showToast);

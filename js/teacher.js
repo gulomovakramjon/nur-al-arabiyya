@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, fetchTeacherStudents, fetchAllSimpleAccounts, resetSimplePasswordCloud } from './supabase.js?v=19';
+import { isSupabaseConfigured, fetchTeacherStudents, fetchAllSimpleAccounts, fetchActivityLogsCloud, resetSimplePasswordCloud } from './supabase.js?v=25';
 
 const HW_KEY = 'al_manhaj_homeworks_v1';
 
@@ -20,6 +20,7 @@ export async function renderTeacherDashboard(container, localState, showToast) {
   const cloud = isSupabaseConfigured();
   const simpleStudents = cloud ? await fetchAllSimpleAccounts() : null;
   const authStudents = cloud ? await fetchTeacherStudents() : null;
+  const recentLogs = cloud ? (await fetchActivityLogsCloud()) || [] : [];
   const students = [
     ...((simpleStudents || []).filter((s) => s.role === 'student').map((s) => ({
       ...s,
@@ -33,6 +34,7 @@ export async function renderTeacherDashboard(container, localState, showToast) {
     }))),
     ...(authStudents || []),
   ];
+  const liveStudents = students.filter((s) => s.is_online).length;
   const homeworks = loadHomeworks();
 
   // Hidden unique IDs & duplicate disambiguators (visible ONLY to Teacher & Admin)
@@ -64,7 +66,10 @@ export async function renderTeacherDashboard(container, localState, showToast) {
                 Harflar: ${(p.seen_letters || []).length}/28 • Qoidalar: ${(p.learned_rules || []).length}/14 • Kalimalar: ${(p.completed_kalimahs || []).length}/8
               </div>
             </div>
-            <span style="font-weight:700;color:var(--green);">✅ ${p.total_correct || 0}</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${row.isSimple ? `<button class="btn soft" data-tchr-reset="${code}" style="padding:5px 9px;font-size:0.72rem;min-height:30px;">🔑 Parol</button>` : ''}
+              <span style="font-weight:700;color:var(--green);">✅ ${p.total_correct || 0}</span>
+            </div>
           </div>
         `;
       }).join('')
@@ -83,12 +88,26 @@ export async function renderTeacherDashboard(container, localState, showToast) {
   container.innerHTML = `
     <div class="lms-card">
       <h2 class="card-title">👩‍🏫 Ustoz paneli</h2>
-      <p class="card-sub">Guruh kodi: <code>NUR-01</code> • Talabalar natijasi va uy vazifalarini boshqaring.</p>
+      <p class="card-sub">Guruh kodi: <code>NUR-01</code> • Jami: <strong>${students.length}</strong> talaba • Jonli: <strong style="color:#0F6E4A;">● ${liveStudents}</strong></p>
       <div class="flex-between" style="margin-bottom:8px;gap:8px;flex-wrap:wrap;">
         <div style="font-weight:700;font-size:0.86rem;">Talabalar ro'yxati</div>
         <input id="tchrSearchInput" placeholder="Ism, familiya yoki ID (NUR-...) qidirish..." style="max-width:250px;margin:0;" />
       </div>
       ${studentRows}
+    </div>
+
+    <div class="lms-card">
+      <h3 class="card-title">📊 Talabalar faoliyati (Kim nima qilmoqda)</h3>
+      ${recentLogs.length === 0 ? `<div class="info-box">Hozircha faoliyat qayd etilmagan.</div>` : recentLogs.slice(0, 15).map((l) => `
+        <div class="info-box flex-between" style="gap:8px;">
+          <div>
+            <strong>${l.user_name || 'Talaba'}</strong>
+            <span class="tag-pill" style="margin-left:6px;">${l.event_type}</span>
+            <div class="muted-sm">${l.details || ''}</div>
+          </div>
+          <small class="muted-sm" style="white-space:nowrap;">${new Date(l.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
+        </div>
+      `).join('')}
     </div>
 
     <div class="lms-card">
@@ -142,6 +161,16 @@ export async function renderTeacherDashboard(container, localState, showToast) {
     showToast("Uy vazifasi qo'shildi");
     renderTeacherDashboard(container, localState, showToast);
   };
+
+  container.querySelectorAll('[data-tchr-reset]').forEach((btn) => {
+    btn.onclick = async () => {
+      const code = btn.dataset.tchrReset;
+      const newPw = window.prompt(`${code} uchun yangi parol (kamida 4 belgi):`);
+      if (!newPw || newPw.length < 4) { showToast('Kamida 4 belgi kiriting'); return; }
+      const ok = await resetSimplePasswordCloud(code, newPw);
+      showToast(ok ? `${code} paroli yangilandi!` : 'Xatolik');
+    };
+  });
 
   container.querySelectorAll('[data-del]').forEach((btn) => {
     btn.onclick = () => {

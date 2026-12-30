@@ -94,7 +94,7 @@ export async function signInWithEmail(email, password) {
       id: res.data.user.id,
       email: res.data.user.email,
       full_name: res.data.user.user_metadata?.full_name || email.split('@')[0],
-      role: isDev ? 'admin' : 'student',
+      role: isDev ? 'developer' : 'student',
       is_online: true,
       last_seen_at: new Date().toISOString(),
     }, { onConflict: 'id' });
@@ -162,6 +162,39 @@ export async function resetSimplePasswordCloud(userCode, newPassword) {
   return !error && Boolean(data);
 }
 
+export async function createSimpleAccountAdminCloud(firstName, lastName, password, role = 'student') {
+  const sb = await getSupabase();
+  if (!sb) return { error: 'Supabase ulanmagan' };
+  const { data, error } = await sb.rpc('admin_create_simple_account', {
+    p_first_name: firstName,
+    p_last_name: lastName,
+    p_password: password,
+    p_role: role,
+  });
+  if (error) return { error: error.message };
+  if (data?.error) return { error: data.error };
+  return { account: data };
+}
+
+export async function updateSimpleRoleCloud(accountId, role) {
+  const sb = await getSupabase();
+  if (!sb) return false;
+  const { data, error } = await sb.rpc('admin_update_simple_role', {
+    p_account_id: accountId,
+    p_role: role,
+  });
+  return !error && Boolean(data);
+}
+
+export async function deleteSimpleAccountCloud(accountId) {
+  const sb = await getSupabase();
+  if (!sb) return false;
+  const { data, error } = await sb.rpc('admin_delete_simple_account', {
+    p_account_id: accountId,
+  });
+  return !error && Boolean(data);
+}
+
 export async function signUpWithEmail(email, password, firstName, lastName) {
   const sb = await getSupabase();
   if (!sb) return { error: { message: 'Supabase ulanmagan (mahalliy rejim)' } };
@@ -181,7 +214,7 @@ export async function signUpWithEmail(email, password, firstName, lastName) {
       first_name: fn,
       last_name: ln,
       full_name: fullName,
-      role: isDev ? 'admin' : 'student',
+      role: isDev ? 'developer' : 'student',
       is_online: true,
       last_seen_at: new Date().toISOString(),
     });
