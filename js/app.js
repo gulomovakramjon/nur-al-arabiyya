@@ -7,8 +7,8 @@ import {
   HARAKAT_SYLLABLES,
 } from './data.js?v=19';
 import { t, toScript } from './i18n.js?v=19';
-import { setSpeed, playLetter, playQuranWord, playRuleExample, playQoriSample, playKalimahAudio, playArabic, getLetterQuranExample, QORI_READERS, setQori, getQori } from './audio.js?v=20';
-import { createGamesController } from './games.js?v=20';
+import { setSpeed, playLetter, playQuranWord, playRuleExample, playQoriSample, playKalimahAudio, playArabic, getLetterQuranExample, QORI_READERS, setQori, getQori } from './audio.js?v=24';
+import { createGamesController } from './games.js?v=24';
 import { renderTeacherDashboard } from './teacher.js?v=19';
 import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=19';
 import { DEVELOPER_EMAIL } from './config.js?v=19';
@@ -42,11 +42,28 @@ const STICKERS = [
   { id: 'all_rules', emoji: '🏆', lat: 'Tajvid ustasi', cyr: 'Тажвид устаси', check: (s) => s.learnedRules.length >= RULES.length },
 ];
 
+function isLocalhostEnv() {
+  if (typeof window === 'undefined') return false;
+  const h = window.location.hostname;
+  return h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
+}
+
+function detectDeviceIsMobile() {
+  if (typeof window === 'undefined') return false;
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('preview') === 'mobile') return true;
+  if (params.get('preview') === 'desktop') return false;
+  const narrow = window.innerWidth < 1024;
+  const mobileUA = /Android|iPhone|iPod|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+  return narrow || mobileUA;
+}
+
 function defaultState() {
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 1024;
+  const isMobile = detectDeviceIsMobile();
   return {
     onboarded: false,
     darkMode: isMobile,
+    themeManual: false,
     lang: 'lat',
     seenLetters: [],
     learnedRules: [],
@@ -176,16 +193,76 @@ document.getElementById('replayIntroBtn').onclick = () => startIntro(false);
 // Returning users (reopening/reloading): 4s animation then auto-enter
 startIntro(!state.onboarded);
 
-// ================= THEME & SCRIPT TOGGLES =================
-document.body.classList.toggle('dark', Boolean(state.darkMode));
+// ================= AUTOMATIC DEVICE MATCHING & THEME =================
 const themeBtn = document.getElementById('themeToggleBtn');
-themeBtn.textContent = state.darkMode ? '☀️' : '🌙';
+function applyDeviceAndTheme() {
+  const isMob = detectDeviceIsMobile();
+  document.body.classList.toggle('device-mobile', isMob);
+  document.body.classList.toggle('device-desktop', !isMob);
+  if (!state.themeManual) {
+    state.darkMode = isMob;
+  }
+  document.body.classList.toggle('dark', Boolean(state.darkMode));
+  if (themeBtn) themeBtn.textContent = state.darkMode ? '☀️' : '🌙';
+}
+applyDeviceAndTheme();
+window.addEventListener('resize', applyDeviceAndTheme);
+
 themeBtn.onclick = () => {
   state.darkMode = !state.darkMode;
+  state.themeManual = true;
   document.body.classList.toggle('dark', state.darkMode);
   themeBtn.textContent = state.darkMode ? '☀️' : '🌙';
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 };
+
+// ================= LOCALHOST-ONLY MOBILE / DESKTOP VIEW TOGGLE =================
+function initLocalDeviceToggle() {
+  if (!isLocalhostEnv()) return;
+  const params = new URLSearchParams(window.location.search);
+  if (window.self !== window.top || params.has('preview')) return;
+
+  const bar = document.createElement('div');
+  bar.id = 'localDevToggle';
+  bar.className = 'dev-device-toggle';
+  bar.innerHTML = `
+    <span class="dev-badge">LOCAL</span>
+    <button type="button" class="dev-mode-btn active" data-dev-mode="desktop">🖥️ Desktop</button>
+    <button type="button" class="dev-mode-btn" data-dev-mode="mobile">📱 Mobile</button>
+  `;
+  document.body.appendChild(bar);
+
+  let overlay = null;
+  function setMode(mode) {
+    bar.querySelectorAll('.dev-mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.devMode === mode));
+    if (mode === 'mobile') {
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'localMobileOverlay';
+        overlay.className = 'dev-mobile-overlay';
+        const url = new URL(window.location.href);
+        url.searchParams.set('preview', 'mobile');
+        overlay.innerHTML = `
+          <div class="dev-phone-frame">
+            <div class="dev-phone-notch"></div>
+            <iframe src="${url.toString()}" title="Mobile Preview (390x844)" class="dev-phone-iframe"></iframe>
+          </div>
+        `;
+        document.body.appendChild(overlay);
+      }
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    } else if (overlay) {
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  }
+
+  bar.querySelectorAll('.dev-mode-btn').forEach((b) => {
+    b.onclick = () => setMode(b.dataset.devMode);
+  });
+}
+initLocalDeviceToggle();
 
 document.getElementById('langToggleBtn').onclick = () => {
   state.lang = state.lang === 'lat' ? 'cyr' : 'lat';
@@ -430,7 +507,7 @@ function renderAlphabet() {
       const l = LETTERS.find((x) => x.id === selectedLetterId);
       if (l) playLetter(l, 'name', tile);
       renderAlphabet();
-      if (window.innerWidth < 1024) openLetterModal();
+      if (detectDeviceIsMobile()) openLetterModal();
     };
   });
 

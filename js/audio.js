@@ -12,11 +12,26 @@ let stopTimer = null;
 let cachedVoices = [];
 
 export const QORI_READERS = [
+  { id: 'alijon', nameLat: 'Shayx Alijon qori', nameCyr: 'Шайх Алижон қори', mode: 'surah-timed', base: 'https://cdn.mp3quran.net/audio/alijon-hamdan/r1/' },
   { id: 'husary', nameLat: 'Al-Husoriy (Muallim)', nameCyr: 'Ал-Ҳусорий (Муаллим)', base: 'https://everyayah.com/data/Husary_Muallim_128kbps/' },
   { id: 'minshawy', nameLat: 'Al-Minshaviy', nameCyr: 'Ал-Миншавий', base: 'https://everyayah.com/data/Minshawy_Murattal_128kbps/' },
   { id: 'alafasy', nameLat: 'Al-Afasiy', nameCyr: 'Ал-Афасий', base: 'https://everyayah.com/data/Alafasy_128kbps/' },
   { id: 'wbw', nameLat: "Qori Standart (So'zma-so'z)", nameCyr: 'Қори Стандарт (Сўзма-сўз)', base: '' },
 ];
+
+// Official MP3Quran.net (read=10917) exact ayah timestamps [startSec, endSec] for Shayx Alijon qori
+const ALIJON_AYAH_TIMINGS = {
+  '001_001': [0.0, 16.27], '001_002': [18.95, 25.22], '001_004': [33.64, 38.5],
+  '001_005': [40.49, 47.62], '001_006': [49.2, 55.15], '001_007': [57.5, 74.65],
+  '002_002': [20.57, 28.75], '002_005': [70.409, 85.73], '087_014': [76.31, 81.16],
+  '087_016': [86.51, 92.23], '088_001': [5.43, 9.74], '091_001': [4.649, 7.88],
+  '091_002': [7.881, 11.62], '093_001': [5.74, 7.93], '094_003': [15.88, 21.42],
+  '098_002': [21.08, 28.86], '099_001': [5.59, 10.71], '104_004': [24.89, 30.93],
+  '107_005': [30.39, 37.45], '108_001': [6.51, 12.96], '111_001': [6.409, 12.576],
+  '111_003': [21.0, 26.11], '111_005': [33.3, 39.61], '112_001': [5.89, 9.47],
+  '112_002': [9.78, 12.66], '112_003': [12.98, 16.68], '112_004': [16.92, 22.02],
+  '113_001': [5.81, 9.98], '113_002': [10.51, 14.43], '113_004': [21.31, 27.9],
+};
 
 let activeQori = (typeof localStorage !== 'undefined' && localStorage.getItem('nur_qori_v2')) || 'husary';
 
@@ -141,16 +156,76 @@ export function playUrlChain(urls, fallbackArabic, el, onDone, allowTtsFallback 
   tryNext();
 }
 
-// Plays real human Qori recording via EveryAyah CDN (Al-Husary / Al-Minshawi / Al-Afasy)
+function playTimedSurahAyah(surahUrl, startSec, endSec, fallbackWbwUrl, el) {
+  const token = ++playToken;
+  markPlaying(el);
+  resetPlayer();
+  player.loop = false;
+
+  const stopAtEnd = () => {
+    if (token !== playToken) return;
+    if (player.currentTime >= endSec) {
+      resetPlayer();
+      clearPlaying();
+    }
+  };
+
+  const beginPlayback = () => {
+    if (token !== playToken) return;
+    try { player.currentTime = startSec; } catch {}
+    player.playbackRate = playbackRate;
+    player.ontimeupdate = stopAtEnd;
+    player.onended = () => { if (token === playToken) clearPlaying(); };
+    const durMs = Math.max(800, ((endSec - startSec) / Math.max(0.5, playbackRate)) * 1000 + 600);
+    stopTimer = setTimeout(() => {
+      if (token === playToken) {
+        resetPlayer();
+        clearPlaying();
+      }
+    }, durMs);
+    const p = player.play();
+    if (p && p.catch) {
+      p.catch(() => {
+        if (token === playToken && fallbackWbwUrl) playUrlChain([fallbackWbwUrl], '', el, null, false);
+      });
+    }
+  };
+
+  player.onerror = () => {
+    if (token === playToken && fallbackWbwUrl) playUrlChain([fallbackWbwUrl], '', el, null, false);
+  };
+
+  if (player.src === surahUrl && player.readyState >= 1) {
+    beginPlayback();
+  } else {
+    player.src = surahUrl;
+    player.onloadedmetadata = beginPlayback;
+    player.load();
+  }
+}
+
+// Plays real human Qori recording via MP3Quran (Shayx Alijon qori), EveryAyah CDN (Al-Husary / Al-Minshawi / Al-Afasy)
 // or exact single-word WBW (audio.qurancdn.com/wbw/) — strictly NO robotic/default TTS fallback.
 export function playQuranWord(wbwFile, arabicWord, el) {
-  const urls = [];
   const reader = QORI_READERS.find((q) => q.id === activeQori);
-  if (wbwFile && reader && reader.base) {
+  const wbwUrl = wbwFile ? `https://audio.qurancdn.com/wbw/${wbwFile}` : '';
+  if (wbwFile && reader && reader.mode === 'surah-timed') {
+    const m = String(wbwFile).match(/^(\d{3})_(\d{3})_/);
+    if (m) {
+      const key = `${m[1]}_${m[2]}`;
+      const seg = ALIJON_AYAH_TIMINGS[key];
+      if (seg) {
+        playTimedSurahAyah(`${reader.base}${m[1]}.mp3`, seg[0], seg[1], wbwUrl, el);
+        return;
+      }
+    }
+  }
+  const urls = [];
+  if (wbwFile && reader && reader.base && reader.mode !== 'surah-timed') {
     const m = String(wbwFile).match(/^(\d{3})_(\d{3})_/);
     if (m) urls.push(`${reader.base}${m[1]}${m[2]}.mp3`);
   }
-  if (wbwFile) urls.push(`https://audio.qurancdn.com/wbw/${wbwFile}`);
+  if (wbwUrl) urls.push(wbwUrl);
   playUrlChain(urls, arabicWord, el, null, false);
 }
 
