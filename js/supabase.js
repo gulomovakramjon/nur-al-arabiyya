@@ -211,6 +211,65 @@ export async function deleteSimpleAccountCloud(accountId) {
   return !error && Boolean(data);
 }
 
+export async function changeSimplePasswordCloud(accountId, oldPassword, newPassword, sessionToken) {
+  const sb = await getSupabase();
+  if (!sb || !accountId) return { error: 'Supabase ulanmagan' };
+  const { data, error } = await sb.rpc('change_simple_password', {
+    p_account_id: accountId,
+    p_old_password: oldPassword,
+    p_new_password: newPassword,
+    p_session_token: sessionToken || '',
+  });
+  if (error) return { error: error.message };
+  if (data?.error) return { error: data.error };
+  return { ok: true };
+}
+
+export async function changeEmailPasswordCloud(newPassword) {
+  const sb = await getSupabase();
+  if (!sb) return { error: 'Supabase ulanmagan' };
+  const { error } = await sb.auth.updateUser({ password: newPassword });
+  if (error) return { error: error.message };
+  return { ok: true };
+}
+
+export async function sendSupportMessageCloud(clientKey, senderName, message) {
+  const sb = await getSupabase();
+  if (!sb) return { error: 'Supabase ulanmagan' };
+  const { data, error } = await sb.rpc('send_support_message', {
+    p_client_key: clientKey,
+    p_sender_name: senderName,
+    p_message: message,
+  });
+  if (error) return { error: error.message };
+  if (data?.error) return { error: data.error };
+  return { ok: true, id: data?.id };
+}
+
+export async function fetchMySupportMessagesCloud(clientKey) {
+  const sb = await getSupabase();
+  if (!sb || !clientKey) return [];
+  const { data, error } = await sb.rpc('get_my_support_messages', { p_client_key: clientKey });
+  return error ? [] : (data || []);
+}
+
+export async function fetchAllSupportMessagesCloud() {
+  const sb = await getSupabase();
+  if (!sb) return [];
+  const { data, error } = await sb.rpc('list_support_messages');
+  return error ? [] : (data || []);
+}
+
+export async function replySupportMessageCloud(msgId, reply) {
+  const sb = await getSupabase();
+  if (!sb) return false;
+  const { data, error } = await sb.rpc('reply_support_message', {
+    p_msg_id: msgId,
+    p_reply: reply,
+  });
+  return !error && Boolean(data);
+}
+
 export async function signUpWithEmail(email, password, firstName, lastName) {
   const sb = await getSupabase();
   if (!sb) return { error: { message: 'Supabase ulanmagan (mahalliy rejim)' } };

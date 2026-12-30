@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, fetchTeacherStudents, fetchAllSimpleAccounts, fetchActivityLogsCloud, resetSimplePasswordCloud } from './supabase.js?v=29';
+import { isSupabaseConfigured, fetchTeacherStudents, fetchAllSimpleAccounts, fetchActivityLogsCloud, resetSimplePasswordCloud } from './supabase.js?v=30';
 
 function escHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

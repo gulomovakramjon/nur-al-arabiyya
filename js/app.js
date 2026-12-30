@@ -9,8 +9,8 @@ import {
 import { t, toScript } from './i18n.js?v=19';
 import { setSpeed, playLetter, playQuranWord, playRuleExample, playQoriSample, playKalimahAudio, playArabic, getLetterQuranExample, QORI_READERS, setQori, getQori } from './audio.js?v=24';
 import { createGamesController } from './games.js?v=24';
-import { renderTeacherDashboard } from './teacher.js?v=29';
-import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=29';
+import { renderTeacherDashboard } from './teacher.js?v=30';
+import { renderAdminPanel, logActivity, loadAdminUsers } from './admin.js?v=30';
 import { DEVELOPER_EMAIL } from './config.js?v=19';
 import {
   isSupabaseConfigured,
@@ -20,6 +20,11 @@ import {
   loginSimpleAccount,
   syncSimpleAccountProgress,
   heartbeatSimpleAccount,
+  changeSimplePasswordCloud,
+  changeEmailPasswordCloud,
+  sendSupportMessageCloud,
+  fetchMySupportMessagesCloud,
+  fetchAllSupportMessagesCloud,
   signInWithEmail,
   signUpWithEmail,
   signOut,
@@ -29,7 +34,7 @@ import {
   syncProgressToCloud,
   fetchProgressFromCloud,
   logQuizAttempt,
-} from './supabase.js?v=29';
+} from './supabase.js?v=30';
 
 const STORAGE_KEY = 'nur_al_arabiyya_state_v4';
 const STICKERS = [
@@ -979,10 +984,29 @@ async function renderProgress() {
         <button class="btn soft" id="syncSimpleBtn">☁️ ${uz('Saqlash', 'Сақлаш')}</button>
         <button class="btn danger" id="logoutSimpleBtn">${uz('Chiqish', 'Чиқиш')}</button>
       </div>
+      <details style="margin-top:10px;">
+        <summary class="muted-sm" style="cursor:pointer;font-weight:700;">🔒 ${uz("Parolni o'zgartirish", 'Паролни ўзгартириш')}</summary>
+        <div class="info-box" style="margin-top:8px;">
+          <input id="chgOldPw" type="password" placeholder="${uz('Joriy parol', 'Жорий парол')}" />
+          <input id="chgNewPw" type="password" placeholder="${uz('Yangi parol (kamida 4 belgi)', 'Янги парол (камида 4 белги)')}" />
+          <button class="btn soft full" id="chgSimplePwBtn">${uz('Parolni saqlash', 'Паролни сақлаш')}</button>
+        </div>
+      </details>
     `;
     authBox.querySelector('#syncSimpleBtn').onclick = async () => {
       const ok = await syncSimpleAccountProgress(acc.id, state, acc.session_token);
       showToast(ok ? uz('Saqlandi!', 'Сақланди!') : uz('Xatolik', 'Хатолик'));
+    };
+    authBox.querySelector('#chgSimplePwBtn').onclick = async () => {
+      const oldPw = authBox.querySelector('#chgOldPw').value;
+      const newPw = authBox.querySelector('#chgNewPw').value;
+      const res = await changeSimplePasswordCloud(acc.id, oldPw, newPw, acc.session_token);
+      if (res.error) showToast(res.error);
+      else {
+        showToast(uz('Parolingiz yangilandi!', 'Паролингиз янгиланди!'));
+        authBox.querySelector('#chgOldPw').value = '';
+        authBox.querySelector('#chgNewPw').value = '';
+      }
     };
     authBox.querySelector('#logoutSimpleBtn').onclick = () => {
       state.simpleAccount = null;
@@ -1012,9 +1036,26 @@ async function renderProgress() {
         <button class="btn soft" id="syncNowBtn">☁️ Sinxronlash</button>
         <button class="btn danger" id="logoutBtn">Chiqish</button>
       </div>
+      <details style="margin-top:10px;">
+        <summary class="muted-sm" style="cursor:pointer;font-weight:700;">🔒 ${uz("Parolni o'zgartirish", 'Паролни ўзгартириш')}</summary>
+        <div class="info-box" style="margin-top:8px;">
+          <input id="chgEmailNewPw" type="password" placeholder="${uz('Yangi parol (kamida 6 belgi)', 'Янги парол (камида 6 белги)')}" />
+          <button class="btn soft full" id="chgEmailPwBtn">${uz('Parolni saqlash', 'Паролни сақлаш')}</button>
+        </div>
+      </details>
     `;
     authBox.querySelector('#syncNowBtn').onclick = async () => {
       showToast((await syncProgressToCloud(state)) ? 'Sinxronlandi!' : 'Xatolik');
+    };
+    authBox.querySelector('#chgEmailPwBtn').onclick = async () => {
+      const newPw = authBox.querySelector('#chgEmailNewPw').value;
+      if (!newPw || newPw.length < 6) { showToast(uz('Kamida 6 belgi kiriting', 'Камида 6 белги киритинг')); return; }
+      const res = await changeEmailPasswordCloud(newPw);
+      if (res.error) showToast(res.error);
+      else {
+        showToast(uz('Parolingiz yangilandi!', 'Паролингиз янгиланди!'));
+        authBox.querySelector('#chgEmailNewPw').value = '';
+      }
     };
     authBox.querySelector('#logoutBtn').onclick = async () => {
       await signOut();
@@ -1033,19 +1074,21 @@ async function renderProgress() {
             ${uz("Email kerak emas! Faqat ism, familiya va oddiy parol kiriting (kamida 4 ta belgi).", 'Email керак эмас! Фақат исм, фамилия ва оддий парол киритинг (камида 4 та белги).')}
           </p>
           <label style="font-size:0.86rem;">${uz('Ismingiz', 'Исмингиз')}</label>
-          <input id="simpleFirst" placeholder="${uz('Masalan: Fotima', 'Масалан: Фотима')}" style="font-size:1rem;padding:12px;" />
+          <input id="simpleFirst" placeholder="${uz('Ismingizni kiriting', 'Исмингизни киритинг')}" style="font-size:1rem;padding:12px;" />
           <label style="font-size:0.86rem;">${uz('Familiyangiz', 'Фамилиянгиз')}</label>
-          <input id="simpleLast" placeholder="${uz('Masalan: Karimova', 'Масалан: Каримова')}" style="font-size:1rem;padding:12px;" />
+          <input id="simpleLast" placeholder="${uz('Familiyangizni kiriting', 'Фамилиянгизни киритинг')}" style="font-size:1rem;padding:12px;" />
           <label style="font-size:0.86rem;">${uz('Parol (kamida 4 belgi)', 'Парол (камида 4 белги)')}</label>
           <input id="simplePass" type="password" placeholder="••••" style="font-size:1rem;padding:12px;" />
           <div class="grid-2" style="margin-top:10px;">
             <button class="btn" id="simpleLoginBtn">${uz('Kirish', 'Кириш')}</button>
             <button class="btn soft" id="simpleRegBtn">${uz("Ro'yxatdan o'tish", 'Рўйхатдан ўтиш')}</button>
           </div>
-          <p class="muted-sm" style="margin-top:12px;text-align:center;">
-            ${uz("Parolingizni unutdingizmi? Ustozingizga murojaat qiling — darhol tiklab beradi.", 'Паролингизни унутдингизми? Устозингизга мурожаат қилинг — дарҳол тиклаб беради.')}
-          </p>
-          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);text-align:center;">
+          <div style="margin-top:12px;text-align:center;">
+            <button type="button" class="btn soft" id="forgotPwChatBtn" style="font-size:0.8rem;min-height:36px;padding:6px 14px;">
+              🔑 ${uz("Parolni unutdingizmi? Adminga yozing 💬", 'Паролни унутдингизми? Админга ёзинг 💬')}
+            </button>
+          </div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);text-align:center;">
             <button type="button" class="pill-btn" id="switchToStaffBtn" style="font-weight:700;">
               👩‍🏫 ${uz("Ustoz yoki Adminmisiz? Shu yerga bosing →", 'Устоз ёки Админмисиз? Шу ерга босинг →')}
             </button>
@@ -1058,16 +1101,19 @@ async function renderProgress() {
             <button type="button" class="pill-btn" id="switchToStudentBtn">← ${uz('Ortga', 'Ортга')}</button>
           </div>
           <div class="grid-2">
-            <div><label>${uz('Ism', 'Исм')}</label><input id="staffFirst" placeholder="${uz('Masalan: Zulayxo', 'Масалан: Зулайхо')}" /></div>
-            <div><label>${uz('Familiya', 'Фамилия')}</label><input id="staffLast" placeholder="${uz('Masalan: Zokirjonova', 'Масалан: Зокиржонова')}" /></div>
+            <div><label>${uz('Ism', 'Исм')}</label><input id="staffFirst" placeholder="${uz('Ism', 'Исм')}" /></div>
+            <div><label>${uz('Familiya', 'Фамилия')}</label><input id="staffLast" placeholder="${uz('Familiya', 'Фамилия')}" /></div>
           </div>
           <label>Email</label>
-          <input id="authEmail" type="email" placeholder="ustoz@example.com" />
+          <input id="authEmail" type="email" placeholder="email@example.com" />
           <label>${uz('Parol (kamida 6 belgi)', 'Парол (камида 6 белги)')}</label>
           <input id="authPass" type="password" placeholder="••••••" />
           <div class="grid-2" style="margin-top:10px;">
             <button class="btn" id="loginBtn">${uz('Kirish', 'Кириш')}</button>
             <button class="btn soft" id="staffSignupBtn">${uz("Ro'yxatdan o'tish", 'Рўйхатдан ўтиш')}</button>
+          </div>
+          <div style="margin-top:10px;text-align:center;">
+            <button type="button" class="pill-btn" id="staffForgotChatBtn">🔑 ${uz("Parolni unutdingizmi? Adminga yozing 💬", 'Паролни унутдингизми? Админга ёзинг 💬')}</button>
           </div>
         </div>
       </div>
@@ -1082,6 +1128,10 @@ async function renderProgress() {
       staffPane.style.display = 'none';
       studentPane.style.display = 'block';
     };
+    const f1 = authBox.querySelector('#forgotPwChatBtn');
+    const f2 = authBox.querySelector('#staffForgotChatBtn');
+    if (f1) f1.onclick = () => openSupportChat();
+    if (f2) f2.onclick = () => openSupportChat();
     authBox.querySelector('#simpleRegBtn').onclick = async () => {
       const fn = authBox.querySelector('#simpleFirst').value.trim();
       const ln = authBox.querySelector('#simpleLast').value.trim();
@@ -1204,13 +1254,115 @@ function applyTranslations() {
   renderProgress();
 }
 
+// ================= REAL-TIME SUPPORT / FORGOT-PASSWORD CHAT =================
+const SUPPORT_CLIENT_KEY = 'nur_support_client_key_v1';
+function getSupportClientKey() {
+  let k = localStorage.getItem(SUPPORT_CLIENT_KEY);
+  if (!k || k.length < 12) {
+    k = 'nur_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem(SUPPORT_CLIENT_KEY, k);
+  }
+  return k;
+}
+
+function escSupport(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const supportModal = document.getElementById('supportChatModal');
+const supportChatList = document.getElementById('supportChatList');
+const supportSenderInput = document.getElementById('supportSenderName');
+const supportMsgInput = document.getElementById('supportMsgInput');
+const supportBadge = document.getElementById('supportBadge');
+let supportPollTimer = null;
+
+async function renderSupportChatMessages() {
+  if (!supportChatList) return;
+  const msgs = await fetchMySupportMessagesCloud(getSupportClientKey());
+  if (!msgs.length) {
+    supportChatList.innerHTML = `<div class="info-box muted-sm">${uz("Savolingiz yoki parol tiklash so'rovingizni yozing — admin tez orada javob beradi.", 'Саволингиз ёки парол тиклаш сўровингизни ёзинг — админ тез орада жавоб беради.')}</div>`;
+    return;
+  }
+  supportChatList.innerHTML = msgs.map((m) => `
+    <div class="info-box" style="margin:0;padding:10px 12px;">
+      <div style="font-size:0.84rem;"><strong>${escSupport(m.sender_name)}:</strong> ${escSupport(m.message)}</div>
+      ${m.admin_reply ? `<div style="font-size:0.82rem;margin-top:6px;color:var(--green);font-weight:600;">🛡️ Admin: ${escSupport(m.admin_reply)}</div>` : `<div class="muted-sm" style="margin-top:4px;">⏳ ${uz('Admin javobi kutilmoqda...', 'Админ жавоби кутилмоқда...')}</div>`}
+    </div>
+  `).join('');
+  supportChatList.scrollTop = supportChatList.scrollHeight;
+}
+
+function openSupportChat() {
+  if (getCurrentRole() === 'developer') {
+    switchView('admin');
+    setTimeout(() => document.getElementById('admSupportInboxCard')?.scrollIntoView({ behavior: 'smooth' }), 250);
+    return;
+  }
+  if (!supportModal) return;
+  if (state.simpleAccount?.full_name && !supportSenderInput.value) {
+    supportSenderInput.value = state.simpleAccount.full_name;
+  }
+  supportModal.classList.add('open');
+  renderSupportChatMessages();
+  if (supportPollTimer) clearInterval(supportPollTimer);
+  supportPollTimer = setInterval(() => {
+    if (!supportModal.classList.contains('open')) {
+      clearInterval(supportPollTimer);
+      supportPollTimer = null;
+      return;
+    }
+    renderSupportChatMessages();
+  }, 8000);
+}
+
+const closeSupportBtn = document.getElementById('closeSupportModalBtn');
+if (closeSupportBtn) closeSupportBtn.onclick = () => supportModal?.classList.remove('open');
+if (supportModal) {
+  supportModal.onclick = (e) => { if (e.target === supportModal) supportModal.classList.remove('open'); };
+}
+
+const supportIconBtn = document.getElementById('supportIconBtn');
+if (supportIconBtn) supportIconBtn.onclick = () => openSupportChat();
+
+const supportSendBtn = document.getElementById('supportSendBtn');
+if (supportSendBtn) {
+  supportSendBtn.onclick = async () => {
+    const nm = (supportSenderInput?.value || '').trim();
+    const msg = (supportMsgInput?.value || '').trim();
+    if (!nm || !msg) {
+      showToast(uz('Ismingiz va xabaringizni kiriting', 'Исмингиз ва хабарингизни киритинг'));
+      return;
+    }
+    const res = await sendSupportMessageCloud(getSupportClientKey(), nm, msg);
+    if (res.error) showToast(res.error);
+    else {
+      supportMsgInput.value = '';
+      showToast(uz('Xabaringiz adminga yuborildi!', 'Хабарингиз админга юборилди!'));
+      renderSupportChatMessages();
+    }
+  };
+}
+
+async function refreshDeveloperSupportBadge() {
+  if (!supportBadge) return;
+  if (getCurrentRole() !== 'developer' || !isSupabaseConfigured()) {
+    supportBadge.style.display = 'none';
+    return;
+  }
+  const msgs = await fetchAllSupportMessagesCloud();
+  const openCount = (msgs || []).filter((m) => m.status === 'open').length;
+  supportBadge.textContent = String(openCount);
+  supportBadge.style.display = openCount > 0 ? 'inline-block' : 'none';
+}
+setInterval(refreshDeveloperSupportBadge, 10000);
+
 // Boot
 async function boot() {
   if (isSupabaseConfigured()) {
     const user = await getCurrentUser();
     if (user) {
       const profile = await getCurrentProfile();
-      cloudRole = profile?.role || (user.email.toLowerCase() === DEVELOPER_EMAIL.toLowerCase() ? 'admin' : 'student');
+      cloudRole = profile?.role || (user.email.toLowerCase() === DEVELOPER_EMAIL.toLowerCase() ? 'developer' : 'student');
       state.userEmail = user.email;
       const remote = await fetchProgressFromCloud();
       if (remote) state = { ...state, ...remote };
@@ -1220,5 +1372,6 @@ async function boot() {
   updateRoleNav();
   applyTranslations();
   gamesCtrl.render();
+  refreshDeveloperSupportBadge();
 }
 boot();

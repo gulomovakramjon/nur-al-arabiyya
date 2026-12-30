@@ -10,7 +10,9 @@ import {
   deleteProfileCloud,
   fetchActivityLogsCloud,
   logCloudActivity,
-} from './supabase.js?v=29';
+  fetchAllSupportMessagesCloud,
+  replySupportMessageCloud,
+} from './supabase.js?v=30';
 
 function escHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -118,12 +120,14 @@ export async function renderAdminPanel(container, showToast) {
   const cloud = isSupabaseConfigured();
   let users = [];
   let logs = [];
+  let supportMsgs = [];
   let modeLabel = 'Mahalliy (Offline)';
 
   if (cloud) {
     const remoteUsers = await fetchAllProfilesCloud();
     const simpleUsers = await fetchAllSimpleAccounts();
     const remoteLogs = await fetchActivityLogsCloud();
+    supportMsgs = await fetchAllSupportMessagesCloud();
     if (remoteUsers || simpleUsers) {
       modeLabel = 'Supabase Cloud (Jonli)';
       const combined = [];
@@ -239,8 +243,8 @@ export async function renderAdminPanel(container, showToast) {
       <h3 class="card-title">➕ Yangi hisob qo'shish</h3>
       <p class="card-sub">Yangi foydalanuvchi, ustoz yoki dasturchi qo'shing (avtomatik <code>NUR-XXXX</code> ID beriladi).</p>
       <div class="grid-2">
-        <div><label for="admFirstName">Ism</label><input id="admFirstName" placeholder="Masalan: Zulayxo" /></div>
-        <div><label for="admLastName">Familiya</label><input id="admLastName" placeholder="Masalan: Karimova" /></div>
+        <div><label for="admFirstName">Ism</label><input id="admFirstName" placeholder="Ism" /></div>
+        <div><label for="admLastName">Familiya</label><input id="admLastName" placeholder="Familiya" /></div>
       </div>
       <div class="grid-2" style="align-items:end;">
         <div><label for="admPassword">Parol (kamida 4 belgi)</label><input id="admPassword" type="password" placeholder="••••" /></div>
@@ -293,6 +297,29 @@ export async function renderAdminPanel(container, showToast) {
         </div>
       `).join('')}
       </div>
+    </div>
+
+    <div class="lms-card" id="admSupportInboxCard" style="border:1.5px solid rgba(245,158,11,0.38);">
+      <div class="flex-between" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+        <h3 class="card-title" style="margin:0;">💬 Foydalanuvchi xabarlari (${supportMsgs.filter((m) => m.status === 'open').length} yangi)</h3>
+        <span class="tag-pill">Real-time</span>
+      </div>
+      ${supportMsgs.length === 0
+        ? `<div class="info-box">Hozircha yangi xabar yo'q.</div>`
+        : supportMsgs.map((m) => `
+          <div class="info-box" style="margin-bottom:8px;">
+            <div class="flex-between" style="gap:8px;margin-bottom:4px;">
+              <strong>${escHtml(m.sender_name)}</strong>
+              <span class="tag-pill" style="${m.status === 'open' ? 'background:rgba(225,29,72,0.14);color:#e11d48;' : ''}">${m.status === 'open' ? 'Yangi' : 'Javob berilgan ✓'}</span>
+            </div>
+            <div style="font-size:0.88rem;margin-bottom:6px;">${escHtml(m.message)}</div>
+            ${m.admin_reply ? `<div class="muted-sm" style="margin-bottom:6px;color:var(--green);">↳ Sizning javobingiz: ${escHtml(m.admin_reply)}</div>` : ''}
+            <div style="display:flex;gap:6px;">
+              <input data-reply-input="${m.id}" placeholder="Javob yozing..." style="margin:0;flex:1;padding:6px 10px;font-size:0.82rem;" />
+              <button class="btn soft" data-reply-send="${m.id}" style="padding:6px 12px;font-size:0.76rem;min-height:32px;">Javob berish</button>
+            </div>
+          </div>
+        `).join('')}
     </div>
 
     <div class="lms-card">
@@ -409,6 +436,18 @@ export async function renderAdminPanel(container, showToast) {
       if (!newPw || newPw.length < 4) { showToast('Kamida 4 belgi kiriting'); return; }
       const ok = await resetSimplePasswordCloud(code, newPw);
       showToast(ok ? `${code} paroli yangilandi!` : 'Xatolik');
+    };
+  });
+
+  container.querySelectorAll('[data-reply-send]').forEach((btn) => {
+    btn.onclick = async () => {
+      const id = btn.dataset.replySend;
+      const inp = container.querySelector(`[data-reply-input="${id}"]`);
+      const text = (inp?.value || '').trim();
+      if (!text) { showToast('Javob matnini kiriting'); return; }
+      const ok = await replySupportMessageCloud(id, text);
+      showToast(ok ? 'Javob yuborildi!' : 'Xatolik');
+      renderAdminPanel(container, showToast);
     };
   });
 
