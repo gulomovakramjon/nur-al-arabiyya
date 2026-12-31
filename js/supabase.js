@@ -270,6 +270,38 @@ export async function replySupportMessageCloud(msgId, reply) {
   return !error && Boolean(data);
 }
 
+// Qoida (Tajwid Rules) live editing for Teachers & Developers
+export async function fetchRuleOverridesCloud() {
+  const sb = await getSupabase();
+  if (!sb) return {};
+  const { data, error } = await sb.from('rule_overrides').select('rule_id, title, tag, desc_text, note_text, updated_at');
+  if (error || !Array.isArray(data)) return {};
+  const map = {};
+  data.forEach((row) => { map[row.rule_id] = row; });
+  return map;
+}
+
+export async function saveRuleOverrideCloud(ruleId, title, tag, descText, noteText) {
+  const sb = await getSupabase();
+  if (!sb) return { error: 'Supabase ulanmagan' };
+  const { data, error } = await sb.rpc('save_rule_override', {
+    p_rule_id: ruleId,
+    p_title: title,
+    p_tag: tag || '',
+    p_desc_text: descText,
+    p_note_text: noteText || '',
+  });
+  if (error) return { error: error.message };
+  return { ok: Boolean(data) };
+}
+
+export async function resetRuleOverrideCloud(ruleId) {
+  const sb = await getSupabase();
+  if (!sb) return false;
+  const { data, error } = await sb.rpc('reset_rule_override', { p_rule_id: ruleId });
+  return !error && Boolean(data);
+}
+
 export async function signUpWithEmail(email, password, firstName, lastName) {
   const sb = await getSupabase();
   if (!sb) return { error: { message: 'Supabase ulanmagan (mahalliy rejim)' } };

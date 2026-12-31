@@ -25,6 +25,9 @@ import {
   sendSupportMessageCloud,
   fetchMySupportMessagesCloud,
   fetchAllSupportMessagesCloud,
+  fetchRuleOverridesCloud,
+  saveRuleOverrideCloud,
+  resetRuleOverrideCloud,
   signInWithEmail,
   signUpWithEmail,
   signOut,
@@ -34,7 +37,30 @@ import {
   syncProgressToCloud,
   fetchProgressFromCloud,
   logQuizAttempt,
-} from './supabase.js?v=30';
+} from './supabase.js?v=31';
+
+const ORIGINAL_RULES = RULES.map((r) => ({ id: r.id, title: r.title, tag: r.tag || '', desc: r.desc, note: r.note || '' }));
+let ruleOverridesMap = {};
+
+async function loadRuleOverrides() {
+  if (!isSupabaseConfigured()) return;
+  ruleOverridesMap = await fetchRuleOverridesCloud();
+  RULES.forEach((r) => {
+    const orig = ORIGINAL_RULES.find((o) => o.id === r.id);
+    const ov = ruleOverridesMap[r.id];
+    if (ov) {
+      r.title = ov.title || orig.title;
+      r.tag = ov.tag !== null && ov.tag !== undefined ? ov.tag : orig.tag;
+      r.desc = ov.desc_text || orig.desc;
+      r.note = ov.note_text !== null && ov.note_text !== undefined ? ov.note_text : orig.note;
+    } else if (orig) {
+      r.title = orig.title;
+      r.tag = orig.tag;
+      r.desc = orig.desc;
+      r.note = orig.note;
+    }
+  });
+}
 
 const STORAGE_KEY = 'nur_al_arabiyya_state_v4';
 const STICKERS = [
@@ -331,6 +357,7 @@ function switchView(name) {
   document.querySelectorAll('[data-nav]').forEach((b) => {
     b.classList.toggle('active', b.dataset.nav === name);
   });
+  if (name === 'qoidalar') renderRules();
 
   if (name === 'natijam' || name === 'account') renderProgress();
   if (name === 'teacher') renderTeacherDashboard(document.getElementById('teacherContainer'), state, showToast);
@@ -649,6 +676,8 @@ function renderRules() {
     </div>
     ${RULES.map((r) => {
       const learned = state.learnedRules.includes(r.id);
+      const canEditRules = ['teacher', 'developer'].includes(getCurrentRole());
+      const isEdited = Boolean(ruleOverridesMap[r.id]);
       const video = r.video || null;
       const ytWatchUrl = video ? `https://www.youtube.com/watch?v=${video.videoId}` : TAJWID_CHANNEL.playlistUrl;
       const ytChannelName = (video && video.channel) || TAJWID_CHANNEL.name;
@@ -656,16 +685,16 @@ function renderRules() {
         <div class="lms-card rule-card" data-rule="${r.id}">
           <div class="rule-header">
             <div>
-              <strong>${r.num}. ${sc(r.title)}</strong>
-              <div class="muted-sm">${sc(r.tag || r.lesson || '')}</div>
+              <strong>${r.num}. ${escSupport(sc(r.title))}${isEdited ? ` <span class="tag-pill" style="font-size:0.65rem;margin-left:4px;">✏️</span>` : ''}</strong>
+              <div class="muted-sm">${escSupport(sc(r.tag || r.lesson || ''))}</div>
             </div>
             <span style="font-size:0.8rem;font-weight:700;color:${learned ? 'var(--green)' : 'var(--muted)'};">
               ${learned ? tx('learned') : tx('openRule')}
             </span>
           </div>
           <div class="rule-body">
-            <p style="font-size:0.88rem;margin-bottom:8px;">${sc(r.desc)}</p>
-            ${r.note ? `<div class="info-box" style="margin-bottom:10px;">${sc(r.note)}</div>` : ''}
+            <p style="font-size:0.88rem;margin-bottom:8px;">${escSupport(sc(r.desc))}</p>
+            ${r.note ? `<div class="info-box" style="margin-bottom:10px;">${escSupport(sc(r.note))}</div>` : ''}
             <div class="example-grid">
               ${(r.examples || []).map((ex) => `
                 <div class="example-chip" data-wbw="${ex.wbw || ''}" data-ar="${ex.ar}">
@@ -681,7 +710,26 @@ function renderRules() {
               <button class="btn ${learned ? 'soft' : ''}" data-toggle="${r.id}">
                 ${learned ? tx('unmarkLearned') : tx('markLearned')}
               </button>
+              ${canEditRules ? `<button class="btn soft" data-edit-rule="${r.id}">✏️ ${uz('Tahrirlash', 'Таҳрирлаш')}</button>` : ''}
             </div>
+            ${canEditRules ? `
+              <div class="info-box" id="rule-edit-${r.id}" style="display:none;margin-top:12px;border:1.5px solid rgba(15,110,74,0.35);">
+                <div style="font-weight:800;font-size:0.86rem;margin-bottom:8px;">✏️ ${uz("Qoida ma'lumotini tahrirlash (Ustoz / Dasturchi)", 'Қоида маълумотини таҳрирлаш (Устоз / Дастурчи)')}</div>
+                <label>${uz('Qoida nomi', 'Қоида номи')}</label>
+                <input data-rf-title="${r.id}" value="${escSupport(r.title)}" />
+                <label>${uz("Dars oralig'i / Teg", 'Дарс оралиғи / Тег')}</label>
+                <input data-rf-tag="${r.id}" value="${escSupport(r.tag || '')}" />
+                <label>${uz('Asosiy tushuntirish', 'Асосий тушунтириш')}</label>
+                <textarea data-rf-desc="${r.id}" rows="3" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit;font-size:0.86rem;margin-bottom:8px;">${escSupport(r.desc)}</textarea>
+                <label>${uz('Izoh / Misol matni', 'Изоҳ / Мисол матни')}</label>
+                <textarea data-rf-note="${r.id}" rows="3" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit;font-size:0.86rem;margin-bottom:10px;">${escSupport(r.note || '')}</textarea>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn" data-save-rule="${r.id}">💾 ${uz('Saqlash', 'Сақлаш')}</button>
+                  ${isEdited ? `<button class="btn danger" data-reset-rule="${r.id}">↺ ${uz('Asl holiga qaytarish', 'Асл ҳолига қайтариш')}</button>` : ''}
+                  <button class="btn soft" data-cancel-rule="${r.id}">${uz('Bekor qilish', 'Бекор қилиш')}</button>
+                </div>
+              </div>
+            ` : ''}
             <div class="yt-panel" id="yt-panel-${r.id}">
               <div class="yt-embed-wrap" id="yt-wrap-${r.id}"></div>
               <div class="yt-meta">
@@ -728,6 +776,53 @@ function renderRules() {
       else state.learnedRules.push(id);
       saveState();
       renderRules();
+    };
+  });
+  pane.querySelectorAll('[data-edit-rule]').forEach((btn) => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.editRule;
+      const box = pane.querySelector(`#rule-edit-${id}`);
+      if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    };
+  });
+  pane.querySelectorAll('[data-cancel-rule]').forEach((btn) => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const box = pane.querySelector(`#rule-edit-${btn.dataset.cancelRule}`);
+      if (box) box.style.display = 'none';
+    };
+  });
+  pane.querySelectorAll('[data-save-rule]').forEach((btn) => {
+    btn.onclick = async (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.saveRule;
+      const title = (pane.querySelector(`[data-rf-title="${id}"]`)?.value || '').trim();
+      const tag = (pane.querySelector(`[data-rf-tag="${id}"]`)?.value || '').trim();
+      const desc = (pane.querySelector(`[data-rf-desc="${id}"]`)?.value || '').trim();
+      const note = (pane.querySelector(`[data-rf-note="${id}"]`)?.value || '').trim();
+      if (!title || !desc) { showToast(uz('Qoida nomi va tushuntirishni kiriting', 'Қоида номи ва тушунтиришни киритинг')); return; }
+      const res = await saveRuleOverrideCloud(id, title, tag, desc, note);
+      if (res.error) { showToast(res.error); return; }
+      await loadRuleOverrides();
+      logActivity(state.userEmail || 'Staff', 'rule_edit', `Updated rule ${id}: ${title}`);
+      showToast(uz("Qoida saqlandi! Barcha talabalar ko'radi.", 'Қоида сақланди! Барча талабалар кўради.'));
+      renderRules();
+      pane.querySelector(`[data-rule="${id}"]`)?.classList.add('open');
+    };
+  });
+  pane.querySelectorAll('[data-reset-rule]').forEach((btn) => {
+    btn.onclick = async (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.resetRule;
+      if (!window.confirm(uz('Asl matnga qaytarilsinmi?', 'Асл матнга қайтарилсинми?'))) return;
+      const ok = await resetRuleOverrideCloud(id);
+      if (ok) {
+        await loadRuleOverrides();
+        showToast(uz('Asl holiga qaytarildi', 'Асл ҳолига қайтарилди'));
+        renderRules();
+        pane.querySelector(`[data-rule="${id}"]`)?.classList.add('open');
+      }
     };
   });
 }
@@ -1359,6 +1454,7 @@ setInterval(refreshDeveloperSupportBadge, 10000);
 // Boot
 async function boot() {
   if (isSupabaseConfigured()) {
+    await loadRuleOverrides();
     const user = await getCurrentUser();
     if (user) {
       const profile = await getCurrentProfile();
